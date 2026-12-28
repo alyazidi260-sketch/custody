@@ -180,6 +180,17 @@
         <div class="table-wrap" id="summaryContainer"></div>
     </div>
 </div>
+    <div id="exportModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);justify-content:center;align-items:center;padding:15px;z-index:1000;">
+        <div style="background:#fff;padding:22px;border-radius:16px;width:100%;max-width:400px;text-align:center;">
+            <h3 style="margin-bottom:14px;color:#0f172a;">📥 اختر نوع التقرير للتصدير</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <button class="btn btn-dark" style="padding:12px;font-size:14px;" onclick="exportSummaryCSV()">📊 حسبة كل مقاس (الوارد والصادر والمتبقي)</button>
+                <button class="btn btn-out" style="padding:12px;font-size:14px;" onclick="exportOutCSV()">🔻 تصدير الصادر لحاله</button>
+                <button class="btn btn-in" style="padding:12px;font-size:14px;" onclick="exportInCSV()">➕ تصدير الوارد لحاله</button>
+                <button class="btn" style="background:#64748b;padding:10px;" onclick="closeExport()">إلغاء</button>
+            </div>
+        </div>
+    </div>
 
 
     <script>
@@ -394,56 +405,70 @@ function showTab(id, btn){
     if(btn) btn.classList.add('active');
 }
 
-        function exportLogsCSV(){
-    if(!filteredLogs.length) return alert('لا توجد سندات لتصديرها!');
-    const groups = {};
-    filteredLogs.forEach(l => {
-        const key = `${l.size} - ${l.brand} (${l.year})`;
-        if(!groups[key]) groups[key] = [];
-        groups[key].push(l);
-    });
+        function exportLogsCSV(){ document.getElementById('exportModal').style.display = 'flex'; }
+function closeExport(){ document.getElementById('exportModal').style.display = 'none'; }
 
-    const rows = [['المقاس', 'العلامة', 'السنة', 'رقم السند', 'التاريخ', 'النوع', 'الكمية', 'المسار', 'المرجع', 'الموظف', 'ملاحظات']];
-    
-    Object.keys(groups).sort().forEach(key => {
-        const items = groups[key].slice().reverse();
-        let totalIn = 0, totalOut = 0;
-        
-        items.forEach(l => {
-            const isIn = l.direction === 'IN';
-            if(isIn) totalIn += Number(l.qty); else totalOut += Number(l.qty);
-            rows.push([
-                l.size,
-                l.brand,
-                l.year,
-                '#' + l.id,
-                new Date(l.created_at).toLocaleDateString('ar-SA'),
-                isIn ? 'وارد (+)' : 'صادر (-)',
-                isIn ? `+${l.qty}` : `-${l.qty}`,
-                l.category,
-                l.ref_number,
-                l.staff_name,
-                l.notes || '—'
-            ]);
-        });
-        
-        rows.push(['الإجمالي', items[0].brand, items[0].year, '', `وارد: +${totalIn}`, `صادر: -${totalOut}`, `صافي: ${totalIn - totalOut}`, '', '', '', '']);
-        rows.push(['', '', '', '', '', '', '', '', '', '', '']);
-    });
-
+function saveCSV(rows, filename){
     const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
-    a.download = `جرد-المستودع-${new Date().toISOString().slice(0,10)}.csv`;
+    a.download = filename;
     a.click();
+    closeExport();
 }
+
+function exportOutCSV(){
+    const list = filteredLogs.filter(l => l.direction === 'OUT');
+    if(!list.length) return alert('لا توجد سندات صادر في هذه الفترة!');
+    let total = 0;
+    const rows = [['السند', 'التاريخ', 'المقاس', 'العلامة', 'السنة', 'الكمية', 'المسار', 'المرجع', 'الموظف', 'ملاحظات']];
+    list.slice().reverse().forEach(l => {
+        total += Number(l.qty);
+        rows.push(['#'+l.id, new Date(l.created_at).toLocaleDateString('ar-SA'), l.size, l.brand, l.year, l.qty, l.category, l.ref_number, l.staff_name, l.notes||'—']);
+    });
+    rows.push(['الإجمالي', '', '', '', '', total, '', '', '', '']);
+    saveCSV(rows, `الصادر-لحاله-${new Date().toISOString().slice(0,10)}.csv`);
+}
+
+function exportInCSV(){
+    const list = filteredLogs.filter(l => l.direction === 'IN');
+    if(!list.length) return alert('لا توجد سندات وارد في هذه الفترة!');
+    let total = 0;
+    const rows = [['السند', 'التاريخ', 'المقاس', 'العلامة', 'السنة', 'الكمية', 'رقم البوليصة / المرجع', 'ملاحظات']];
+    list.slice().reverse().forEach(l => {
+        total += Number(l.qty);
+        rows.push(['#'+l.id, new Date(l.created_at).toLocaleDateString('ar-SA'), l.size, l.brand, l.year, l.qty, l.ref_number, l.notes||'—']);
+    });
+    rows.push(['الإجمالي', '', '', '', '', total, '', '']);
+    saveCSV(rows, `الوارد-لحاله-${new Date().toISOString().slice(0,10)}.csv`);
+}
+
+function exportSummaryCSV(){
+    if(!filteredLogs.length) return alert('لا توجد بيانات في هذه الفترة!');
+    const map = {};
+    filteredLogs.forEach(l => {
+        const key = `${l.size}|${l.brand}|${l.year}`;
+        if(!map[key]) map[key] = { size: l.size, brand: l.brand, year: l.year, inQ: 0, outQ: 0 };
+        if(l.direction === 'IN') map[key].inQ += Number(l.qty);
+        else map[key].outQ += Number(l.qty);
+    });
+    let sumIn = 0, sumOut = 0;
+    const rows = [['المقاس', 'العلامة', 'السنة', 'إجمالي الوارد (+)', 'إجمالي الصادر (-)', 'المتبقي (الوارد - الصادر)']];
+    Object.values(map).sort((a,b) => a.size.localeCompare(b.size)).forEach(x => {
+        sumIn += x.inQ; sumOut += x.outQ;
+        rows.push([x.size, x.brand, x.year, x.inQ, x.outQ, x.inQ - x.outQ]);
+    });
+    rows.push(['الإجمالي الكلي', '', '', sumIn, sumOut, sumIn - sumOut]);
+    saveCSV(rows, `حسبة-المقاسات-والمتبقي-${new Date().toISOString().slice(0,10)}.csv`);
+}
+
 
 
 async function resetInventoryPeriod(){
     if(!logs.length) return alert('الدفتر فارغ بالفعل!');
     if(!confirm('⚠️ تنبيه هام:\nسيتم الآن تنزيل نسخة Excel احتياطية على جوالك أولاً، ثم تصفير الدفتر لبداية فترة جرد جديدة.\n\nهل أنت متأكد من إغلاق الجرد الحالي؟')) return;
     clearDateFilter();
-    exportLogsCSV();
+    exportSummaryCSV();
     if(!confirm('تأكيد نهائي: هل تم حفظ ملف الإكسل في جوالك وتريد مسح السندات من التطبيق الآن؟')) return;
     showSync(true);
     const { error } = await sb.from('custody_logs').delete().neq('id', 0);
