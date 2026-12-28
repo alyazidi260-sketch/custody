@@ -73,8 +73,16 @@
         </div>
         <div style="display:flex;gap:8px;">
             <button class="btn btn-in" onclick="exportLogsCSV()">📥 تصدير السندات Excel</button>
+                        <button class="btn" style="background:#d97706;" onclick="resetInventoryPeriod()">🔄 إغلاق الجرد</button>
+            
             <button class="btn btn-out" onclick="doLogout()">خروج</button>
         </div>
+    </div>
+    <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:10px;margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <b style="font-size:13px;">📅 فلتر الفترة:</b>
+        <span style="font-size:12px;">من:</span><input type="date" id="dateFrom" style="padding:6px;border:1px solid #cbd5e1;border-radius:6px;" onchange="applyDateFilter()">
+        <span style="font-size:12px;">إلى:</span><input type="date" id="dateTo" style="padding:6px;border:1px solid #cbd5e1;border-radius:6px;" onchange="applyDateFilter()">
+        <button class="btn" style="background:#64748b;padding:6px 10px;font-size:12px;" onclick="clearDateFilter()">عرض الكل</button>
     </div>
 
     <div class="tabs">
@@ -173,9 +181,11 @@
     </div>
 </div>
 
+
     <script>
 let sb = null;
 let logs = [];
+let filteredLogs = [];
 let currentDir = 'OUT';
 let voucherItems = [];
 
@@ -250,10 +260,7 @@ function addRowToVoucher(){
     renderVoucherItems();
 }
 
-function removeVoucherRow(idx){
-    voucherItems.splice(idx, 1);
-    renderVoucherItems();
-}
+function removeVoucherRow(idx){ voucherItems.splice(idx, 1); renderVoucherItems(); }
 
 function renderVoucherItems(){
     const box = document.getElementById('voucherItemsBox');
@@ -272,11 +279,28 @@ async function loadLogs(){
     logs = data || [];
     showSync(false);
     updateAutoLists();
+    applyDateFilter();
+}
+
+function applyDateFilter(){
+    const f = document.getElementById('dateFrom').value;
+    const t = document.getElementById('dateTo').value;
+    filteredLogs = logs.filter(l => {
+        const d = l.created_at.slice(0, 10);
+        if(f && d < f) return false;
+        if(t && d > t) return false;
+        return true;
+    });
     renderLogs();
     renderPending();
     renderSummary();
 }
 
+function clearDateFilter(){
+    document.getElementById('dateFrom').value = '';
+    document.getElementById('dateTo').value = '';
+    applyDateFilter();
+}
 function updateAutoLists(){
     const sizes = [...new Set(logs.map(l => l.size))];
     const brands = [...new Set(logs.map(l => l.brand))];
@@ -299,9 +323,7 @@ async function saveVoucher(){
     const curQty = Number(document.getElementById('vQty').value);
 
     const listToSave = [...voucherItems];
-    if(curSize && curBrand && curQty > 0){
-        listToSave.push({ size: curSize, brand: curBrand, year: curYear, qty: curQty });
-    }
+    if(curSize && curBrand && curQty > 0) listToSave.push({ size: curSize, brand: curBrand, year: curYear, qty: curQty });
     if(!listToSave.length) return alert('أضف مقاساً واحداً على الأقل للسند!');
 
     const rows = listToSave.map(it => ({
@@ -324,7 +346,7 @@ async function saveVoucher(){
 
 function renderLogs(){
     const q = document.getElementById('logSearch').value.trim().toLowerCase();
-    const list = logs.filter(l => !q || [l.id, l.size, l.brand, l.category, l.ref_number, l.staff_name, l.notes].join(' ').toLowerCase().includes(q));
+    const list = filteredLogs.filter(l => !q || [l.id, l.size, l.brand, l.category, l.ref_number, l.staff_name, l.notes].join(' ').toLowerCase().includes(q));
     let html = `<table><thead><tr><th>رقم السند</th><th>التاريخ والوقت</th><th>نوع السند</th><th>المسار</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>المرجع</th><th>الموظف</th><th>ملاحظات</th></tr></thead><tbody>`;
     list.forEach(l => {
         const dt = new Date(l.created_at).toLocaleString('ar-SA');
@@ -332,11 +354,11 @@ function renderLogs(){
         html += `<tr><td><b>#${l.id}</b></td><td>${dt}</td><td>${b}</td><td>${l.category}</td><td><b>${l.size}</b></td><td>${l.brand}</td><td>${l.year}</td><td><b>${l.qty}</b></td><td><b>${l.ref_number}</b></td><td>${l.staff_name}</td><td>${l.notes||'—'}</td></tr>`;
     });
     html += '</tbody></table>';
-    document.getElementById('logsContainer').innerHTML = list.length ? html : '<div style="padding:20px;text-align:center;color:#64748b;">لا توجد سندات مسجلة بعد</div>';
+    document.getElementById('logsContainer').innerHTML = list.length ? html : '<div style="padding:20px;text-align:center;color:#64748b;">لا توجد سندات مطابقة</div>';
 }
 
 function renderPending(){
-    const list = logs.filter(l => l.direction === 'OUT' && (l.category.includes('بدون مستند') || l.category.includes('أمر شراء') || l.category.includes('تعويضات')));
+    const list = filteredLogs.filter(l => l.direction === 'OUT' && (l.category.includes('بدون مستند') || l.category.includes('أمر شراء') || l.category.includes('تعويضات')));
     let html = `<table><thead><tr><th>سند #</th><th>التاريخ</th><th>النوع</th><th>المقاس</th><th>العلامة</th><th>الكمية</th><th>المرجع</th><th>الموظف المسؤول</th><th>ملاحظات</th></tr></thead><tbody>`;
     list.forEach(l => {
         const dt = new Date(l.created_at).toLocaleString('ar-SA');
@@ -349,7 +371,7 @@ function renderPending(){
 function renderSummary(){
     const q = document.getElementById('sumSearch').value.trim().toLowerCase();
     const map = {};
-    logs.forEach(l => {
+    filteredLogs.forEach(l => {
         const key = `${l.size}|${l.brand}|${l.year}`;
         if(!map[key]) map[key] = { size: l.size, brand: l.brand, year: l.year, inQty: 0, outQty: 0 };
         if(l.direction === 'IN') map[key].inQty += Number(l.qty);
@@ -373,9 +395,43 @@ function showTab(id, btn){
 }
 
 function exportLogsCSV(){
-    const rows = [['رقم السند','التاريخ والوقت','نوع السند','المسار','المقاس','العلامة','السنة','الكمية','المرجع','الموظف','ملاحظات'], ...logs.map(l => [l.id, new Date(l.created_at).toLocaleString('ar-SA'), l.direction==='IN'?'وارد':'صادر', l.category, l.size, l.brand, l.year, l.qty, l.ref_number, l.staff_name, l.notes])];
+    if(!filteredLogs.length) return alert('لا توجد سندات لتصديرها!');
+    const groups = {};
+    filteredLogs.forEach(l => {
+        const key = `${l.size} | ${l.brand} | ${l.year}`;
+        if(!groups[key]) groups[key] = [];
+        groups[key].push(l);
+    });
+
+    const rows = [['المقاس والموديل', 'رقم السند', 'التاريخ والوقت', 'الحركة', 'المسار', 'الكمية', 'المرجع / الفاتورة', 'الموظف المستلم', 'ملاحظات']];
+    Object.keys(groups).sort().forEach(key => {
+        const items = groups[key].slice().reverse();
+        let totalIn = 0, totalOut = 0;
+        rows.push([`📌 ${key}`, '', '', '', '', '', '', '', '']);
+        items.forEach(l => {
+            const isIn = l.direction === 'IN';
+            if(isIn) totalIn += Number(l.qty); else totalOut += Number(l.qty);
+            rows.push([key, '#' + l.id, new Date(l.created_at).toLocaleString('ar-SA'), isIn ? 'دخول (+)' : 'خروج (-)', l.category, isIn ? `+${l.qty}` : `-${l.qty}`, l.ref_number, l.staff_name, l.notes || '']);
+        });
+        rows.push([`📊 إجمالي (${key})`, '', '', `دخول: +${totalIn}`, `خروج: -${totalOut}`, `الصافي: ${totalIn - totalOut}`, '', '', '']);
+        rows.push(['', '', '', '', '', '', '', '', '']);
+    });
+
     const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'})); a.download = `دفتر-سندات-المستودع-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'})); a.download = `تقرير-حركة-كل-مقاس-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+}
+
+async function resetInventoryPeriod(){
+    if(!logs.length) return alert('الدفتر فارغ بالفعل!');
+    if(!confirm('⚠️ تنبيه هام:\nسيتم الآن تنزيل نسخة Excel احتياطية على جوالك أولاً، ثم تصفير الدفتر لبداية فترة جرد جديدة.\n\nهل أنت متأكد من إغلاق الجرد الحالي؟')) return;
+    clearDateFilter();
+    exportLogsCSV();
+    if(!confirm('تأكيد نهائي: هل تم حفظ ملف الإكسل في جوالك وتريد مسح السندات من التطبيق الآن؟')) return;
+    showSync(true);
+    const { error } = await sb.from('custody_logs').delete().neq('id', 0);
+    if(error){ showSync(false); return alert('خطأ: ' + error.message); }
+    await loadLogs();
+    alert('تم تصفير الدفتر بنجاح! جاهز لبداية فترة الجرد الجديدة ✅');
 }
 
 checkAuth();
