@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مرجع أمين المستودع - توثيق العهدة</title>
+    <script>
+        const s = document.createElement('script');
+        s.src = ['https:', '', 'cdn.jsdelivr.net', 'npm', '@supabase', 'supabase-js@2'].join('/');
+        document.head.appendChild(s);
+    </script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Tahoma', Arial, sans-serif; background: #eef2f6; padding: 12px; color: #1e293b; }
+        .container { max-width: 1000px; margin: 0 auto; background: #fff; padding: 18px; border-radius: 18px; box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+        .header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 18px; border-radius: 14px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .header h1 { font-size: 20px; }
+        .header p { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+        .tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+        .tab-btn { flex: 1; min-width: 110px; padding: 10px; border: none; border-radius: 10px; background: #e2e8f0; color: #334155; font-weight: bold; cursor: pointer; font-size: 13px; }
+        .tab-btn.active { background: #1e3a8a; color: #fff; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .search-box { width: 100%; padding: 13px; font-size: 16px; border: 2px solid #cbd5e1; border-radius: 10px; margin-bottom: 14px; outline: none; }
+        .search-box:focus { border-color: #1e3a8a; }
+        .card-item { background: #f8fafc; border: 1px solid #e2e8f0; border-right: 5px solid #1e3a8a; border-radius: 12px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .item-title { font-size: 17px; font-weight: bold; color: #0f172a; }
+        .item-meta { font-size: 13px; color: #64748b; margin-top: 4px; }
+        .qty-pill { padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 14px; display: inline-block; }
+        .qty-ok { background: #dcfce7; color: #166534; }
+        .qty-low { background: #fef3c7; color: #92400e; }
+        .qty-zero { background: #fee2e2; color: #991b1b; }
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+        .btn { border: none; border-radius: 8px; padding: 8px 12px; color: #fff; font-size: 13px; font-weight: bold; cursor: pointer; }
+        .btn-in { background: #16a34a; }
+        .btn-out { background: #dc2626; }
+        .btn-card { background: #0284c7; }
+        .btn-dark { background: #1e3a8a; }
+        .btn-gray { background: #64748b; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 12px; color: #475569; margin-bottom: 4px; font-weight: bold; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 2px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+        .table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 10px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
+        th { background: #0f172a; color: #fff; padding: 10px; text-align: center; white-space: nowrap; }
+        td { padding: 9px; border-bottom: 1px solid #e2e8f0; text-align: center; }
+        .badge-in { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 12px; }
+        .badge-out { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 12px; }
+        .badge-warn { background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 12px; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); justify-content: center; align-items: center; padding: 15px; z-index: 1000; }
+        .modal.active { display: flex; }
+        .modal-box { background: #fff; padding: 22px; border-radius: 16px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
+        .modal-box h3 { margin-bottom: 12px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+        .quick-staff { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+        .quick-staff button { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: bold; }
+        .quick-staff button:hover { background: #1e3a8a; color: #fff; }
+        .login-wrap { min-height: 90vh; display: flex; align-items: center; justify-content: center; }
+        .login-box { background: #fff; padding: 28px; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 380px; text-align: center; }
+        .login-box input { width: 100%; padding: 12px; margin: 8px 0; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 15px; }
+        .sync-bar { position: fixed; top: 10px; left: 10px; background: #0f172a; color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 12px; display: none; z-index: 2000; }
+        .summary-box { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: #f1f5f9; padding: 12px; border-radius: 10px; margin-bottom: 14px; text-align: center; }
+        .summary-box div b { display: block; font-size: 18px; color: #1e3a8a; }
+        .summary-box div span { font-size: 11px; color: #64748b; }
+    </style>
+</head>
+<body>
+
+<div id="syncBar" class="sync-bar">⏳ جاري المزامنة السحابية...</div>
+
+<div id="loginScreen" class="login-wrap">
+    <div class="login-box">
+        <h2 style="color:#0f172a;margin-bottom:6px;">🛡️ مرجع أمين المستودع</h2>
+        <p style="color:#64748b;font-size:13px;margin-bottom:16px;">سجل خاص لتوثيق العهدة وحركة الأصناف</p>
+        <input type="email" id="loginEmail" placeholder="البريد الإلكتروني">
+        <input type="password" id="loginPass" placeholder="كلمة المرور">
+        <button class="btn btn-dark" style="width:100%;padding:12px;margin-top:8px;font-size:15px;" onclick="doLogin()">دخول للسجل</button>
+        <p id="loginErr" style="color:#dc2626;font-size:13px;margin-top:10px;"></p>
+    </div>
+</div>
+
+<div id="mainApp" class="container" style="display:none;">
+    <div class="header">
+        <div>
+            <h1>🛡️ مرجع أمين المستودع (العهدة الفعلية)</h1>
+            <p>توثيق الوارد والصادر بالاسم والمرجع — سجل محمي ضد التلاعب</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+            <button class="btn btn-in" onclick="openExport()">📥 تصدير Excel</button>
+            <button class="btn btn-out" onclick="doLogout()">خروج</button>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('stock', this)">📦 العهدة الحالية</button>
+        <button class="tab-btn" onclick="showTab('add', this)">➕ تسجيل صنف جديد</button>
+        <button class="tab-btn" onclick="showTab('logs', this)">📜 سجل الإثبات والحركات</button>
+        <button class="tab-btn" onclick="showTab('pending', this)">⚠️ عهد المكتب / غير المفوتر</button>
+    </div>
+
+    <div id="tab-stock" class="page active">
+        <input type="text" class="search-box" id="searchInput" placeholder="ابحث بالمقاس أو العلامة أو موقع الرف..." oninput="renderStock()">
+        <div id="stockContainer"></div>
+    </div>
+
+    <div id="tab-add" class="page">
+        <h3 style="margin-bottom:14px;">➕ تسجيل مقاس جديد في عهدتك</h3>
+        <div class="form-grid">
+            <div class="form-group"><label>المقاس *</label><input type="text" id="aSize" placeholder="مثال: 265/65R17"></div>
+            <div class="form-group"><label>العلامة / الماركة *</label><input type="text" id="aBrand" placeholder="مثال: هانمكس"></div>
+            <div class="form-group"><label>سنة الصنع *</label><input type="number" id="aYear" value="2026"></div>
+            <div class="form-group"><label>الكمية الفعلية المستلمة الآن *</label><input type="number" id="aQty" value="0" min="0"></div>
+            <div class="form-group"><label>موقع الرف / الصف (اختياري)</label><input type="text" id="aLoc" placeholder="مثال: صف A - رف 3"></div>
+            <div class="form-group"><label>رقم سند الاستلام / المرجع</label><input type="text" id="aRef" placeholder="مثال: جرد افتتاحي أو بوليصة 102"></div>
+        </div>
+        <button class="btn btn-in" style="padding:12px 24px;font-size:15px;" onclick="createNewItem()">💾 حفظ واعتماد في العهدة</button>
+    </div>
+
+    <div id="tab-logs" class="page">
+        <input type="text" class="search-box" id="logSearch" placeholder="ابحث برقم الفاتورة، أمر الشراء، اسم الموظف، أو المقاس..." oninput="renderLogs()">
+        <div class="table-wrap" id="logsContainer"></div>
+    </div>
+
+    <div id="tab-pending" class="page">
+        <div style="background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:12px;border-radius:10px;margin-bottom:14px;font-size:13px;">
+            <b>📌 تنبيه للمتابعة:</b> هذه القائمة تعرض جميع عمليات <b>(سحب مكتب بدون مستند)</b> و<b>(أوامر شراء الجملة)</b> لمتابعة تقفيلها بفواتير رسمية من المكتب.
+        </div>
+        <div class="table-wrap" id="pendingContainer"></div>
+    </div>
+</div>
+<!-- نافذة حركة الوارد والصادر -->
+<div id="moveModal" class="modal">
+    <div class="modal-box">
+        <h3 id="mTitle">تسجيل حركة</h3>
+        <p id="mInfo" style="font-size:13px;color:#475569;margin-bottom:12px;"></p>
+        <div class="form-group" style="margin-bottom:10px;">
+            <label>الكمية *</label>
+            <input type="number" id="mQty" value="1" min="1">
+        </div>
+        <div id="outFields">
+            <div class="form-group" style="margin-bottom:10px;">
+                <label>مسار الصرف / السبب *</label>
+                <select id="mCat" onchange="toggleCatPlaceholder()">
+                    <option value="عميل نقدي (تجزئة)">💵 عميل نقدي (تجزئة)</option>
+                    <option value="زبون جملة (أمر شراء)">📦 زبون جملة (أمر شراء PO)</option>
+                    <option value="طلب فرع (تحويل)">🚚 طلب فرع (تحويل)</option>
+                    <option value="سحب مكتب بدون مستند (عهدة)">⚠️ سحب مكتب بدون مستند (عهدة)</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:6px;">
+                <label>الموظف الآمر / المستلم من المكتب *</label>
+                <input type="text" id="mStaff" placeholder="اختر من الأزرار أدناه أو اكتب الاسم">
+            </div>
+            <div class="quick-staff">
+                <button type="button" onclick="setStaff('مدير الفرع')">مدير الفرع</button>
+                <button type="button" onclick="setStaff('مسؤول المخزون')">مسؤول المخزون</button>
+                <button type="button" onclick="setStaff('البائع الثالث')">البائع الثالث</button>
+                <button type="button" onclick="setStaff('سائق الفرع')">سائق الفرع</button>
+            </div>
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+            <label id="mRefLabel">رقم الفاتورة / أمر الشراء / البوليصة *</label>
+            <input type="text" id="mRef" placeholder="مثال: INV-1045 أو PO-88 أو بدون">
+        </div>
+        <div class="form-group" style="margin-bottom:14px;">
+            <label>ملاحظات إضافية (اختياري)</label>
+            <input type="text" id="mNotes" placeholder="أي تفاصيل تحفظ حقك">
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button class="btn btn-gray" onclick="closeModal('moveModal')">إلغاء</button>
+            <button class="btn btn-dark" onclick="submitMove()">💾 اعتماد وتوثيق الحركة</button>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة كشف حركة صنف -->
+<div id="cardModal" class="modal">
+    <div class="modal-box" style="max-width:650px;">
+        <h3 id="cTitle">📜 كشف حركة الصنف</h3>
+        <div id="cSummary" class="summary-box"></div>
+        <div class="table-wrap" id="cTable"></div>
+        <div style="margin-top:14px;text-align:left;">
+            <button class="btn btn-gray" onclick="closeModal('cardModal')">إغلاق</button>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة التصدير -->
+<div id="exportModal" class="modal">
+    <div class="modal-box" style="text-align:center;">
+        <h3>📥 تصدير تقارير إثبات العهدة (Excel)</h3>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+            <button class="btn btn-dark" style="padding:12px;" onclick="exportStockCSV()">📦 تصدير جرد العهدة الحالية</button>
+            <button class="btn btn-in" style="padding:12px;" onclick="exportLogsCSV()">📜 تصدير سجل الإثبات والحركات الكامل</button>
+            <button class="btn btn-gray" style="padding:10px;" onclick="closeModal('exportModal')">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let sb = null;
+let items = [], logs = [];
+let activeItem = null, activeDir = 'OUT';
+
+function initClient(){
+    const url = ['https:', '', 'hjfddgfryrhlkggdstnu.supabase.co'].join('/');
+    const key = 'sb_publishable_hoMxNr2-auBp2SM_mlkbfA_WdYeEW-2';
+    sb = window.supabase.createClient(url, key);
+}
+
+function showSync(v){ document.getElementById('syncBar').style.display = v ? 'block' : 'none'; }
+
+async function checkAuth(){
+    if(!window.supabase) return setTimeout(checkAuth, 200);
+    if(!sb) initClient();
+    const { data: { session } } = await sb.auth.getSession();
+    if(session){
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        await loadAll();
+    } else {
+        document.getElementById('loginScreen').style.display = 'flex';
+        document.getElementById('mainApp').style.display = 'none';
+    }
+}
+
+async function doLogin(){
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPass').value;
+    const err = document.getElementById('loginErr');
+    err.textContent = 'جاري التحقق...';
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if(error) err.textContent = 'خطأ في البريد الإلكتروني أو كلمة المرور';
+    else { err.textContent = ''; checkAuth(); }
+}
+
+async function doLogout(){ await sb.auth.signOut(); checkAuth(); }
+
+async function loadAll(){
+    showSync(true);
+    const { data: d1 } = await sb.from('custody_items').select('*').order('created_at', { ascending: false });
+    const { data: d2 } = await sb.from('custody_logs').select('*').order('id', { ascending: false }).limit(500);
+    items = d1 || [];
+    logs = d2 || [];
+    showSync(false);
+    renderStock();
+    renderLogs();
+    renderPending();
+}
+
+async function createNewItem(){
+    const size = document.getElementById('aSize').value.trim();
+    const brand = document.getElementById('aBrand').value.trim();
+    const year = Number(document.getElementById('aYear').value) || 2026;
+    const qty = Number(document.getElementById('aQty').value) || 0;
+    const location = document.getElementById('aLoc').value.trim();
+    const ref = document.getElementById('aRef').value.trim() || 'جرد افتتاحي';
+    if(!size || !brand) return alert('أدخل المقاس والعلامة!');
+    
+    showSync(true);
+    const id = 'c_' + Date.now().toString(36);
+    const { error } = await sb.from('custody_items').insert([{ id, size, brand, year, opening_qty: qty, current_qty: qty, location }]);
+    if(error){ showSync(false); return alert('خطأ: ' + error.message); }
+    
+    if(qty > 0){
+        await sb.from('custody_logs').insert([{
+            direction: 'IN', category: 'رصيد افتتاحي / استلام', item_id: id,
+            size, brand, year, qty, balance_after: qty, ref_number: ref, staff_name: 'أمين المستودع', notes: location
+        }]);
+    }
+    ['aSize','aBrand','aLoc','aRef'].forEach(x => document.getElementById(x).value = '');
+    document.getElementById('aQty').value = 0;
+    await loadAll();
+    alert('تم اعتماد الصنف في عهدتك بنجاح ✅');
+    showTab('stock', document.querySelector('.tab-btn'));
+}
+
+function openMove(id, dir){
+    activeItem = items.find(x => x.id === id);
+    if(!activeItem) return;
+    activeDir = dir;
+    document.getElementById('mTitle').textContent = dir === 'IN' ? '➕ استلام وارد للمستودع' : '🔻 صرف بضاعة من المستودع';
+    document.getElementById('mInfo').textContent = `${activeItem.size} — ${activeItem.brand} (${activeItem.year}) | الرصيد الحالي: ${activeItem.current_qty}`;
+    document.getElementById('outFields').style.display = dir === 'OUT' ? 'block' : 'none';
+    document.getElementById('mRefLabel').textContent = dir === 'IN' ? 'رقم بوليصة الشحن / سند التوريد *' : 'رقم الفاتورة / أمر الشراء / التحويل *';
+    document.getElementById('mQty').value = 1;
+    document.getElementById('mStaff').value = dir === 'IN' ? 'توريد مورد / مرتجع' : '';
+    document.getElementById('mRef').value = '';
+    document.getElementById('mNotes').value = '';
+    document.getElementById('moveModal').classList.add('active');
+}
+
+function setStaff(name){ document.getElementById('mStaff').value = name; }
+
+function toggleCatPlaceholder(){
+    const cat = document.getElementById('mCat').value;
+    const refInput = document.getElementById('mRef');
+    if(cat.includes('أمر شراء')) refInput.placeholder = 'اكتب رقم أمر الشراء (PO) واسم العميل';
+    else if(cat.includes('طلب فرع')) refInput.placeholder = 'اكتب اسم الفرع ورقم التحويل';
+    else if(cat.includes('بدون مستند')) refInput.placeholder = 'اكتب (بدون مستند) أو سبب الاستعجال';
+    else refInput.placeholder = 'اكتب رقم فاتورة Odoo';
+}
+
+async function submitMove(){
+    const qty = Number(document.getElementById('mQty').value);
+    const cat = activeDir === 'IN' ? 'استلام وارد / توريد' : document.getElementById('mCat').value;
+    const staff = document.getElementById('mStaff').value.trim();
+    const ref = document.getElementById('mRef').value.trim();
+    const notes = document.getElementById('mNotes').value.trim();
+
+    if(!qty || qty <= 0) return alert('أدخل كمية صحيحة');
+    if(activeDir === 'OUT' && qty > activeItem.current_qty) return alert('الكمية المطلوبة أكبر من رصيدك الفعلي!');
+    if(activeDir === 'OUT' && !staff) return alert('يجب تحديد اسم الموظف المستلم أو الآمر بالصرف لحفظ حقك!');
+    if(!ref) return alert('أدخل رقم المرجع أو الفاتورة (أو اكتب: بدون مستند)');
+
+    const newBal = activeDir === 'IN' ? (activeItem.current_qty + qty) : (activeItem.current_qty - qty);
+    showSync(true);
+    closeModal('moveModal');
+    await sb.from('custody_items').update({ current_qty: newBal }).eq('id', activeItem.id);
+    await sb.from('custody_logs').insert([{
+        direction: activeDir, category: cat, item_id: activeItem.id,
+        size: activeItem.size, brand: activeItem.brand, year: activeItem.year,
+        qty, balance_after: newBal, ref_number: ref, staff_name: staff || 'أمين المستودع', notes
+    }]);
+    await loadAll();
+}
+
+function openCard(id){
+    const it = items.find(x => x.id === id);
+    if(!it) return;
+    const itLogs = logs.filter(l => l.item_id === id);
+    const totalIn = itLogs.filter(l => l.direction === 'IN').reduce((a, b) => a + b.qty, 0);
+    const totalOut = itLogs.filter(l => l.direction === 'OUT').reduce((a, b) => a + b.qty, 0);
+
+    document.getElementById('cTitle').textContent = `📜 كشف حركة: ${it.size} — ${it.brand} (${it.year})`;
+    document.getElementById('cSummary').innerHTML = `<div><span>افتتاحي</span><b>${it.opening_qty}</b></div><div><span>إجمالي الوارد</span><b style="color:#16a34a">+${totalIn}</b></div><div><span>إجمالي المنصرف</span><b style="color:#dc2626">-${totalOut}</b></div><div><span>الرصيد الفعلي</span><b>${it.current_qty}</b></div>`;
+    let html = `<table><thead><tr><th>التاريخ والوقت</th><th>الحركة</th><th>المسار</th><th>الكمية</th><th>الرصيد بعد</th><th>المرجع</th><th>المستلم/الآمر</th></tr></thead><tbody>`;
+    itLogs.forEach(l => {
+        const dt = new Date(l.created_at).toLocaleString('ar-SA');
+        const b = l.direction === 'IN' ? '<span class="badge-in">وارد +</span>' : '<span class="badge-out">صادر -</span>';
+        html += `<tr><td>${dt}</td><td>${b}</td><td>${l.category}</td><td><b>${l.qty}</b></td><td><b>${l.balance_after}</b></td><td>${l.ref_number}</td><td>${l.staff_name}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    document.getElementById('cTable').innerHTML = itLogs.length ? html : '<div style="padding:15px;text-align:center;color:#64748b;">لا توجد حركات مسجلة</div>';
+    document.getElementById('cardModal').classList.add('active');
+}
+
+function renderStock(){
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const list = items.filter(i => !q || i.size.toLowerCase().includes(q) || i.brand.toLowerCase().includes(q) || (i.location||'').toLowerCase().includes(q));
+    const box = document.getElementById('stockContainer');
+    if(!list.length){ box.innerHTML = '<div style="padding:25px;text-align:center;color:#64748b;">لا توجد أصناف مسجلة بعد — ابدأ من تبويب (➕ تسجيل صنف جديد)</div>'; return; }
+    box.innerHTML = list.map(i => {
+        const cls = i.current_qty === 0 ? 'qty-zero' : i.current_qty <= 4 ? 'qty-low' : 'qty-ok';
+        return `<div class="card-item"><div><div class="item-title">${i.size} — ${i.brand} <span style="font-size:13px;color:#1e3a8a;">(${i.year})</span></div><div class="item-meta">📍 الموقع: ${i.location || 'غير محدد'} | افتتاحي: ${i.opening_qty}</div><div class="actions"><button class="btn btn-in" onclick="openMove('${i.id}','IN')">➕ استلام وارد</button><button class="btn btn-out" onclick="openMove('${i.id}','OUT')">🔻 صرف / تسليم</button><button class="btn btn-card" onclick="openCard('${i.id}')">📜 كشف الحركة</button></div></div><div><span class="qty-pill ${cls}">الرصيد: ${i.current_qty} حبة</span></div></div>`;
+    }).join('');
+}
+
+function renderLogs(){
+    const q = document.getElementById('logSearch').value.trim().toLowerCase();
+    const list = logs.filter(l => !q || [l.size, l.brand, l.category, l.ref_number, l.staff_name, l.notes].join(' ').toLowerCase().includes(q));
+    let html = `<table><thead><tr><th>التاريخ والوقت</th><th>النوع</th><th>المسار</th><th>الصنف</th><th>الكمية</th><th>الرصيد بعد</th><th>المرجع / الفاتورة</th><th>المستلم / الآمر</th><th>ملاحظات</th></tr></thead><tbody>`;
+    list.forEach(l => {
+        const dt = new Date(l.created_at).toLocaleString('ar-SA');
+        const b = l.direction === 'IN' ? '<span class="badge-in">وارد +</span>' : '<span class="badge-out">صادر -</span>';
+        html += `<tr><td>${dt}</td><td>${b}</td><td>${l.category}</td><td><b>${l.size}</b> (${l.brand})</td><td><b>${l.qty}</b></td><td>${l.balance_after}</td><td><b>${l.ref_number}</b></td><td>${l.staff_name}</td><td>${l.notes||'—'}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    document.getElementById('logsContainer').innerHTML = list.length ? html : '<div style="padding:20px;text-align:center;color:#64748b;">لا توجد حركات مطابقة</div>';
+}
+
+function renderPending(){
+    const list = logs.filter(l => l.direction === 'OUT' && (l.category.includes('بدون مستند') || l.category.includes('أمر شراء')));
+    let html = `<table><thead><tr><th>التاريخ</th><th>الحالة</th><th>الصنف</th><th>الكمية</th><th>المرجع / PO</th><th>الموظف المسؤول</th><th>ملاحظات</th></tr></thead><tbody>`;
+    list.forEach(l => {
+        const dt = new Date(l.created_at).toLocaleString('ar-SA');
+        html += `<tr><td>${dt}</td><td><span class="badge-warn">${l.category}</span></td><td><b>${l.size}</b> (${l.brand})</td><td><b>${l.qty}</b></td><td><b>${l.ref_number}</b></td><td><b>${l.staff_name}</b></td><td>${l.notes||'—'}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    document.getElementById('pendingContainer').innerHTML = list.length ? html : '<div style="padding:20px;text-align:center;color:#64748b;">لا توجد عهد معلقة حالياً</div>';
+}
+
+function showTab(id, btn){
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    if(btn) btn.classList.add('active');
+}
+
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+function openExport(){ document.getElementById('exportModal').classList.add('active'); }
+
+function downloadCSV(rows, name){
+    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'})); a.download = name; a.click();
+    closeModal('exportModal');
+}
+
+function exportStockCSV(){
+    const rows = [['المقاس','العلامة','سنة الصنع','الموقع','الرصيد الافتتاحي','الرصيد الفعلي الحالي'], ...items.map(i => [i.size, i.brand, i.year, i.location, i.opening_qty, i.current_qty])];
+    downloadCSV(rows, `عهدة-المستودع-${new Date().toISOString().slice(0,10)}.csv`);
+}
+
+function exportLogsCSV(){
+    const rows = [['التاريخ والوقت','النوع','المسار','المقاس','العلامة','الكمية','الرصيد بعد','المرجع/الفاتورة','الموظف المستلم','ملاحظات'], ...logs.map(l => [new Date(l.created_at).toLocaleString('ar-SA'), l.direction==='IN'?'وارد':'صادر', l.category, l.size, l.brand, l.qty, l.balance_after, l.ref_number, l.staff_name, l.notes])];
+    downloadCSV(rows, `سجل-اثبات-الحركات-${new Date().toISOString().slice(0,10)}.csv`);
+}
+
+checkAuth();
+</script>
+</body>
+</html>
