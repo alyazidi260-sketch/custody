@@ -127,7 +127,10 @@
         <div class="form-grid">
             <div class="form-group">
                 <label id="vRefLabel">رقم الفاتورة / أمر الشراء / المرجع *</label>
-                <input type="text" id="vRef" placeholder="مثال: INV-1045 أو PO-88">
+                <input type="text" id="vRef" list="refsList" placeholder="اسم العميل / الفرع أو رقم البوليصة">
+                <datalist id="refsList"></datalist>
+
+                
             </div>
             <div class="form-group">
                 <label>ملاحظات عامة للسند (اختياري)</label>
@@ -318,6 +321,9 @@ function updateAutoLists(){
     const brands = [...new Set(logs.map(l => l.brand))];
     document.getElementById('sizesList').innerHTML = sizes.map(s => `<option value="${s}">`).join('');
     document.getElementById('brandsList').innerHTML = brands.map(b => `<option value="${b}">`).join('');
+        const refs = [...new Set(logs.filter(l => l.direction === 'OUT').map(l => l.ref_number.trim()))];
+    if(document.getElementById('refsList')) document.getElementById('refsList').innerHTML = refs.map(r => `<option value="${r}">`).join('');
+    
 }
 
 async function saveVoucher(){
@@ -364,27 +370,31 @@ function renderGrouped(){
         const list = filteredLogs.filter(l => l.direction === dir);
         const groups = {};
         list.forEach(l => {
-            const key = `${l.ref_number}__${l.created_at.slice(0,10)}`;
-            if(!groups[key]) groups[key] = { ref: l.ref_number, date: new Date(l.created_at).toLocaleDateString('ar-SA'), cat: l.category, staff: l.staff_name, notes: l.notes, items: [] };
+            const cleanRef = l.ref_number.trim();
+            const key = dir === 'IN' ? `${cleanRef}__${l.created_at.slice(0,10)}` : cleanRef;
+            if(!groups[key]) groups[key] = { ref: cleanRef, date: new Date(l.created_at).toLocaleDateString('ar-SA'), cat: l.category, items: [] };
             groups[key].items.push(l);
         });
 
-        const cards = Object.values(groups).filter(g => !query || [g.ref, g.cat, g.staff, g.notes, ...g.items.map(i => i.size + ' ' + i.brand)].join(' ').toLowerCase().includes(query));
+        const cards = Object.values(groups).filter(g => !query || [g.ref, g.cat, ...g.items.map(i => i.size + ' ' + i.brand + ' ' + i.staff_name + ' ' + i.notes)].join(' ').toLowerCase().includes(query));
         if(!cards.length) return '<div style="padding:25px;text-align:center;color:#64748b;">لا توجد مستندات مسجلة في هذه الفترة</div>';
 
         return cards.map(g => {
             const totalQty = g.items.reduce((a, b) => a + Number(b.qty), 0);
             const borderCol = dir === 'IN' ? '#16a34a' : '#dc2626';
             const badgeCls = dir === 'IN' ? 'badge-in' : 'badge-out';
-            const rowsHtml = g.items.map(it => `<tr><td><b>#${it.id}</b></td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td></tr>`).join('');
+            const titleLabel = dir === 'IN' ? `📄 بوليصة: <b style="color:#1e3a8a;font-size:15px;">${g.ref}</b> <small style="color:#64748b;">(${g.date})</small>` : `👤 العميل / الجهة: <b style="color:#1e3a8a;font-size:15px;">${g.ref}</b>`;
+            const rowsHtml = g.items.map(it => {
+                const dt = new Date(it.created_at).toLocaleString('ar-SA', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+                return `<tr><td>${dt}</td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td><td>${it.notes||'—'}</td></tr>`;
+            }).join('');
             return `<details style="background:#f8fafc;border:1px solid #cbd5e1;border-right:5px solid ${borderCol};border-radius:10px;padding:12px;margin-bottom:10px;">
                 <summary style="cursor:pointer;font-weight:bold;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;list-style:none;">
-                    <span>📄 رقم المرجع / البوليصة: <b style="color:#1e3a8a;font-size:15px;">${g.ref}</b> <small style="color:#64748b;">(${g.date})</small></span>
-                    <span><span class="${badgeCls}">${g.items.length} مقاس | ${totalQty} كفر</span> 🔽</span>
+                    <span>${titleLabel}</span>
+                    <span><span class="${badgeCls}">${g.items.length} حركة | ${totalQty} كفر</span> 🔽</span>
                 </summary>
-                <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;font-size:13px;">
-                    <p style="margin-bottom:8px;color:#475569;"><b>المسار:</b> ${g.cat} | <b>المستلم/الآمر:</b> ${g.staff} ${g.notes ? '| <b>ملاحظات:</b> ' + g.notes : ''}</p>
-                    <div class="table-wrap"><table style="min-width:100%;"><thead><tr><th>سند</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+                <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;font-size:12px;">
+                    <div class="table-wrap"><table style="min-width:100%;"><thead><tr><th>التاريخ والوقت</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>الموظف</th><th>رقم الأمر / ملاحظات</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
                 </div>
             </details>`;
         }).join('');
@@ -456,19 +466,24 @@ function buildGroupedPDF(dir, title){
     if(!list.length) return alert('لا توجد مستندات في هذه الفترة!');
     const groups = {};
     list.forEach(l => {
-        const key = `${l.ref_number}__${l.created_at.slice(0,10)}`;
-        if(!groups[key]) groups[key] = { ref: l.ref_number, date: new Date(l.created_at).toLocaleDateString('ar-SA'), cat: l.category, staff: l.staff_name, notes: l.notes, items: [] };
+        const cleanRef = l.ref_number.trim();
+        const key = dir === 'IN' ? `${cleanRef}__${l.created_at.slice(0,10)}` : cleanRef;
+        if(!groups[key]) groups[key] = { ref: cleanRef, date: new Date(l.created_at).toLocaleDateString('ar-SA'), cat: l.category, items: [] };
         groups[key].items.push(l);
     });
     let grandTotal = 0;
     let html = Object.values(groups).map(g => {
         const docTotal = g.items.reduce((a,b) => a + Number(b.qty), 0);
         grandTotal += docTotal;
-        const rows = g.items.map((it, i) => `<tr><td>${i+1}</td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td></tr>`).join('');
+        const headText = dir === 'IN' ? `📄 بوليصة: ${g.ref} (${g.date})` : `👤 العميل / الجهة: ${g.ref}`;
+        const rows = g.items.map((it, i) => {
+            const dt = new Date(it.created_at).toLocaleString('ar-SA', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+            return `<tr><td>${i+1}</td><td>${dt}</td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td><td>${it.notes||'—'}</td></tr>`;
+        }).join('');
         return `<div class="doc-box">
-            <div class="doc-head"><span>📄 المرجع: ${g.ref} (${g.date})</span><span>${g.cat} | ${g.staff}</span></div>
-            <table><thead><tr><th>#</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th></tr></thead>
-            <tbody>${rows}<tr class="tot-row"><td colspan="4">إجمالي كمية المستند</td><td>${docTotal} كفر</td></tr></tbody></table>
+            <div class="doc-head"><span>${headText}</span><span>إجمالي السحبيات: ${docTotal} كفر</span></div>
+            <table><thead><tr><th>#</th><th>التاريخ والوقت</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>الموظف</th><th>رقم الأمر / ملاحظات</th></tr></thead>
+            <tbody>${rows}<tr class="tot-row"><td colspan="5">إجمالي كمية ${dir === 'IN' ? 'البوليصة' : 'العميل'}</td><td colspan="3">${docTotal} كفر</td></tr></tbody></table>
         </div>`;
     }).join('');
     html += `<div style="background:#0f172a;color:#fff;padding:12px;border-radius:8px;text-align:center;font-size:15px;font-weight:bold;">الإجمالي العام للفترة: ${grandTotal} كفر</div>`;
