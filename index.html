@@ -517,6 +517,10 @@ function openPrintPDF(title, bodyHtml){
         th{background:#1e3a8a;color:#fff;padding:7px;text-align:center;}
         td{padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;}
         .tot-row{background:#f8fafc;font-weight:bold;}
+                body::before { content: ""; position: fixed; inset: 0; background: url('5467a47512503bb326d4bad61807b36966034809.jpeg') no-repeat center center; background-size: 75% auto; opacity: 0.22; pointer-events: none; z-index: -1; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .doc-box, table, td, tr { background: transparent !important; }
+        .doc-head, .tot-row { background: rgba(241, 245, 249, 0.72) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
         @media print{.no-print{display:none;}}
     </style></head><body>
     <div class="no-print" style="text-align:center;margin-bottom:15px;">
