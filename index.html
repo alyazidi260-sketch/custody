@@ -90,27 +90,6 @@
             <div id="btnDirIn" class="dir-btn" onclick="setDir('IN')">➕ سند استلام / وارد للمستودع</div>
         </div>
 
-        <div class="form-grid">
-            <div class="form-group">
-                <label>المقاس *</label>
-                <input type="text" id="vSize" list="sizesList" placeholder="مثال: 265/65R17">
-                <datalist id="sizesList"></datalist>
-            </div>
-            <div class="form-group">
-                <label>العلامة / الماركة *</label>
-                <input type="text" id="vBrand" list="brandsList" placeholder="مثال: هانمكس">
-                <datalist id="brandsList"></datalist>
-            </div>
-            <div class="form-group">
-                <label>سنة الصنع *</label>
-                <input type="number" id="vYear" value="2026">
-            </div>
-            <div class="form-group">
-                <label>الكمية (عدد الكفرات) *</label>
-                <input type="number" id="vQty" value="1" min="1">
-            </div>
-        </div>
-
         <div id="outSection">
             <div class="form-grid">
                 <div class="form-group">
@@ -139,16 +118,43 @@
         <div class="form-grid">
             <div class="form-group">
                 <label id="vRefLabel">رقم الفاتورة / أمر الشراء / المرجع *</label>
-                <input type="text" id="vRef" placeholder="مثال: INV-1045 أو PO-88 أو بدون">
+                <input type="text" id="vRef" placeholder="مثال: INV-1045 أو PO-88">
             </div>
             <div class="form-group">
-                <label>ملاحظات إضافية (اختياري)</label>
+                <label>ملاحظات عامة للسند (اختياري)</label>
                 <input type="text" id="vNotes" placeholder="اسم العميل أو الفرع أو أي ملاحظة">
             </div>
         </div>
 
-        <button id="submitBtn" class="btn btn-out" style="width:100%;padding:14px;font-size:16px;margin-top:6px;" onclick="saveVoucher()">💾 اعتماد وحفظ سند الصرف</button>
+        <div style="background:#f1f5f9;padding:12px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:14px;">
+            <b style="display:block;margin-bottom:8px;color:#0f172a;font-size:14px;">🛞 إضافة المقاسات التابعة لهذا السند:</b>
+            <div class="form-grid" style="margin-bottom:8px;">
+                <div class="form-group">
+                    <label>المقاس *</label>
+                    <input type="text" id="vSize" list="sizesList" placeholder="مثال: 265/65R17">
+                    <datalist id="sizesList"></datalist>
+                </div>
+                <div class="form-group">
+                    <label>العلامة / الماركة *</label>
+                    <input type="text" id="vBrand" list="brandsList" placeholder="مثال: هانمكس">
+                    <datalist id="brandsList"></datalist>
+                </div>
+                <div class="form-group">
+                    <label>سنة الصنع *</label>
+                    <input type="number" id="vYear" value="2026">
+                </div>
+                <div class="form-group">
+                    <label>الكمية *</label>
+                    <input type="number" id="vQty" value="1" min="1">
+                </div>
+            </div>
+            <button type="button" class="btn btn-dark" style="width:100%;padding:10px;" onclick="addRowToVoucher()">➕ إضافة هذا المقاس لقائمة السند</button>
+            <div id="voucherItemsBox" style="margin-top:10px;"></div>
+        </div>
+
+        <button id="submitBtn" class="btn btn-out" style="width:100%;padding:14px;font-size:16px;" onclick="saveVoucher()">💾 اعتماد وحفظ السند بالكامل</button>
     </div>
+
 
     <div id="tab-logs" class="page">
         <input type="text" class="search-box" id="logSearch" placeholder="ابحث برقم السند، الفاتورة، أمر الشراء، اسم الموظف، أو المقاس..." oninput="renderLogs()">
@@ -167,10 +173,11 @@
     </div>
 </div>
 
-<script>
+    <script>
 let sb = null;
 let logs = [];
 let currentDir = 'OUT';
+let voucherItems = [];
 
 function initClient(){
     const url = ['https:', '', 'hjfddgfryrhlkggdstnu.supabase.co'].join('/');
@@ -214,7 +221,7 @@ function setDir(dir){
     document.getElementById('vRefLabel').textContent = dir === 'IN' ? 'رقم بوليصة الشحن / سند المورد / المرتجع *' : 'رقم الفاتورة / أمر الشراء / تقرير التعويض *';
     const btn = document.getElementById('submitBtn');
     btn.className = dir === 'OUT' ? 'btn btn-out' : 'btn btn-in';
-    btn.textContent = dir === 'OUT' ? '💾 اعتماد وحفظ سند الصرف' : '💾 اعتماد وحفظ سند الاستلام (الوارد)';
+    btn.textContent = dir === 'OUT' ? '💾 اعتماد وحفظ سند الصرف بالكامل' : '💾 اعتماد وحفظ سند الاستلام (البوليصة) بالكامل';
 }
 
 function setStaff(name){ document.getElementById('vStaff').value = name; }
@@ -227,6 +234,36 @@ function updatePlaceholders(){
     else if(cat.includes('تعويضات')) ref.placeholder = 'رقم تقرير الضمان أو الفاتورة الأصلية';
     else if(cat.includes('بدون مستند')) ref.placeholder = 'اكتب (بدون مستند) أو سبب السحب';
     else ref.placeholder = 'رقم الفاتورة النقدية';
+}
+
+function addRowToVoucher(){
+    const size = document.getElementById('vSize').value.trim();
+    const brand = document.getElementById('vBrand').value.trim();
+    const year = Number(document.getElementById('vYear').value) || 2026;
+    const qty = Number(document.getElementById('vQty').value);
+    if(!size || !brand) return alert('أدخل المقاس والعلامة أولاً!');
+    if(!qty || qty <= 0) return alert('أدخل كمية صحيحة!');
+    voucherItems.push({ size, brand, year, qty });
+    document.getElementById('vSize').value = '';
+    document.getElementById('vBrand').value = '';
+    document.getElementById('vQty').value = 1;
+    renderVoucherItems();
+}
+
+function removeVoucherRow(idx){
+    voucherItems.splice(idx, 1);
+    renderVoucherItems();
+}
+
+function renderVoucherItems(){
+    const box = document.getElementById('voucherItemsBox');
+    if(!voucherItems.length){ box.innerHTML = ''; return; }
+    let html = `<div class="table-wrap"><table style="min-width:100%;"><thead><tr><th>#</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>حذف</th></tr></thead><tbody>`;
+    voucherItems.forEach((it, idx) => {
+        html += `<tr><td>${idx+1}</td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td><button type="button" class="btn btn-out" style="padding:3px 8px;" onclick="removeVoucherRow(${idx})">✖</button></td></tr>`;
+    });
+    html += '</tbody></table></div>';
+    box.innerHTML = html;
 }
 
 async function loadLogs(){
@@ -248,32 +285,41 @@ function updateAutoLists(){
 }
 
 async function saveVoucher(){
-    const size = document.getElementById('vSize').value.trim();
-    const brand = document.getElementById('vBrand').value.trim();
-    const year = Number(document.getElementById('vYear').value) || 2026;
-    const qty = Number(document.getElementById('vQty').value);
     const cat = currentDir === 'IN' ? 'سند استلام وارد' : document.getElementById('vCat').value;
     const staff = currentDir === 'IN' ? 'أمين المستودع (استلام)' : document.getElementById('vStaff').value.trim();
     const ref = document.getElementById('vRef').value.trim();
     const notes = document.getElementById('vNotes').value.trim();
 
-    if(!size || !brand) return alert('أدخل المقاس والعلامة!');
-    if(!qty || qty <= 0) return alert('أدخل كمية صحيحة!');
     if(currentDir === 'OUT' && !staff) return alert('يجب تحديد الموظف المستلم أو الآمر من المكتب!');
-    if(!ref) return alert('أدخل رقم المرجع / الفاتورة (أو اكتب: بدون مستند)');
+    if(!ref) return alert('أدخل رقم الفاتورة / البوليصة / المرجع (أو اكتب: بدون مستند)');
+
+    const curSize = document.getElementById('vSize').value.trim();
+    const curBrand = document.getElementById('vBrand').value.trim();
+    const curYear = Number(document.getElementById('vYear').value) || 2026;
+    const curQty = Number(document.getElementById('vQty').value);
+
+    const listToSave = [...voucherItems];
+    if(curSize && curBrand && curQty > 0){
+        listToSave.push({ size: curSize, brand: curBrand, year: curYear, qty: curQty });
+    }
+    if(!listToSave.length) return alert('أضف مقاساً واحداً على الأقل للسند!');
+
+    const rows = listToSave.map(it => ({
+        direction: currentDir, category: cat, item_id: null,
+        size: it.size, brand: it.brand, year: it.year, qty: it.qty, balance_after: 0,
+        ref_number: ref, staff_name: staff, notes
+    }));
 
     showSync(true);
-    const { error } = await sb.from('custody_logs').insert([{
-        direction: currentDir, category: cat, item_id: null,
-        size, brand, year, qty, balance_after: 0,
-        ref_number: ref, staff_name: staff, notes
-    }]);
+    const { error } = await sb.from('custody_logs').insert(rows);
     if(error){ showSync(false); return alert('خطأ: ' + error.message); }
 
+    voucherItems = [];
+    renderVoucherItems();
     ['vSize','vBrand','vStaff','vRef','vNotes'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('vQty').value = 1;
     await loadLogs();
-    alert('تم حفظ وتوثيق السند بنجاح ✅');
+    alert(`تم حفظ وتوثيق (${rows.length}) صنف في السند بنجاح ✅`);
 }
 
 function renderLogs(){
