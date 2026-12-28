@@ -315,7 +315,7 @@ function clearDateFilter(){
     document.getElementById('dateTo').value = '';
     applyDateFilter();
 }
-function updateAutoLists(){
+functionupdateAutoLists (){
     const sizes = [...new Set(logs.map(l => l.size))];
     const brands = [...new Set(logs.map(l => l.brand))];
     document.getElementById('sizesList').innerHTML = sizes.map(s => `<option value="${s}">`).join('');
@@ -435,27 +435,7 @@ function closeExport(){ document.getElementById('exportModal').style.display = '
 
 function openPrintPDF(title, bodyHtml){
     closeExport();
-    const w = window.open('', '_blank');
-    w.document.write(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>${title}</title>
-    <style>
-        body{font-family:Tahoma,Arial,sans-serif;padding:20px;color:#0f172a;direction:rtl;}
-        .top{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:18px;}
-        .top h2{margin:0;color:#1e3a8a;font-size:20px;}
-        .top p{margin:5px 0 0;color:#475569;font-size:12px;}
-        .doc-box{border:1px solid #cbd5e1;border-radius:8px;margin-bottom:14px;overflow:hidden;page-break-inside:avoid;}
-        .doc-head{background:#f1f5f9;padding:8px 12px;font-size:13px;font-weight:bold;border-bottom:1px solid #cbd5e1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;}
-        table{width:100%;border-collapse:collapse;font-size:12px;}
-        th{background:#1e3a8a;color:#fff;padding:7px;text-align:center;}
-        td{padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;}
-        .tot-row{background:#f8fafc;font-weight:bold;}
-        @media print{.no-print{display:none;}}
-    </style></head><body>
-    <div class="no-print" style="text-align:center;margin-bottom:15px;">
-        <button onclick="window.print()" style="background:#16a34a;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer;">🖨️ حفظ كـ PDF / طباعة</button>
-    </div>
-    <div class="top"><h2>🛡️ مرجع أمين المستودع — ${title}</h2><p>تاريخ التقرير: ${new Date().toLocaleString('ar-SA')}</p></div>
-    ${bodyHtml}
-    <script>setTimeout(()=>window.print(), 400);<\/script>
+ 
 function getClientName(l){
     const r = (l.ref_number || '').trim();
     const n = (l.notes || '').trim();
