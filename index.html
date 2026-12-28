@@ -421,43 +421,62 @@ function showTab(id, btn){
     if(btn) btn.classList.add('active');
 }
 
-        function exportLogsCSV(){ document.getElementById('exportModal').style.display = 'flex'; }
+function exportLogsCSV(){ document.getElementById('exportModal').style.display = 'flex'; }
 function closeExport(){ document.getElementById('exportModal').style.display = 'none'; }
 
-function saveCSV(rows, filename){
-    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
-    a.download = filename;
-    a.click();
+function openPrintPDF(title, bodyHtml){
     closeExport();
+    const w = window.open('', '_blank');
+    w.document.write(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>${title}</title>
+    <style>
+        body{font-family:Tahoma,Arial,sans-serif;padding:20px;color:#0f172a;direction:rtl;}
+        .top{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:18px;}
+        .top h2{margin:0;color:#1e3a8a;font-size:20px;}
+        .top p{margin:5px 0 0;color:#475569;font-size:12px;}
+        .doc-box{border:1px solid #cbd5e1;border-radius:8px;margin-bottom:14px;overflow:hidden;page-break-inside:avoid;}
+        .doc-head{background:#f1f5f9;padding:8px 12px;font-size:13px;font-weight:bold;border-bottom:1px solid #cbd5e1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;}
+        table{width:100%;border-collapse:collapse;font-size:12px;}
+        th{background:#1e3a8a;color:#fff;padding:7px;text-align:center;}
+        td{padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;}
+        .tot-row{background:#f8fafc;font-weight:bold;}
+        @media print{.no-print{display:none;}}
+    </style></head><body>
+    <div class="no-print" style="text-align:center;margin-bottom:15px;">
+        <button onclick="window.print()" style="background:#16a34a;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer;">🖨️ حفظ كـ PDF / طباعة</button>
+    </div>
+    <div class="top"><h2>🛡️ مرجع أمين المستودع — ${title}</h2><p>تاريخ التقرير: ${new Date().toLocaleString('ar-SA')}</p></div>
+    ${bodyHtml}
+    <script>setTimeout(()=>window.print(), 400);<\/script>
+    </body></html>`);
+    w.document.close();
 }
 
-function exportOutCSV(){
-    const list = filteredLogs.filter(l => l.direction === 'OUT');
-    if(!list.length) return alert('لا توجد سندات صادر في هذه الفترة!');
-    let total = 0;
-    const rows = [['السند', 'التاريخ', 'المقاس', 'العلامة', 'السنة', 'الكمية', 'المسار', 'المرجع', 'الموظف', 'ملاحظات']];
-    list.slice().reverse().forEach(l => {
-        total += Number(l.qty);
-        rows.push(['#'+l.id, new Date(l.created_at).toLocaleDateString('ar-SA'), l.size, l.brand, l.year, l.qty, l.category, l.ref_number, l.staff_name, l.notes||'—']);
+function buildGroupedPDF(dir, title){
+    const list = filteredLogs.filter(l => l.direction === dir);
+    if(!list.length) return alert('لا توجد مستندات في هذه الفترة!');
+    const groups = {};
+    list.forEach(l => {
+        const key = `${l.ref_number}__${l.created_at.slice(0,10)}`;
+        if(!groups[key]) groups[key] = { ref: l.ref_number, date: new Date(l.created_at).toLocaleDateString('ar-SA'), cat: l.category, staff: l.staff_name, notes: l.notes, items: [] };
+        groups[key].items.push(l);
     });
-    rows.push(['الإجمالي', '', '', '', '', total, '', '', '', '']);
-    saveCSV(rows, `الصادر-لحاله-${new Date().toISOString().slice(0,10)}.csv`);
+    let grandTotal = 0;
+    let html = Object.values(groups).map(g => {
+        const docTotal = g.items.reduce((a,b) => a + Number(b.qty), 0);
+        grandTotal += docTotal;
+        const rows = g.items.map((it, i) => `<tr><td>${i+1}</td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td></tr>`).join('');
+        return `<div class="doc-box">
+            <div class="doc-head"><span>📄 المرجع: ${g.ref} (${g.date})</span><span>${g.cat} | ${g.staff}</span></div>
+            <table><thead><tr><th>#</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th></tr></thead>
+            <tbody>${rows}<tr class="tot-row"><td colspan="4">إجمالي كمية المستند</td><td>${docTotal} كفر</td></tr></tbody></table>
+        </div>`;
+    }).join('');
+    html += `<div style="background:#0f172a;color:#fff;padding:12px;border-radius:8px;text-align:center;font-size:15px;font-weight:bold;">الإجمالي العام للفترة: ${grandTotal} كفر</div>`;
+    openPrintPDF(title, html);
 }
 
-function exportInCSV(){
-    const list = filteredLogs.filter(l => l.direction === 'IN');
-    if(!list.length) return alert('لا توجد سندات وارد في هذه الفترة!');
-    let total = 0;
-    const rows = [['السند', 'التاريخ', 'المقاس', 'العلامة', 'السنة', 'الكمية', 'رقم البوليصة / المرجع', 'ملاحظات']];
-    list.slice().reverse().forEach(l => {
-        total += Number(l.qty);
-        rows.push(['#'+l.id, new Date(l.created_at).toLocaleDateString('ar-SA'), l.size, l.brand, l.year, l.qty, l.ref_number, l.notes||'—']);
-    });
-    rows.push(['الإجمالي', '', '', '', '', total, '', '']);
-    saveCSV(rows, `الوارد-لحاله-${new Date().toISOString().slice(0,10)}.csv`);
-}
+function exportOutCSV(){ buildGroupedPDF('OUT', 'كشف الصادر (مرتب بالفواتير والسحبيات)'); }
+function exportInCSV(){ buildGroupedPDF('IN', 'كشف الوارد (مرتب ببواليص الاستلام)'); }
 
 function exportSummaryCSV(){
     if(!filteredLogs.length) return alert('لا توجد بيانات في هذه الفترة!');
@@ -469,14 +488,15 @@ function exportSummaryCSV(){
         else map[key].outQ += Number(l.qty);
     });
     let sumIn = 0, sumOut = 0;
-    const rows = [['المقاس', 'العلامة', 'السنة', 'إجمالي الوارد (+)', 'إجمالي الصادر (-)', 'المتبقي (الوارد - الصادر)']];
-    Object.values(map).sort((a,b) => a.size.localeCompare(b.size)).forEach(x => {
+    const rows = Object.values(map).sort((a,b) => a.size.localeCompare(b.size)).map((x, i) => {
         sumIn += x.inQ; sumOut += x.outQ;
-        rows.push([x.size, x.brand, x.year, x.inQ, x.outQ, x.inQ - x.outQ]);
-    });
-    rows.push(['الإجمالي الكلي', '', '', sumIn, sumOut, sumIn - sumOut]);
-    saveCSV(rows, `حسبة-المقاسات-والمتبقي-${new Date().toISOString().slice(0,10)}.csv`);
+        return `<tr><td>${i+1}</td><td><b>${x.size}</b></td><td>${x.brand}</td><td>${x.year}</td><td style="color:#16a34a;font-weight:bold;">+${x.inQ}</td><td style="color:#dc2626;font-weight:bold;">-${x.outQ}</td><td><b>${x.inQ - x.outQ}</b></td></tr>`;
+    }).join('');
+    const html = `<table><thead><tr><th>#</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>إجمالي الوارد</th><th>إجمالي الصادر</th><th>المتبقي</th></tr></thead>
+    <tbody>${rows}<tr class="tot-row"><td colspan="4">الإجمالي الكلي</td><td>+${sumIn}</td><td>-${sumOut}</td><td>${sumIn - sumOut}</td></tr></tbody></table>`;
+    openPrintPDF('ملخص حسبة المقاسات والمتبقي', html);
 }
+
 
 
 
