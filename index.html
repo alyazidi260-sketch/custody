@@ -114,12 +114,13 @@
                 <div class="form-group">
                     <label>الموظف المستلم أو الآمر من المكتب *</label>
                     <input type="text" id="vStaff" placeholder="اختر من الأزرار أو اكتب الاسم">
-                    <div class="quick-staff">
+                                        <div class="quick-staff">
+                        <button type="button" onclick="setStaff('أحمد شولق')">أحمد شولق</button>
+                        <button type="button" onclick="setStaff('ناصر')">ناصر</button>
+                        <button type="button" onclick="setStaff('أبو خالد')">أبو خالد</button>
                         <button type="button" onclick="setStaff('مدير الفرع')">مدير الفرع</button>
-                        <button type="button" onclick="setStaff('مسؤول المخزون')">مسؤول المخزون</button>
-                        <button type="button" onclick="setStaff('البائع الثالث')">البائع الثالث</button>
-                        <button type="button" onclick="setStaff('سائق الفرع')">سائق الفرع</button>
-                    </div>
+                                        </div>
+                    
                 </div>
             </div>
         </div>
@@ -370,6 +371,32 @@ async function saveVoucher(){
     alert(`تم حفظ وتوثيق (${rows.length}) صنف في السند بنجاح ✅`);
 }
 
+        async function editRef(id, oldRef){
+    const newRef = prompt(`تحديث رقم الفاتورة / المرجع للسند #${id}:\n(المرجع السابق: ${oldRef})`, oldRef === 'بدون رقم' ? '' : oldRef);
+    if(newRef === null || !newRef.trim()) return;
+    const finalRef = oldRef && oldRef !== 'بدون رقم' && oldRef !== newRef.trim() ? `${newRef.trim()} (سابقاً: ${oldRef})` : newRef.trim();
+    showSync(true);
+    const { error } = await sb.from('custody_logs').update({ ref_number: finalRef }).eq('id', id);
+    if(error){ showSync(false); return alert('خطأ: ' + error.message); }
+    await loadLogs();
+}
+
+function printSingleClient(clientName){
+    const list = filteredLogs.filter(l => l.direction === 'OUT' && getClientName(l) === clientName);
+    if(!list.length) return alert('لا توجد حركات لهذا العميل في الفترة المحددة');
+    const totalQty = list.reduce((a,b) => a + Number(b.qty), 0);
+    const rows = list.map((it, i) => {
+        const dt = new Date(it.created_at).toLocaleString('ar-SA', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+        return `<tr><td>${i+1}</td><td>${dt}</td><td><b>${it.ref_number}</b></td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
+    }).join('');
+    const html = `<div class="doc-box">
+        <div class="doc-head"><span>👤 كشف حساب العميل / الجهة: ${clientName}</span><span>إجمالي المسحوبات: ${totalQty} كفر</span></div>
+        <table><thead><tr><th>#</th><th>التاريخ والوقت</th><th>رقم الفاتورة/الأمر</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>الموظف</th></tr></thead>
+        <tbody>${rows}<tr class="tot-row"><td colspan="6">الإجمالي الكلي للعميل</td><td colspan="2">${totalQty} كفر</td></tr></tbody></table>
+    </div>`;
+    openPrintPDF(`كشف مسحوبات العميل (${clientName})`, html);
+}
+
 function renderGrouped(){
     const qIn = (document.getElementById('inSearch')?.value || '').trim().toLowerCase();
     const qOut = (document.getElementById('outSearch')?.value || '').trim().toLowerCase();
@@ -391,10 +418,14 @@ function renderGrouped(){
             const totalQty = g.items.reduce((a, b) => a + Number(b.qty), 0);
             const borderCol = dir === 'IN' ? '#16a34a' : '#dc2626';
             const badgeCls = dir === 'IN' ? 'badge-in' : 'badge-out';
-            const titleLabel = dir === 'IN' ? `📄 بوليصة: <b style="color:#1e3a8a;font-size:15px;">${g.title}</b> <small style="color:#64748b;">(${g.date})</small>` : `👤 العميل / الجهة: <b style="color:#1e3a8a;font-size:15px;">${g.title}</b>`;
+            const safeTitle = g.title.replace(/'/g, "\\'");
+            const pdfBtn = dir === 'OUT' ? `<button type="button" class="btn btn-dark" style="padding:4px 9px;font-size:11px;margin-right:6px;" onclick="event.preventDefault();printSingleClient('${safeTitle}')">🖨️ PDF</button>` : '';
+            const titleLabel = dir === 'IN' ? `📄 بوليصة: <b style="color:#1e3a8a;font-size:15px;">${g.title}</b> <small style="color:#64748b;">(${g.date})</small>` : `👤 العميل: <b style="color:#1e3a8a;font-size:15px;">${g.title}</b> ${pdfBtn}`;
             const rowsHtml = g.items.map(it => {
                 const dt = new Date(it.created_at).toLocaleString('ar-SA', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
-                return `<tr><td>${dt}</td><td><b>${it.ref_number}</b></td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
+                const safeRef = (it.ref_number || '').replace(/'/g, "\\'");
+                const editBtn = `<button type="button" style="border:none;background:#e2e8f0;border-radius:5px;padding:2px 6px;cursor:pointer;margin-right:4px;" title="تعديل رقم الفاتورة" onclick="editRef(${it.id}, '${safeRef}')">✏️</button>`;
+                return `<tr><td>${dt}</td><td><b>${it.ref_number}</b>${editBtn}</td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
             }).join('');
             return `<details style="background:#f8fafc;border:1px solid #cbd5e1;border-right:5px solid ${borderCol};border-radius:10px;padding:12px;margin-bottom:10px;">
                 <summary style="cursor:pointer;font-weight:bold;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;list-style:none;">
@@ -411,6 +442,7 @@ function renderGrouped(){
     document.getElementById('inContainer').innerHTML = buildCards('IN', qIn);
     document.getElementById('outContainer').innerHTML = buildCards('OUT', qOut);
 }
+
 
 function renderSummary(){
     const q = document.getElementById('sumSearch').value.trim().toLowerCase();
