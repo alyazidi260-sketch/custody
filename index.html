@@ -507,7 +507,10 @@ function openPrintPDF(title, bodyHtml){
     const w = window.open('', '_blank');
     w.document.write(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>${title}</title>
     <style>
-        body{font-family:Tahoma,Arial,sans-serif;padding:20px;color:#0f172a;direction:rtl;}
+        :root { color-scheme: light only; }
+        body { font-family:Tahoma,Arial,sans-serif; padding:20px; color:#0f172a !important; background:#ffffff !important; direction:rtl; }
+        td, th, span, p, h2, div, b { color: #0f172a !important; -webkit-text-fill-color: #0f172a !important; }
+        
         .top{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:18px;}
         .top h2{margin:0;color:#1e3a8a;font-size:20px;}
         .top p{margin:5px 0 0;color:#475569;font-size:12px;}
