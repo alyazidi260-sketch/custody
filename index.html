@@ -50,8 +50,11 @@
         .login-box { background: #fff; padding: 28px; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 380px; text-align: center; }
         .login-box input { width: 100%; padding: 12px; margin: 8px 0; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 15px; }
         .sync-bar { position: fixed; top: 10px; left: 10px; background: #0f172a; color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 12px; display: none; z-index: 2000; }
-                .container { position: relative; z-index: 1; overflow: hidden; }
-        .container::before { content: ""; position: absolute; inset: 0; background: url('images%20(1).png') no-repeat center center; background-size: 260px auto; opacity: 0.06; pointer-events: none; z-index: -1; }
+        .container { position: relative; z-index: 1; }
+        body::before { content: ""; position: fixed; inset: 0; background: url('images%20(1).png') no-repeat center center; background-size: 280px auto; opacity: 0.12; pointer-events: none; z-index: 0; }
+        .card, .page > div, details, .login-box { background: rgba(255, 255, 255, 0.88) !important; position: relative; z-index: 1; }
+        
+
     </style>
 </head>
 <body>
@@ -70,6 +73,7 @@
         <p id="loginErr" style="color:#dc2626;font-size:13px;margin-top:10px;"></p>
     </div>
 </div>
+
 
 <div id="mainApp" class="container" style="display:none;">
     <div class="header">
