@@ -50,9 +50,9 @@
         .login-box { background: #fff; padding: 28px; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 380px; text-align: center; }
         .login-box input { width: 100%; padding: 12px; margin: 8px 0; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 15px; }
         .sync-bar { position: fixed; top: 10px; left: 10px; background: #0f172a; color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 12px; display: none; z-index: 2000; }
-        .container { position: relative; z-index: 1; }
-        body::before { content: ""; position: fixed; inset: 0; background: url('images%20(1).png') no-repeat center center; background-size: 280px auto; opacity: 0.12; pointer-events: none; z-index: 0; }
-        .card, .page > div, details, .login-box { background: rgba(255, 255, 255, 0.88) !important; position: relative; z-index: 1; }
+                .container { position: relative; z-index: 1; }
+        body::after { content: ""; position: fixed; inset: 0; background: url('images%20(1).png') no-repeat center center; background-size: 260px auto; opacity: 0.10; pointer-events: none; z-index: 9999; }
+        
         
 
     </style>
@@ -63,6 +63,7 @@
 
 <div id="loginScreen" class="login-wrap">
     <div class="login-box">
+        
         <img src="images%20(1).png" alt="شعار الشركة" style="width:95px;border-radius:10px;margin-bottom:8px;">
         <h3 style="color:#dc2626;margin-bottom:4px;font-size:15px;">شركة الإطار الأول المحدودة</h3>
         <h2 style="color:#0f172a;margin-bottom:6px;">🛡️ مرجع أمين المستودع</h2>
