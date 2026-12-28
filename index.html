@@ -204,7 +204,7 @@ let voucherItems = [];
 function initClient(){
     const url = ['https:', '', 'hjfddgfryrhlkggdstnu.supabase.co'].join('/');
     const key = 'sb_publishable_hoMxNr2-auBp2SM_mlkbfA_WdYeEW-2';
-    sb = window.supabase.createClient(url, key);
+    sb = window.supabase.createClient(url, key, { auth: { persistSession: false } });
 }
 
 function showSync(v){ document.getElementById('syncBar').style.display = v ? 'block' : 'none'; }
