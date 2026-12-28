@@ -394,32 +394,50 @@ function showTab(id, btn){
     if(btn) btn.classList.add('active');
 }
 
-function exportLogsCSV(){
+        function exportLogsCSV(){
     if(!filteredLogs.length) return alert('لا توجد سندات لتصديرها!');
     const groups = {};
     filteredLogs.forEach(l => {
-        const key = `${l.size} | ${l.brand} | ${l.year}`;
+        const key = `${l.size} - ${l.brand} (${l.year})`;
         if(!groups[key]) groups[key] = [];
         groups[key].push(l);
     });
 
-    const rows = [['المقاس والموديل', 'رقم السند', 'التاريخ والوقت', 'الحركة', 'المسار', 'الكمية', 'المرجع / الفاتورة', 'الموظف المستلم', 'ملاحظات']];
+    const rows = [['المقاس', 'العلامة', 'السنة', 'رقم السند', 'التاريخ', 'النوع', 'الكمية', 'المسار', 'المرجع', 'الموظف', 'ملاحظات']];
+    
     Object.keys(groups).sort().forEach(key => {
         const items = groups[key].slice().reverse();
         let totalIn = 0, totalOut = 0;
-        rows.push([`📌 ${key}`, '', '', '', '', '', '', '', '']);
+        
         items.forEach(l => {
             const isIn = l.direction === 'IN';
             if(isIn) totalIn += Number(l.qty); else totalOut += Number(l.qty);
-            rows.push([key, '#' + l.id, new Date(l.created_at).toLocaleString('ar-SA'), isIn ? 'دخول (+)' : 'خروج (-)', l.category, isIn ? `+${l.qty}` : `-${l.qty}`, l.ref_number, l.staff_name, l.notes || '']);
+            rows.push([
+                l.size,
+                l.brand,
+                l.year,
+                '#' + l.id,
+                new Date(l.created_at).toLocaleDateString('ar-SA'),
+                isIn ? 'وارد (+)' : 'صادر (-)',
+                isIn ? `+${l.qty}` : `-${l.qty}`,
+                l.category,
+                l.ref_number,
+                l.staff_name,
+                l.notes || '—'
+            ]);
         });
-        rows.push([`📊 إجمالي (${key})`, '', '', `دخول: +${totalIn}`, `خروج: -${totalOut}`, `الصافي: ${totalIn - totalOut}`, '', '', '']);
-        rows.push(['', '', '', '', '', '', '', '', '']);
+        
+        rows.push(['الإجمالي', items[0].brand, items[0].year, '', `وارد: +${totalIn}`, `صادر: -${totalOut}`, `صافي: ${totalIn - totalOut}`, '', '', '', '']);
+        rows.push(['', '', '', '', '', '', '', '', '', '', '']);
     });
 
     const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'})); a.download = `تقرير-حركة-كل-مقاس-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+    a.download = `جرد-المستودع-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
 }
+
 
 async function resetInventoryPeriod(){
     if(!logs.length) return alert('الدفتر فارغ بالفعل!');
