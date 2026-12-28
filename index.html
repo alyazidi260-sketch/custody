@@ -520,10 +520,9 @@ function openPrintPDF(title, bodyHtml){
         th{background:#1e3a8a;color:#fff;padding:7px;text-align:center;}
         td{padding:6px;border-bottom:1px solid #e2e8f0;text-align:center;}
         .tot-row{background:#f8fafc;font-weight:bold;}
-                .watermark { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 78%; opacity: 0.30; pointer-events: none; z-index: -1; }
-                
-        .doc-box, table, td, tr { background: transparent !important; }
-        .doc-head, .tot-row { background: rgba(241, 245, 249, 0.72) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                .watermark { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 78%; opacity: 0.25; pointer-events: none; z-index: 9999; mix-blend-mode: multiply; }
+        
+        
 
         @media print{.no-print{display:none;}}
     </style></head><body>
