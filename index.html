@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>دفتر سندات أمين المستودع</title>
+    <title>شركة الإطار الأول المحدودة | دفتر أمين المستودع</title>
+    <link rel="icon" type="image/png" href="images%20(1).png">
+    
     <script>
         const s = document.createElement('script');
         s.src = ['https:', '', 'cdn.jsdelivr.net', 'npm', '@supabase', 'supabase-js@2'].join('/');
@@ -48,6 +50,8 @@
         .login-box { background: #fff; padding: 28px; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 380px; text-align: center; }
         .login-box input { width: 100%; padding: 12px; margin: 8px 0; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 15px; }
         .sync-bar { position: fixed; top: 10px; left: 10px; background: #0f172a; color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 12px; display: none; z-index: 2000; }
+                .container { position: relative; z-index: 1; overflow: hidden; }
+        .container::before { content: ""; position: absolute; inset: 0; background: url('images%20(1).png') no-repeat center center; background-size: 260px auto; opacity: 0.06; pointer-events: none; z-index: -1; }
     </style>
 </head>
 <body>
@@ -56,21 +60,28 @@
 
 <div id="loginScreen" class="login-wrap">
     <div class="login-box">
-        <h2 style="color:#0f172a;margin-bottom:6px;">📒 دفتر سندات المستودع</h2>
-        <p style="color:#64748b;font-size:13px;margin-bottom:16px;">توثيق فوري للاستلام والتسليم بالاسم والمرجع</p>
+        <img src="images%20(1).png" alt="شعار الشركة" style="width:95px;border-radius:10px;margin-bottom:8px;">
+        <h3 style="color:#dc2626;margin-bottom:4px;font-size:15px;">شركة الإطار الأول المحدودة</h3>
+        <h2 style="color:#0f172a;margin-bottom:6px;">🛡️ مرجع أمين المستودع</h2>
+        <p style="color:#64748b;font-size:13px;margin-bottom:18px;">سجل الدخول برقمك السري لإدارة السندات والعهد</p>
         <input type="email" id="loginEmail" placeholder="البريد الإلكتروني">
         <input type="password" id="loginPass" placeholder="كلمة المرور">
-        <button class="btn btn-dark" style="width:100%;padding:12px;margin-top:8px;font-size:15px;" onclick="doLogin()">دخول للدفتر</button>
+        <button class="btn btn-dark" style="width:100%;padding:13px;font-size:15px;" onclick="doLogin()">دخول للدفتر</button>
         <p id="loginErr" style="color:#dc2626;font-size:13px;margin-top:10px;"></p>
     </div>
 </div>
 
 <div id="mainApp" class="container" style="display:none;">
     <div class="header">
-        <div>
-            <h1>📒 دفتر سندات أمين المستودع</h1>
-            <p>تسجيل فوري لكل سند استلام أو صرف بدون الحاجة لرصيد افتتاحي</p>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <img src="images%20(1).png" alt="شعار الشركة" style="width:62px;height:62px;object-fit:contain;background:#fff;padding:4px;border-radius:12px;">
+            <div>
+                <div style="font-size:13px;color:#fde047;font-weight:bold;margin-bottom:2px;">شركة الإطار الأول المحدودة</div>
+                <h1>📒 دفتر سندات أمين المستودع</h1>
+                <p>توثيق فوري للاستلام والصرف والمخزون</p>
+            </div>
         </div>
+
         <div style="display:flex;gap:8px;">
             <button class="btn btn-in" onclick="exportLogsCSV()">📥 تصدير السندات Excel</button>
                         <button class="btn" style="background:#d97706;" onclick="resetInventoryPeriod()">🔄 إغلاق الجرد</button>
@@ -493,7 +504,13 @@ function openPrintPDF(title, bodyHtml){
     <div class="no-print" style="text-align:center;margin-bottom:15px;">
         <button onclick="window.print()" style="background:#16a34a;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer;">🖨️ حفظ كـ PDF / طباعة</button>
     </div>
-    <div class="top"><h2>🛡️ مرجع أمين المستودع — ${title}</h2><p>تاريخ التقرير: ${new Date().toLocaleString('ar-SA')}</p></div>
+    <div class="top">
+        <img src="images%20(1).png" style="width:85px;margin-bottom:6px;">
+        <div style="color:#dc2626;font-weight:bold;font-size:15px;margin-bottom:4px;">شركة الإطار الأول المحدودة — First Tire Co. Ltd.</div>
+        <h2>🛡️ مرجع أمين المستودع — ${title}</h2>
+        <p>تاريخ التقرير: ${new Date().toLocaleString('ar-SA')}</p>
+    </div>
+    
     ${bodyHtml}
     <script>setTimeout(()=>window.print(), 400);<\/script>
     </body></html>`);
