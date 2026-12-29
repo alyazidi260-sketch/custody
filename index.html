@@ -503,7 +503,10 @@ async function saveVoucher(){
 
     if(currentDir === 'OUT' && !staff) return alert('يجب تحديد الموظف المستلم أو الآمر من المكتب!');
     if(!client && !ref) return alert('أدخل اسم العميل أو رقم الفاتورة / البوليصة!');
-
+            if(ref && allLogs.some(x => (x.ref_number || '').trim() === ref.trim() && (x.customer_name || '').trim() === (client || '').trim())){
+                if(!confirm(`⚠️ تنبيه: رقم المستند (${ref}) مسجّل مسبقاً للعميل/الجهة (${client})!\nهل أنت متأكد أنك تريد إضافته مرة أخرى؟`)) return;
+            }
+    
     const curSize = document.getElementById('vSize').value.trim();
     const curBrand = document.getElementById('vBrand').value.trim();
     const curYear = Number(document.getElementById('vYear').value) || 2026;
