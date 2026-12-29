@@ -357,7 +357,8 @@ function clearDateFilter(){
  
 function getClientName(l){
     const r = (l.ref_number || '').trim();
-    const n = (l.notes || '').trim();
+                const n = (l.notes || '').split(' | ')[0].trim();
+    
     if(r.includes('الفيصل') || n.includes('الفيصل')) return 'الفيصل';
     if(n && n !== '—' && isNaN(Number(n))) return n;
     return r || 'عميل عام';
@@ -495,9 +496,11 @@ function renderGrouped(){
                 const safeRef = (it.ref_number || '').replace(/'/g, "\\'");
                 const editBtn = `<button type="button" style="border:none;background:#e2e8f0;border-radius:5px;padding:2px 6px;cursor:pointer;margin-right:4px;" title="تعديل رقم الفاتورة" onclick="editRef(${it.id}, '${safeRef}')">✏️</button>`;
                                         const imgBtn = (it.notes && it.notes.includes('data:image')) ? ` <button type="button" onclick="viewDocImg('${it.id}')" style="border:none;background:#e0f2fe;color:#0369a1;border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer;">🖼️ المستند</button>` : '';
-                
+               const safeSize = (it.size || '').replace(/'/g, "\\'");
+const editSizeBtn = ` <button type="button" onclick="editSize('${it.id}','${safeSize}')" style="border:none;background:#fef3c7;color:#b45309;border-radius:4px;padding:2px 5px;font-size:11px;cursor:pointer;" title="تعديل المقاس">✏️</button>`;
+                                                                             
                 return `<tr><td>${dt}</td><td><b>${it.ref_number}</b>${editBtn}${imgBtn}
-                </td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
+                </td><td><b>${it.size}</b>${editSizeBtn}</td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
             }).join('');
             return `<details style="background:#f8fafc;border:1px solid #cbd5e1;border-right:5px solid ${borderCol};border-radius:10px;padding:12px;margin-bottom:10px;">
                 <summary style="cursor:pointer;font-weight:bold;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;list-style:none;">
