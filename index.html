@@ -455,15 +455,19 @@ function updateAutoLists(){
    - غير ذلك -> اكتب اسم الجهة باختصار.
 4. إذا كان سند تحويل فروع: dir="OUT", cat="تحويل", client="اسم الفرع المستلم (بامعي، ياسر، فهد، صلاح، باسل)".
 5. إذا كان سند تعويض أو ضمان: dir="OUT", cat="ضمان", client="اسم العميل".`;
-                    const host = ['generativelanguage', 'googleapis', 'com'].join('.');
-                    const res = await fetch(`https://${host}/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(key)}`, {
-                        
-                        
-                                        
-                        method: 'POST', headers: {'Content-Type':'application/json'},
-                        body: JSON.stringify({ contents: [{ parts: [{ text: promptTxt }, { inline_data: { mime_type: f.type || 'image/jpeg', data: b64 } }] }] })
-                    });
-                                        const data = await res.json();
+                                        const host = ['generativelanguage', 'googleapis', 'com'].join('.');
+                    const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-2.5-pro'];
+                    let data = null;
+                    for(const mdl of models){
+                        const res = await fetch(`https://${host}/v1beta/models/${mdl}:generateContent?key=${encodeURIComponent(key)}`, {
+                            method: 'POST', headers: {'Content-Type':'application/json'},
+                            body: JSON.stringify({ contents: [{ parts: [{ text: promptTxt }, { inline_data: { mime_type: f.type || 'image/jpeg', data: b64 } }] }] })
+                        });
+                        data = await res.json();
+                        if(!data.error) break;
+                    }
+
+                    
                     if(data.error) throw new Error(data.error.message || JSON.stringify(data.error));
                     const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
                     const m = raw.match(/\{[\s\S]*\}/);
