@@ -132,6 +132,14 @@
             <div id="btnDirOut" class="dir-btn active-out" onclick="setDir('OUT')">🔻 سند صرف / تسليم بضاعة</div>
             <div id="btnDirIn" class="dir-btn" onclick="setDir('IN')">➕ سند استلام / وارد للمستودع</div>
         </div>
+        <div style="background:#f0fdf4;border:1.5px dashed #16a34a;border-radius:10px;padding:10px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <b style="color:#15803d;font-size:13px;">📷 تصوير المستند وإدراج البيانات تلقائياً (AI)</b>
+                <button type="button" onclick="setCustodyApiKey()" style="background:#e2e8f0;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;">🔑 مفتاح AI</button>
+            </div>
+            <input type="file" id="aiDocFile" accept="image/*" capture="environment" onchange="scanVoucherAI(this)" style="margin-top:8px;width:100%;font-size:12px;">
+            <div id="aiDocStatus" style="font-size:11px;color:#0f172a;margin-top:5px;font-weight:bold;"></div>
+        </div>
 
         <div id="outSection">
             <div class="form-grid">
@@ -414,6 +422,67 @@ function updateAutoLists(){
             document.body.appendChild(box);
         }
 
+        function setCustodyApiKey(){
+            const k = prompt('🔑 أدخل مفتاح Gemini API المجاني (يُحفظ مرة واحدة):', localStorage.getItem('gemini_key') || '');
+            if(k !== null){ localStorage.setItem('gemini_key', k.trim()); alert('✅ تم حفظ المفتاح بنجاح'); }
+        }
+
+        async function scanVoucherAI(inp){
+            const f = inp.files[0]; if(!f) return;
+            let key = localStorage.getItem('gemini_key') || '';
+            if(!key){ setCustodyApiKey(); key = localStorage.getItem('gemini_key') || ''; if(!key) return; }
+            const st = document.getElementById('aiDocStatus');
+            st.textContent = '⏳ جاري قراءة المستند بالذكاء الاصطناعي...';
+            handleDocImg(inp);
+            const reader = new FileReader();
+            reader.onload = async e => {
+                try {
+                    const b64 = e.target.result.split(',')[1];
+                    const promptTxt = `أنت مساعد محاسب مستودع إطارات. اقرأ صورة المستند وأعد JSON فقط بدون أي نص إضافي بهذا الشكل الدقيق:
+{"dir":"OUT أو IN","cat":"تجزئة أو أمر شراء أو تحويل أو ضمان أو استلام وارد","ref":"رقم الفاتورة أو أمر الشراء أو البوليصة","client":"اسم العميل حسب القواعد","items":[{"size":"المقاس مثل 205R16 أو 245/55/19","brand":"الماركة بالعربي مثل واندا أو هان مكس ايكو أو هان مكس كلاسك أو هان مكس HX21 أو اركرون أو سيف ريتش أو سنتارا أو ريدانز","year":2026,"qty":1}]}
+القواعد الصارمة لتحديد dir و cat و client:
+1. إذا كانت بوليصة شحن / استلام بضاعة واردة للمستودع: dir="IN", cat="استلام وارد", client="اسم المورد".
+2. إذا كانت فاتورة مبيعات نقدية (حتى لو لمحل جملة): dir="OUT", cat="تجزئة", واجعل client دائماً بصيغة "عميل نقدي / اسم العميل أو المحل المكتوب في الفاتورة" (وإذا لا يوجد اسم اكتب "عميل نقدي").
+3. إذا كان أمر شراء (PO): dir="OUT", cat="أمر شراء", وحوّل اسم الشركة للمختصر المعتمد:
+   - شركة المهرف أو المهرة -> "المهرة"
+   - شركة الفيصل الدولية -> "الفيصل"
+   - شركة سنام -> "سنام"
+   - النسايم مع مركز الباروم أو البارون أو بنشر -> "النسايم بنشر"
+   - النسايم بدون بنشر/البارون -> "النسايم محل"
+   - غير ذلك -> اكتب اسم الجهة باختصار.
+4. إذا كان سند تحويل فروع: dir="OUT", cat="تحويل", client="اسم الفرع المستلم (بامعي، ياسر، فهد، صلاح، باسل)".
+5. إذا كان سند تعويض أو ضمان: dir="OUT", cat="ضمان", client="اسم العميل".`;
+                    const res = await fetch(`https://googleapis.com{key}`, {
+                        method: 'POST', headers: {'Content-Type':'application/json'},
+                        body: JSON.stringify({ contents: [{ parts: [{ text: promptTxt }, { inline_data: { mime_type: f.type || 'image/jpeg', data: b64 } }] }] })
+                    });
+                    const data = await res.json();
+                    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    const jsonStr = raw.replace(/```json|```/g, '').trim();
+                    const parsed = JSON.parse(jsonStr);
+                    if(parsed.dir === 'IN') switchDir('IN'); else switchDir('OUT');
+                    if(parsed.dir !== 'IN' && document.getElementById('vCat')){
+                        document.getElementById('vCat').value = parsed.cat || 'تجزئة';
+                        if(typeof updateOutFields === 'function') updateOutFields();
+                    }
+                    if(parsed.ref) document.getElementById('vRef').value = parsed.ref;
+                    if(parsed.client) document.getElementById('vClient').value = parsed.client;
+                    if(Array.isArray(parsed.items) && parsed.items.length){
+                        voucherItems = parsed.items.map(it => ({
+                            size: normSize(it.size || ''),
+                            brand: normBrand(it.brand || ''),
+                            year: Number(it.year) || 2026,
+                            qty: Number(it.qty) || 1
+                        }));
+                        renderVoucherItems();
+                    }
+                    st.textContent = `✅ تم التعرف على (${parsed.cat || 'المستند'}) وإدراج ${parsed.items?.length || 0} صنف! اختر اسم الموظف وتأكد من سنة الإنتاج ثم اضغط حفظ.`;
+                } catch(err){
+                    st.textContent = '❌ تعذرت القراءة التلقائية، تأكد من وضوح الصورة أو مفتاح API.';
+                }
+            };
+            reader.readAsDataURL(f);
+        }
 
 
 
