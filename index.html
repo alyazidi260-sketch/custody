@@ -359,6 +359,10 @@ function getClientName(l){
     const r = (l.ref_number || '').trim();
                 const n = (l.notes || '').split(' | ')[0].trim();
             if(r.includes('بامرعي') || n.includes('بامرعي')) return 'بامرعي';
+               if(r.includes('ياسر') || n.includes('ياسر')) return 'فرع الشارع العام';
+            if(r.includes('فهد') || n.includes('فهد')) return 'فرع جي تي';
+            if(r.includes('صلاح') || n.includes('صلاح')) return 'فرع اليزيدي الطلق';
+            if(r.includes('باسل') || n.includes('باسل')) return 'المعرض الجديد';
     
     if(r.includes('الفيصل') || n.includes('الفيصل')) return 'الفيصل';
     if(n && n !== '—' && isNaN(Number(n))) return n;
