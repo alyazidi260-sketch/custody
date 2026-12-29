@@ -358,6 +358,7 @@ function clearDateFilter(){
 function getClientName(l){
     const r = (l.ref_number || '').trim();
                 const n = (l.notes || '').split(' | ')[0].trim();
+            if(r.includes('بامرعي') || n.includes('بامرعي')) return 'بامرعي';
     
     if(r.includes('الفيصل') || n.includes('الفيصل')) return 'الفيصل';
     if(n && n !== '—' && isNaN(Number(n))) return n;
@@ -450,7 +451,15 @@ async function saveVoucher(){
     if(error){ showSync(false); return alert('خطأ: ' + error.message); }
     await loadLogs();
 }
-
+        async function editSize(id, oldSize){
+            const newSize = prompt('أدخل المقاس الصحيح للسند:', oldSize);
+            if(newSize === null || !newSize.trim() || newSize.trim() === oldSize) return;
+            showSync(true);
+            const { error } = await sb.from('custody_logs').update({ size: newSize.trim() }).eq('id', id);
+            if(error){ showSync(false); return alert('خطأ في تعديل المقاس: ' + error.message); }
+            await loadLogs();
+        }
+        
 function printSingleClient(clientName){
     const list = filteredLogs.filter(l => l.direction === 'OUT' && getClientName(l) === clientName);
     if(!list.length) return alert('لا توجد حركات لهذا العميل في الفترة المحددة');
