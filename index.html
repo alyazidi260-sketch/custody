@@ -363,6 +363,7 @@ function getClientName(l){
             if(r.includes('فهد') || n.includes('فهد')) return 'فرع جي تي';
             if(r.includes('صلاح') || n.includes('صلاح')) return 'فرع اليزيدي الطلق';
             if(r.includes('باسل') || n.includes('باسل')) return 'المعرض الجديد';
+               if(r.includes('المهر') || n.includes('المهر')) return 'المهرة';
     
     if(r.includes('الفيصل') || n.includes('الفيصل')) return 'الفيصل';
     if(n && n !== '—' && isNaN(Number(n))) return n;
@@ -398,12 +399,15 @@ function updateAutoLists(){
         }
         function clearDocImg(){ currentDocImg = ''; document.getElementById('vDocImg').value = ''; document.getElementById('vDocPreview').innerHTML = ''; }
         function viewDocImg(id){
-            const row = logs.find(x => x.id === id);
-            if(!row || !row.notes || !row.notes.includes('data:image')) return;
+            const row = logs.find(x => String(x.id) === String(id));
+            if(!row || !row.notes || !row.notes.includes('data:image')) return alert('لا توجد صورة مرفقة');
             const src = 'data:image' + row.notes.split('data:image')[1];
-            const w = window.open('', '_blank');
-            w.document.write(`<html dir="rtl"><body style="margin:0;background:#0f172a;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${src}" style="max-width:100%;max-height:100vh;"></body></html>`);
+            const box = document.createElement('div');
+            box.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.92);z-index:99999;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:15px;';
+            box.innerHTML = `<img src="${src}" style="max-width:100%;max-height:80vh;border-radius:10px;border:2px solid #fff;"><div style="margin-top:14px;display:flex;gap:10px;"><a href="${src}" download="document_${id}.jpg" style="background:#16a34a;color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:bold;">⬇️ حفظ الصورة</a><button type="button" onclick="this.closest('div').parentElement.remove()" style="background:#dc2626;color:#fff;border:none;padding:8px 18px;border-radius:8px;font-weight:bold;cursor:pointer;">✖️ إغلاق</button></div>`;
+            document.body.appendChild(box);
         }
+
 
 
 
