@@ -547,6 +547,16 @@ function updateAutoLists(){
                             </div>
                         `).join('')}
                     </div>
+                                        <div style="margin-bottom:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px;">
+                        <label style="font-size:11px;font-weight:bold;color:#1e40af;display:block;margin-bottom:5px;">👤 اختر موظف المكتب:</label>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <button type="button" onclick="document.getElementById('aiRevStaff').value='أحمد شولق'" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:bold;cursor:pointer;">أحمد شولق</button>
+                            <button type="button" onclick="document.getElementById('aiRevStaff').value='ناصر'" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:bold;cursor:pointer;">ناصر</button>
+                            <button type="button" onclick="document.getElementById('aiRevStaff').value='أبو خالد'" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:bold;cursor:pointer;">أبو خالد</button>
+                        </div>
+                        <input type="text" id="aiRevStaff" placeholder="أو اكتب اسم الموظف..." style="margin-top:6px;width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;">
+                    </div>
+
                     <div style="display:flex;gap:8px;">
                         <button type="button" onclick="applyAiReview()" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:10px;font-weight:bold;font-size:13px;cursor:pointer;">✅ اعتماد وإدراج في السند</button>
                         <button type="button" onclick="document.getElementById('aiReviewModal').remove()" style="background:#e2e8f0;color:#334155;border:none;border-radius:8px;padding:10px 14px;font-weight:bold;font-size:12px;cursor:pointer;">إلغاء</button>
@@ -561,7 +571,9 @@ function updateAutoLists(){
             const catKey = document.getElementById('aiRevCat').value;
             const client = document.getElementById('aiRevClient').value.trim();
             const ref = document.getElementById('aiRevRef').value.trim();
-
+            const stf = document.getElementById('aiRevStaff')?.value.trim();
+            if(stf && document.getElementById('vStaff')) document.getElementById('vStaff').value = stf;
+            
             if(dir === 'IN'){ document.getElementById('btnIn')?.click(); }
             else {
                 document.getElementById('btnOut')?.click();
