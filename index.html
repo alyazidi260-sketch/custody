@@ -453,7 +453,8 @@ function updateAutoLists(){
    - غير ذلك -> اكتب اسم الجهة باختصار.
 4. إذا كان سند تحويل فروع: dir="OUT", cat="تحويل", client="اسم الفرع المستلم (بامعي، ياسر، فهد، صلاح، باسل)".
 5. إذا كان سند تعويض أو ضمان: dir="OUT", cat="ضمان", client="اسم العميل".`;
-                    const res = await fetch(`https://googleapis.com{key}`, {
+                                    const res = await fetch(`https://googleapis.com{encodeURIComponent(key)}`, {
+                                        
                         method: 'POST', headers: {'Content-Type':'application/json'},
                         body: JSON.stringify({ contents: [{ parts: [{ text: promptTxt }, { inline_data: { mime_type: f.type || 'image/jpeg', data: b64 } }] }] })
                     });
