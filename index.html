@@ -468,32 +468,122 @@ function updateAutoLists(){
                     const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
                     const m = raw.match(/\{[\s\S]*\}/);
                     if(!m) throw new Error('لم يُرجع الذكاء الاصطناعي بيانات: ' + raw.slice(0, 60));
-                    const parsed = JSON.parse(m[0]);
-                                if(parsed.dir === 'IN'){ document.getElementById('btnIn')?.click(); } else { document.getElementById('btnOut')?.click(); }
-                    
-                    if(parsed.dir !== 'IN' && document.getElementById('vCat')){
-                        document.getElementById('vCat').value = parsed.cat || 'تجزئة';
-                        if(typeof updateOutFields === 'function') updateOutFields();
-                    }
-                    if(parsed.ref) document.getElementById('vRef').value = parsed.ref;
-                    if(parsed.client) document.getElementById('vClient').value = parsed.client;
-                    if(Array.isArray(parsed.items) && parsed.items.length){
-                        voucherItems = parsed.items.map(it => ({
-                            size: normSize(it.size || ''),
-                            brand: normBrand(it.brand || ''),
-                            year: Number(it.year) || 2026,
-                            qty: Number(it.qty) || 1
-                        }));
-                        renderVoucherItems();
-                    }
-                    st.textContent = `✅ تم التعرف على (${parsed.cat || 'المستند'}) وإدراج ${parsed.items?.length || 0} صنف! اختر اسم الموظف وتأكد من سنة الإنتاج ثم اضغط حفظ.`;
+                                        const parsed = JSON.parse(m[0]);
+                    st.textContent = '✅ تمت القراءة! راجع البيانات في النافذة المنبثقة وعدّل ما يلزم ثم اضغط اعتماد.';
+                    openAiReviewModal(parsed);
                 } catch(err){
                     st.textContent = '❌ خطأ: ' + (err.message || err);
                 }
-
             };
             reader.readAsDataURL(f);
         }
+
+        function openAiReviewModal(parsed){
+            document.getElementById('aiReviewModal')?.remove();
+            const isIn = parsed.dir === 'IN';
+            const catGuess = parsed.cat || (isIn ? 'استلام وارد' : 'تجزئة');
+            const items = (Array.isArray(parsed.items) && parsed.items.length ? parsed.items : [{size:'',brand:'',year:2026,qty:1}]).map(it => {
+                let sz = normSize(it.size || '');
+                let br = normBrand(it.brand || '');
+                if(br === 'صيني') br = /^(175R13|185R14|195R14|195R15|205R16|700R16|750R16|900R17|225\/85\/16|235\/65\/16|235\/85\/16|245\/85\/16)$/.test(sz) ? 'واندا طبقات' : 'واندا';
+                return { size: sz, brand: br, year: Number(it.year) || 2026, qty: Number(it.qty) || 1 };
+            });
+
+            const modal = document.createElement('div');
+            modal.id = 'aiReviewModal';
+            modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto;';
+            modal.innerHTML = `
+                <div style="background:#fff;border-radius:14px;max-width:460px;width:100%;padding:14px;box-shadow:0 20px 40px rgba(0,0,0,.35);direction:rtl;max-height:92vh;overflow-y:auto;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:10px;">
+                        <b style="color:#0f172a;font-size:15px;">📋 مراجعة وتعديل بيانات المستند قبل الإدراج</b>
+                        <button type="button" onclick="document.getElementById('aiReviewModal').remove()" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;padding:4px 9px;font-weight:bold;cursor:pointer;">✕</button>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                        <div>
+                            <label style="font-size:11px;font-weight:bold;color:#475569;">نوع الحركة:</label>
+                            <select id="aiRevDir" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
+                                <option value="OUT" ${!isIn?'selected':''}>صادر / تسليم بضاعة</option>
+                                <option value="IN" ${isIn?'selected':''}>وارد / استلام للمستودع</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size:11px;font-weight:bold;color:#475569;">مسار الصرف / النوع:</label>
+                            <select id="aiRevCat" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
+                                <option value="تجزئة" ${/تجزئة|نقدي/.test(catGuess)?'selected':''}>عميل نقدي (تجزئة)</option>
+                                <option value="شراء" ${/شراء|آجل/.test(catGuess)?'selected':''}>آجل / أمر شراء</option>
+                                <option value="تحويل" ${/تحويل/.test(catGuess)?'selected':''}>تحويل فروع</option>
+                                <option value="ضمان" ${/ضمان|تعويض/.test(catGuess)?'selected':''}>ضمان / تعويض</option>
+                                <option value="عهدة" ${/عهدة/.test(catGuess)?'selected':''}>عهدة</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-bottom:10px;">
+                        <div>
+                            <label style="font-size:11px;font-weight:bold;color:#475569;">اسم العميل / الفرع / المورد:</label>
+                            <input type="text" id="aiRevClient" value="${(parsed.client||'').replace(/"/g,'&quot;')}" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
+                        </div>
+                        <div>
+                            <label style="font-size:11px;font-weight:bold;color:#475569;">رقم المستند / الفاتورة:</label>
+                            <input type="text" id="aiRevRef" value="${(parsed.ref||'').replace(/"/g,'&quot;')}" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
+                        </div>
+                    </div>
+                    <div style="font-size:12px;font-weight:bold;color:#1e293b;margin-bottom:6px;">الأصناف المستخرجة (عدّل الماركة أو السنة أو الكمية):</div>
+                    <div id="aiRevItemsBox" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+                        ${items.map((it, idx) => `
+                            <div class="ai-rev-row" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;">
+                                <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:6px;margin-bottom:6px;">
+                                    <div><span style="font-size:10px;color:#64748b;">المقاس:</span><input type="text" class="ai-sz" value="${it.size}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;"></div>
+                                    <div><span style="font-size:10px;color:#64748b;">الماركة:</span><input type="text" class="ai-br" value="${it.brand}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;"></div>
+                                </div>
+                                <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end;">
+                                    <div><span style="font-size:10px;color:#64748b;">سنة الصنع:</span><input type="number" class="ai-yr" value="${it.year}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"></div>
+                                    <div><span style="font-size:10px;color:#64748b;">الكمية:</span><input type="number" class="ai-qt" value="${it.qty}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"></div>
+                                    <button type="button" onclick="this.closest('.ai-rev-row').remove()" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;padding:6px 8px;font-size:11px;cursor:pointer;">🗑️</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" onclick="applyAiReview()" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:10px;font-weight:bold;font-size:13px;cursor:pointer;">✅ اعتماد وإدراج في السند</button>
+                        <button type="button" onclick="document.getElementById('aiReviewModal').remove()" style="background:#e2e8f0;color:#334155;border:none;border-radius:8px;padding:10px 14px;font-weight:bold;font-size:12px;cursor:pointer;">إلغاء</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function applyAiReview(){
+            const dir = document.getElementById('aiRevDir').value;
+            const catKey = document.getElementById('aiRevCat').value;
+            const client = document.getElementById('aiRevClient').value.trim();
+            const ref = document.getElementById('aiRevRef').value.trim();
+
+            if(dir === 'IN'){ document.getElementById('btnIn')?.click(); }
+            else {
+                document.getElementById('btnOut')?.click();
+                const sel = document.getElementById('vCat');
+                if(sel){
+                    const opt = Array.from(sel.options).find(o => o.value.includes(catKey) || o.text.includes(catKey));
+                    if(opt) sel.value = opt.value;
+                    if(typeof updateOutFields === 'function') updateOutFields();
+                }
+            }
+            if(document.getElementById('vClient')) document.getElementById('vClient').value = client;
+            if(document.getElementById('vRef')) document.getElementById('vRef').value = ref;
+
+            const rows = Array.from(document.querySelectorAll('#aiRevItemsBox .ai-rev-row'));
+            voucherItems = rows.map(r => ({
+                size: normSize(r.querySelector('.ai-sz').value),
+                brand: normBrand(r.querySelector('.ai-br').value),
+                year: Number(r.querySelector('.ai-yr').value) || 2026,
+                qty: Number(r.querySelector('.ai-qt').value) || 1
+            })).filter(x => x.size && x.qty > 0);
+            renderVoucherItems();
+
+            document.getElementById('aiReviewModal')?.remove();
+            document.getElementById('aiDocStatus').textContent = `✅ تم اعتماد وإدراج ${voucherItems.length} صنف في السند! اختر اسم الموظف واضغط حفظ.`;
+        }
+
 
 
 
