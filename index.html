@@ -478,6 +478,15 @@ async function saveVoucher(){
             if(error){ showSync(false); return alert('خطأ في تعديل المقاس: ' + error.message); }
             await loadLogs();
         }
+        async function deleteLogRow(id){
+            const pin = prompt('🔒 أدخل رمز الحماية لحذف السند نهائياً:');
+            if(pin !== EDIT_PIN) return pin !== null ? alert('❌ رمز الحماية غير صحيح!') : null;
+            if(!confirm('⚠️ هل أنت متأكد من حذف هذا السند نهائياً؟')) return;
+            showSync(true);
+            const { error } = await sb.from('custody_logs').delete().eq('id', id);
+            if(error){ showSync(false); return alert('خطأ في الحذف: ' + error.message); }
+            await loadLogs();
+        }
 
         
 function printSingleClient(clientName){
@@ -527,7 +536,8 @@ function renderGrouped(){
                                         const imgBtn = (it.notes && it.notes.includes('data:image')) ? ` <button type="button" onclick="viewDocImg('${it.id}')" style="border:none;background:#e0f2fe;color:#0369a1;border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer;">🖼️ المستند</button>` : '';
                const safeSize = (it.size || '').replace(/'/g, "\\'");
 const editSizeBtn = ` <button type="button" onclick="editSize('${it.id}','${safeSize}')" style="border:none;background:#fef3c7;color:#b45309;border-radius:4px;padding:2px 5px;font-size:11px;cursor:pointer;" title="تعديل المقاس">✏️</button>`;
-                                                                             
+           editSizeBtn += `<button type="button" onclick="deleteLogRow(${it.id})" title="حذف السند نهائياً" style="margin-right:4px;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;border-radius:4px;padding:1px 5px;font-size:10px;cursor:pointer;">🗑️</button>`;
+                
                 return `<tr><td>${dt}</td><td><b>${it.ref_number}</b>${editBtn}${imgBtn}
                 </td><td><b>${it.size}</b>${editSizeBtn}</td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
             }).join('');
