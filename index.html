@@ -192,6 +192,14 @@
             <button type="button" class="btn btn-dark" style="width:100%;padding:10px;" onclick="addRowToVoucher()">➕ إضافة هذا المقاس لقائمة السند</button>
             <div id="voucherItemsBox" style="margin-top:10px;"></div>
         </div>
+                    <div style="margin:10px 0;padding:10px;border:1.5px dashed #94a3b8;border-radius:10px;text-align:center;">
+                <label style="cursor:pointer;display:block;font-size:13px;color:#1e3a8a;">
+                    📷 إرفاق / تصوير صورة الفاتورة أو المستند (اختياري)
+                    <input type="file" id="vDocImg" accept="image/*" style="display:none;" onchange="handleDocImg(this)">
+                </label>
+                <div id="vDocPreview" style="margin-top:8px;"></div>
+            </div>
+
 
         <button id="submitBtn" class="btn btn-out" style="width:100%;padding:14px;font-size:16px;" onclick="saveVoucher()">💾 اعتماد وحفظ السند بالكامل</button>
     </div>
@@ -363,6 +371,35 @@ function updateAutoLists(){
     document.getElementById('brandsList').innerHTML = brands.map(b => `<option value="${b}">`).join('');
     if(document.getElementById('clientsList')) document.getElementById('clientsList').innerHTML = clients.map(c => `<option value="${c}">`).join('');
 }
+                let currentDocImg = '';
+        function handleDocImg(inp){
+            const f = inp.files[0]; if(!f) return;
+            const r = new FileReader();
+            r.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    const c = document.createElement('canvas');
+                    const max = 800;
+                    const scale = Math.min(1, max / Math.max(img.width, img.height));
+                    c.width = img.width * scale; c.height = img.height * scale;
+                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    currentDocImg = c.toDataURL('image/jpeg', 0.65);
+                    document.getElementById('vDocPreview').innerHTML = `<img src="${currentDocImg}" style="max-height:90px;border-radius:6px;border:1px solid #cbd5e1;"> <button type="button" onclick="clearDocImg()" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:11px;">حذف</button>`;
+                };
+                img.src = e.target.result;
+            };
+            r.readAsDataURL(f);
+        }
+        function clearDocImg(){ currentDocImg = ''; document.getElementById('vDocImg').value = ''; document.getElementById('vDocPreview').innerHTML = ''; }
+        function viewDocImg(id){
+            const row = logs.find(x => x.id === id);
+            if(!row || !row.notes || !row.notes.includes('data:image')) return;
+            const src = 'data:image' + row.notes.split('data:image')[1];
+            const w = window.open('', '_blank');
+            w.document.write(`<html dir="rtl"><body style="margin:0;background:#0f172a;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${src}" style="max-width:100%;max-height:100vh;"></body></html>`);
+        }
+
+
 
 async function saveVoucher(){
     const cat = currentDir === 'IN' ? 'سند استلام وارد' : document.getElementById('vCat').value;
@@ -385,7 +422,8 @@ async function saveVoucher(){
     const rows = listToSave.map(it => ({
         direction: currentDir, category: cat, item_id: null,
         size: it.size, brand: it.brand, year: it.year, qty: it.qty, balance_after: 0,
-        ref_number: ref || 'بدون رقم', staff_name: staff, notes: client || 'عميل نقدي'
+        ref_number: ref || 'بدون رقم', staff_name: staff, notes: (client || 'عميل نقدي') + (currentDocImg ? ' | ' + currentDocImg : '')
+        
     }));
 
     showSync(true);
@@ -394,6 +432,8 @@ async function saveVoucher(){
 
     voucherItems = [];
     renderVoucherItems();
+                clearDocImg();
+    
     ['vSize','vBrand','vStaff','vRef','vClient'].forEach(id => { if(document.getElementById(id)) document.getElementById(id).value = ''; });
     document.getElementById('vQty').value = 1;
     await loadLogs();
@@ -454,7 +494,10 @@ function renderGrouped(){
                 const dt = new Date(it.created_at).toLocaleString('ar-SA', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
                 const safeRef = (it.ref_number || '').replace(/'/g, "\\'");
                 const editBtn = `<button type="button" style="border:none;background:#e2e8f0;border-radius:5px;padding:2px 6px;cursor:pointer;margin-right:4px;" title="تعديل رقم الفاتورة" onclick="editRef(${it.id}, '${safeRef}')">✏️</button>`;
-                return `<tr><td>${dt}</td><td><b>${it.ref_number}</b>${editBtn}</td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
+                                        const imgBtn = (it.notes && it.notes.includes('data:image')) ? ` <button type="button" onclick="viewDocImg('${it.id}')" style="border:none;background:#e0f2fe;color:#0369a1;border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer;">🖼️ المستند</button>` : '';
+                
+                return `<tr><td>${dt}</td><td><b>${it.ref_number}</b>${editBtn}${imgBtn}
+                </td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
             }).join('');
             return `<details style="background:#f8fafc;border:1px solid #cbd5e1;border-right:5px solid ${borderCol};border-radius:10px;padding:12px;margin-bottom:10px;">
                 <summary style="cursor:pointer;font-weight:bold;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;list-style:none;">
