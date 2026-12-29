@@ -456,16 +456,21 @@ async function saveVoucher(){
     alert(`تم حفظ وتوثيق (${rows.length}) صنف في السند بنجاح ✅`);
 }
 
+        const EDIT_PIN = '613313';
         async function editRef(id, oldRef){
-    const newRef = prompt(`تحديث رقم الفاتورة / المرجع للسند #${id}:\n(المرجع السابق: ${oldRef})`, oldRef === 'بدون رقم' ? '' : oldRef);
-    if(newRef === null || !newRef.trim()) return;
-    const finalRef = oldRef && oldRef !== 'بدون رقم' && oldRef !== newRef.trim() ? `${newRef.trim()} (سابقاً: ${oldRef})` : newRef.trim();
-    showSync(true);
-    const { error } = await sb.from('custody_logs').update({ ref_number: finalRef }).eq('id', id);
-    if(error){ showSync(false); return alert('خطأ: ' + error.message); }
-    await loadLogs();
-}
+            const pin = prompt('🔒 أدخل رمز الحماية للتعديل:');
+            if(pin !== EDIT_PIN) return pin !== null ? alert('❌ رمز الحماية غير صحيح!') : null;
+            const newRef = prompt('أدخل رقم الفاتورة / المرجع الجديد للسند:', oldRef);
+            if(newRef === null || !newRef.trim()) return;
+            const finalRef = oldRef && oldRef !== 'بدون رقم' ? `${oldRef} (${newRef.trim()})` : newRef.trim();
+            showSync(true);
+            const { error } = await sb.from('custody_logs').update({ ref_number: finalRef }).eq('id', id);
+            if(error){ showSync(false); return alert('خطأ في التعديل: ' + error.message); }
+            await loadLogs();
+        }
         async function editSize(id, oldSize){
+            const pin = prompt('🔒 أدخل رمز الحماية للتعديل:');
+            if(pin !== EDIT_PIN) return pin !== null ? alert('❌ رمز الحماية غير صحيح!') : null;
             const newSize = prompt('أدخل المقاس الصحيح للسند:', oldSize);
             if(newSize === null || !newSize.trim() || newSize.trim() === oldSize) return;
             showSync(true);
@@ -473,6 +478,7 @@ async function saveVoucher(){
             if(error){ showSync(false); return alert('خطأ في تعديل المقاس: ' + error.message); }
             await loadLogs();
         }
+
         
 function printSingleClient(clientName){
     const list = filteredLogs.filter(l => l.direction === 'OUT' && getClientName(l) === clientName);
