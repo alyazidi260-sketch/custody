@@ -467,7 +467,8 @@ function updateAutoLists(){
                     const m = raw.match(/\{[\s\S]*\}/);
                     if(!m) throw new Error('لم يُرجع الذكاء الاصطناعي بيانات: ' + raw.slice(0, 60));
                     const parsed = JSON.parse(m[0]);
-                    if(parsed.dir === 'IN') switchDir('IN'); else switchDir('OUT');
+                                if(parsed.dir === 'IN'){ document.getElementById('btnIn')?.click(); } else { document.getElementById('btnOut')?.click(); }
+                    
                     if(parsed.dir !== 'IN' && document.getElementById('vCat')){
                         document.getElementById('vCat').value = parsed.cat || 'تجزئة';
                         if(typeof updateOutFields === 'function') updateOutFields();
