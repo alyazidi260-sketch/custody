@@ -573,6 +573,10 @@ function closeExport(){ document.getElementById('exportModal').style.display = '
 
 function openPrintPDF(title, bodyHtml){
     closeExport();
+            const dFrom = document.getElementById('filterFrom')?.value;
+        const dTo = document.getElementById('filterTo')?.value;
+        const periodText = (dFrom && dTo) ? (dFrom === dTo ? `فترة الحركات: <b>${dFrom}</b>` : `فترة الحركات: <b>من ${dFrom} إلى ${dTo}</b>`) : (dFrom ? `فترة الحركات: <b>من ${dFrom}</b>` : (dTo ? `فترة الحركات: <b>حتى ${dTo}</b>` : `فترة الحركات: <b>جميع السجلات</b>`));
+    
     const w = window.open('', '_blank');
     w.document.write(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>${title}</title>
     <style>
@@ -611,7 +615,8 @@ function openPrintPDF(title, bodyHtml){
         
         <div style="color:#dc2626;font-weight:bold;font-size:15px;margin-bottom:4px;">شركة الإطار الأول المحدودة — First Tire Co. Ltd.</div>
         <h2>🛡️ مرجع أمين المستودع — ${title}</h2>
-        <p>تاريخ التقرير: ${new Date().toLocaleString('ar-SA')}</p>
+        <p style="font-size:13px;">${periodText} &nbsp;|&nbsp; تاريخ الطباعة: ${new Date().toLocaleString('ar-SA')}</p>
+        
     </div>
     
     ${bodyHtml}
