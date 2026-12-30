@@ -714,13 +714,15 @@ async function saveVoucher(){
 
         
 function printSingleClient(clientName){
-        const list = filteredLogs.filter(l => l.dir === 'OUT' && (clientName === 'عميل نقدي' ? getClientName(l).startsWith('عميل نقدي') : getClientName(l) === clientName));
+            const list = filteredLogs.filter(l => l.direction === 'OUT' && (clientName === 'عميل نقدي' ? (getClientName(l) || l.customer_name || '').trim().startsWith('عميل نقدي') : (getClientName(l) || l.customer_name || '').trim() === clientName));
+    
     
     if(!list.length) return alert('لا توجد حركات لهذا العميل في الفترة المحددة');
     const totalQty = list.reduce((a,b) => a + Number(b.qty), 0);
     const rows = list.map((it, i) => {
         const dt = new Date(it.created_at).toLocaleString('ar-SA', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
-                    const subRef = (it.customer_name && it.customer_name.includes('/')) ? ` <small style="color:#0369a1;font-weight:bold;">(${it.customer_name.split('/')[1].trim()})</small>` : '';
+                const rawC = getClientName(it); const subRef = (rawC && rawC.includes('/')) ? ` <small style="color:#0369a1;font-weight:bold;">(${rawC.split('/')[1].trim()})</small>` : '';
+        
         
         return `<tr><td>${i+1}</td><td>${dt}${subRef}</td><td><b>${it.ref_number}</b></td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
     }).join('');
@@ -767,7 +769,8 @@ function renderGrouped(){
                const safeSize = (it.size || '').replace(/'/g, "\\'");
 let editSizeBtn = ` <button type="button" onclick="editSize('${it.id}','${safeSize}')" style="border:none;background:#fef3c7;color:#b45309;border-radius:4px;padding:2px 5px;font-size:11px;cursor:pointer;" title="تعديل المقاس">✏️</button>`;
            editSizeBtn += `<button type="button" onclick="deleteLogRow(${it.id})" title="حذف السند نهائياً" style="margin-right:4px;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;border-radius:4px;padding:1px 5px;font-size:10px;cursor:pointer;">🗑️</button>`;
-                       const subRef = (it.customer_name && it.customer_name.includes('/')) ? `<br><small style="color:#0369a1;font-weight:bold;">(${it.customer_name.split('/')[1].trim()})</small>` : '';
+                const rawC = getClientName(it); const subRef = (rawC && rawC.includes('/')) ? `<br><small style="color:#0369a1;font-weight:bold;">(${rawC.split('/')[1].trim()})</small>` : '';
+                
                                                                
                 return `<tr><td>${dt}${subRef}</td><td><b>${it.ref_number}</b>${editBtn}${imgBtn}
                 </td><td><b>${it.size}</b>${editSizeBtn}</td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
