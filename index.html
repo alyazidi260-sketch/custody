@@ -1,13 +1,10 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
-    
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>شركة الإطار الأول المحدودة | دفتر أمين المستودع</title>
     <link rel="icon" type="image/jpeg" href="5467a47512503bb326d4bad61807b36966034809.jpeg">
-    
-    
     <script>
         const s = document.createElement('script');
         s.src = ['https:', '', 'cdn.jsdelivr.net', 'npm', '@supabase', 'supabase-js@2'].join('/');
@@ -61,14 +58,6 @@
         td { border: 1px solid #94a3b8 !important; background: #f8fafc !important; }
         .tab-btn, .dir-btn { background: #eef4ff !important; border: 1px solid #64748b !important; border-radius: 8px !important; color: #0f172a !important; font-weight: 800 !important; }
         .tab-btn.active, .dir-btn.active { background: rgba(30, 58, 138, 0.92) !important; border-color: #1e3a8a !important; color: #ffffff !important; }
-
-
-
-        
-        
-        
-        
-
     </style>
 </head>
 <body>
@@ -77,11 +66,6 @@
 
 <div id="loginScreen" class="login-wrap">
     <div class="login-box">
-
-        
-        
-        
-        
         <h3 style="color:#dc2626;margin-bottom:4px;font-size:15px;">شركة الإطار الأول المحدودة</h3>
         <h2 style="color:#0f172a;margin-bottom:6px;">🛡️ مرجع أمين المستودع</h2>
         <p style="color:#64748b;font-size:13px;margin-bottom:18px;">سجل الدخول برقمك السري لإدارة السندات والعهد</p>
@@ -92,26 +76,23 @@
     </div>
 </div>
 
-
 <div id="mainApp" class="container" style="display:none;">
     <div class="header">
         <div style="display:flex;align-items:center;gap:12px;">
             <img src="5467a47512503bb326d4bad61807b36966034809.jpeg" alt="شعار الشركة" style="width:62px;height:62px;object-fit:contain;background:#fff;padding:4px;border-radius:12px;">
-            
             <div>
                 <div style="font-size:13px;color:#fde047;font-weight:bold;margin-bottom:2px;">شركة الإطار الأول المحدودة</div>
                 <h1>📒 دفتر سندات أمين المستودع</h1>
                 <p>توثيق فوري للاستلام والصرف والمخزون</p>
             </div>
         </div>
-
         <div style="display:flex;gap:8px;">
             <button class="btn btn-in" onclick="exportLogsCSV()">📥 تصدير السندات Excel</button>
-                        <button class="btn" style="background:#d97706;" onclick="resetInventoryPeriod()">🔄 إغلاق الجرد</button>
-            
+            <button class="btn" style="background:#d97706;" onclick="resetInventoryPeriod()">🔄 إغلاق الجرد</button>
             <button class="btn btn-out" onclick="doLogout()">خروج</button>
         </div>
     </div>
+
     <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:10px;margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <b style="font-size:13px;">📅 فلتر الفترة:</b>
         <span style="font-size:12px;">من:</span><input type="date" id="dateFrom" style="padding:6px;border:1px solid #cbd5e1;border-radius:6px;" onchange="applyDateFilter()">
@@ -119,31 +100,30 @@
         <button class="btn" style="background:#64748b;padding:6px 10px;font-size:12px;" onclick="clearDateFilter()">عرض الكل</button>
     </div>
 
-        <div class="tabs">
+    <div class="tabs">
         <button class="tab-btn active" onclick="showTab('voucher', this)">✍️ تسجيل سند جديد</button>
         <button class="tab-btn" onclick="showTab('inlist', this)">📥 الوارد (البواليص)</button>
         <button class="tab-btn" onclick="showTab('outlist', this)">📤 الصادر (الفواتير)</button>
         <button class="tab-btn" onclick="showTab('summary', this)">📊 ملخص المقاسات</button>
-        </div>
-    
+    </div>
 
     <div id="tab-voucher" class="page active">
         <div class="dir-switch">
             <div id="btnDirOut" class="dir-btn active-out" onclick="setDir('OUT')">🔻 سند صرف / تسليم بضاعة</div>
             <div id="btnDirIn" class="dir-btn" onclick="setDir('IN')">➕ سند استلام / وارد للمستودع</div>
         </div>
+
         <div style="background:#f0fdf4;border:1.5px dashed #16a34a;border-radius:10px;padding:10px;margin-bottom:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                 <b style="color:#15803d;font-size:13px;">📷 تصوير المستند وإدراج البيانات تلقائياً (AI)</b>
                 <button type="button" onclick="setCustodyApiKey()" style="background:#e2e8f0;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;">🔑 مفتاح AI</button>
             </div>
-                    <input type="file" id="aiCamInput" accept="image/*" capture="environment" style="display:none;" onchange="scanVoucherAI(this)">
+            <input type="file" id="aiCamInput" accept="image/*" capture="environment" style="display:none;" onchange="scanVoucherAI(this)">
             <input type="file" id="aiDocInput" accept="image/*" style="display:none;" onchange="scanVoucherAI(this)">
             <div style="display:flex;gap:8px;margin-top:8px;">
                 <button type="button" onclick="document.getElementById('aiCamInput').click()" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:10px;font-weight:bold;cursor:pointer;">📷 تصوير بالكاميرا</button>
                 <button type="button" onclick="document.getElementById('aiDocInput').click()" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:8px;padding:10px;font-weight:bold;cursor:pointer;">🖼️ من المعرض</button>
             </div>
-
             <div id="aiDocStatus" style="font-size:11px;color:#0f172a;margin-top:5px;font-weight:bold;"></div>
         </div>
 
@@ -162,18 +142,17 @@
                 <div class="form-group">
                     <label>الموظف المستلم أو الآمر من المكتب *</label>
                     <input type="text" id="vStaff" placeholder="اختر من الأزرار أو اكتب الاسم">
-                                        <div class="quick-staff">
+                    <div class="quick-staff">
                         <button type="button" onclick="setStaff('أحمد شولق')">أحمد شولق</button>
                         <button type="button" onclick="setStaff('ناصر')">ناصر</button>
                         <button type="button" onclick="setStaff('أبو خالد')">أبو خالد</button>
                         <button type="button" onclick="setStaff('مدير الفرع')">مدير الفرع</button>
-                                        </div>
-                    
+                    </div>
                 </div>
             </div>
         </div>
 
-                <div class="form-grid">
+        <div class="form-grid">
             <div class="form-group">
                 <label id="vClientLabel">اسم العميل / الفرع / المورد *</label>
                 <input type="text" id="vClient" list="clientsList" placeholder="مثال: الفيصل، العساني، عميل نقدي">
@@ -184,7 +163,6 @@
                 <input type="text" id="vRef" placeholder="مثال: 71406 أو S952870 أو بدون">
             </div>
         </div>
-
 
         <div style="background:#f1f5f9;padding:12px;border-radius:12px;border:1px solid #cbd5e1;margin-bottom:14px;">
             <b style="display:block;margin-bottom:8px;color:#0f172a;font-size:14px;">🛞 إضافة المقاسات التابعة لهذا السند:</b>
@@ -211,20 +189,19 @@
             <button type="button" class="btn btn-dark" style="width:100%;padding:10px;" onclick="addRowToVoucher()">➕ إضافة هذا المقاس لقائمة السند</button>
             <div id="voucherItemsBox" style="margin-top:10px;"></div>
         </div>
-                    <div style="margin:10px 0;padding:10px;border:1.5px dashed #94a3b8;border-radius:10px;text-align:center;">
-                <label style="cursor:pointer;display:block;font-size:13px;color:#1e3a8a;">
-                    📷 إرفاق / تصوير صورة الفاتورة أو المستند (اختياري)
-                    <input type="file" id="vDocImg" accept="image/*" style="display:none;" onchange="handleDocImg(this)">
-                </label>
-                <div id="vDocPreview" style="margin-top:8px;"></div>
-            </div>
 
+        <div style="margin:10px 0;padding:10px;border:1.5px dashed #94a3b8;border-radius:10px;text-align:center;">
+            <label style="cursor:pointer;display:block;font-size:13px;color:#1e3a8a;">
+                📷 إرفاق / تصوير صورة الفاتورة أو المستند (اختياري)
+                <input type="file" id="vDocImg" accept="image/*" style="display:none;" onchange="handleDocImg(this)">
+            </label>
+            <div id="vDocPreview" style="margin-top:8px;"></div>
+        </div>
 
         <button id="submitBtn" class="btn btn-out" style="width:100%;padding:14px;font-size:16px;" onclick="saveVoucher()">💾 اعتماد وحفظ السند بالكامل</button>
     </div>
 
-
-        <div id="tab-inlist" class="page">
+    <div id="tab-inlist" class="page">
         <input type="text" class="search-box" id="inSearch" placeholder="ابحث برقم البوليصة أو المقاس..." oninput="renderGrouped()">
         <div id="inContainer"></div>
     </div>
@@ -233,46 +210,49 @@
         <input type="text" class="search-box" id="outSearch" placeholder="ابحث برقم الفاتورة، أمر الشراء، الموظف، أو المقاس..." oninput="renderGrouped()">
         <div id="outContainer"></div>
     </div>
-    
 
     <div id="tab-summary" class="page">
         <input type="text" class="search-box" id="sumSearch" placeholder="ابحث بالمقاس أو العلامة لمعرفة إجمالي الوارد والمنصرف..." oninput="renderSummary()">
         <div class="table-wrap" id="summaryContainer"></div>
     </div>
 </div>
-    <div id="exportModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);justify-content:center;align-items:center;padding:15px;z-index:1000;">
-        <div style="background:#fff;padding:22px;border-radius:16px;width:100%;max-width:400px;text-align:center;">
-            <h3 style="margin-bottom:14px;color:#0f172a;">📥 اختر نوع التقرير للتصدير</h3>
-            <div style="display:flex;flex-direction:column;gap:10px;">
-                <button class="btn btn-dark" style="padding:12px;font-size:14px;" onclick="exportSummaryCSV()">📊 حسبة كل مقاس (الوارد والصادر والمتبقي)</button>
-                <button class="btn btn-out" style="padding:12px;font-size:14px;" onclick="exportOutCSV()">🔻 تصدير الصادر لحاله</button>
-                <button class="btn btn-in" style="padding:12px;font-size:14px;" onclick="exportInCSV()">➕ تصدير الوارد لحاله</button>
-                <button class="btn" style="background:#64748b;padding:10px;" onclick="closeExport()">إلغاء</button>
-            </div>
+
+<div id="exportModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);justify-content:center;align-items:center;padding:15px;z-index:1000;">
+    <div style="background:#fff;padding:22px;border-radius:16px;width:100%;max-width:400px;text-align:center;">
+        <h3 style="margin-bottom:14px;color:#0f172a;">📥 اختر نوع التقرير للتصدير</h3>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn btn-dark" style="padding:12px;font-size:14px;" onclick="exportSummaryCSV()">📊 حسبة كل مقاس (الوارد والصادر والمتبقي)</button>
+            <button class="btn btn-out" style="padding:12px;font-size:14px;" onclick="exportOutCSV()">🔻 تصدير الصادر لحاله</button>
+            <button class="btn btn-in" style="padding:12px;font-size:14px;" onclick="exportInCSV()">➕ تصدير الوارد لحاله</button>
+            <button class="btn" style="background:#64748b;padding:10px;" onclick="closeExport()">إلغاء</button>
         </div>
     </div>
+</div>
 
-
-    <script>
+<script>
 let sb = null;
 let logs = [];
 let filteredLogs = [];
 let currentDir = 'OUT';
 let voucherItems = [];
+let currentDocImg = '';
+const EDIT_PIN = '613313';
 
-function initClient(){
+function initClient() {
     const url = ['https:', '', 'hjfddgfryrhlkggdstnu.supabase.co'].join('/');
     const key = 'sb_publishable_hoMxNr2-auBp2SM_mlkbfA_WdYeEW-2';
     sb = window.supabase.createClient(url, key, { auth: { persistSession: false } });
 }
 
-function showSync(v){ document.getElementById('syncBar').style.display = v ? 'block' : 'none'; }
+function showSync(v) {
+    document.getElementById('syncBar').style.display = v ? 'block' : 'none';
+}
 
-async function checkAuth(){
-    if(!window.supabase) return setTimeout(checkAuth, 200);
-    if(!sb) initClient();
+async function checkAuth() {
+    if (!window.supabase) return setTimeout(checkAuth, 200);
+    if (!sb) initClient();
     const { data: { session } } = await sb.auth.getSession();
-    if(session){
+    if (session) {
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('mainApp').style.display = 'block';
         await loadLogs();
@@ -282,48 +262,104 @@ async function checkAuth(){
     }
 }
 
-async function doLogin(){
+async function doLogin() {
     const email = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPass').value;
     const err = document.getElementById('loginErr');
     err.textContent = 'جاري التحقق...';
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    if(error) err.textContent = 'خطأ في البريد الإلكتروني أو كلمة المرور';
+    if (error) err.textContent = 'خطأ في البريد الإلكتروني أو كلمة المرور';
     else { err.textContent = ''; checkAuth(); }
 }
 
-async function doLogout(){ await sb.auth.signOut(); checkAuth(); }
+async function doLogout() {
+    await sb.auth.signOut();
+    checkAuth();
+}
 
-function setDir(dir){
+function setDir(dir) {
     currentDir = dir;
     document.getElementById('btnDirOut').className = dir === 'OUT' ? 'dir-btn active-out' : 'dir-btn';
     document.getElementById('btnDirIn').className = dir === 'IN' ? 'dir-btn active-in' : 'dir-btn';
     document.getElementById('outSection').style.display = dir === 'OUT' ? 'block' : 'none';
-    document.getElementById('vRefLabel').textContent = dir === 'IN' ? 'رقم بوليصة الشحن / سند المورد / المرتجع *' : 'رقم الفاتورة / أمر الشراء / تقرير التعويض *';
+    document.getElementById('vRefLabel').textContent = dir === 'IN'
+        ? 'رقم بوليصة الشحن / سند المورد / المرتجع *'
+        : 'رقم الفاتورة / أمر الشراء / تقرير التعويض *';
     const btn = document.getElementById('submitBtn');
     btn.className = dir === 'OUT' ? 'btn btn-out' : 'btn btn-in';
-    btn.textContent = dir === 'OUT' ? '💾 اعتماد وحفظ سند الصرف بالكامل' : '💾 اعتماد وحفظ سند الاستلام (البوليصة) بالكامل';
+    btn.textContent = dir === 'OUT'
+        ? '💾 اعتماد وحفظ سند الصرف بالكامل'
+        : '💾 اعتماد وحفظ سند الاستلام (البوليصة) بالكامل';
 }
 
-function setStaff(name){ document.getElementById('vStaff').value = name; }
+function setStaff(name) {
+    document.getElementById('vStaff').value = name;
+}
 
-function updatePlaceholders(){
+function updatePlaceholders() {
     const cat = document.getElementById('vCat').value;
     const ref = document.getElementById('vRef');
-    if(cat.includes('أمر شراء')) ref.placeholder = 'رقم أمر الشراء (PO) واسم عميل الجملة';
-    else if(cat.includes('طلب فرع')) ref.placeholder = 'اسم الفرع ورقم إذن التحويل';
-    else if(cat.includes('تعويضات')) ref.placeholder = 'رقم تقرير الضمان أو الفاتورة الأصلية';
-    else if(cat.includes('بدون مستند')) ref.placeholder = 'اكتب (بدون مستند) أو سبب السحب';
+    if (cat.includes('أمر شراء')) ref.placeholder = 'رقم أمر الشراء (PO) واسم عميل الجملة';
+    else if (cat.includes('طلب فرع')) ref.placeholder = 'اسم الفرع ورقم إذن التحويل';
+    else if (cat.includes('تعويضات')) ref.placeholder = 'رقم تقرير الضمان أو الفاتورة الأصلية';
+    else if (cat.includes('بدون مستند')) ref.placeholder = 'اكتب (بدون مستند) أو سبب السحب';
     else ref.placeholder = 'رقم الفاتورة النقدية';
 }
 
-function addRowToVoucher(){
-    const size = document.getElementById('vSize').value.trim();
-    const brand = document.getElementById('vBrand').value.trim();
+function normSize(s) {
+    let x = (s || '').trim().toUpperCase().replace(/[CZ\s]/g, '').replace(/-+/g, '/');
+    x = x.replace(/^(\d{3,4}(?:\.\d+)?)R(\d{2}(?:\.\d+)?)$/, '$1/$2');
+    return x.replace(/\/+/g, '/');
+}
+
+function normBrand(b, sz) {
+    const raw = `${b || ''} ${sz || ''}`.trim();
+    const x = raw
+        .replace(/(?:صيني|سميتي)\s*واندا/g, 'واندا')
+        .replace(/بلاك\s*فايبر/g, 'بلاك فاير');
+    const s = normSize(sz || '');
+
+    if (/raleigh|ريدانز|رلايدر|رينالز|rydanz|raidens|renals|\br06\b/i.test(raw)) return 'ريدانز';
+    if (/hanmax|هان\s*مكس|ec001/i.test(raw)) {
+        if (/hx\s*05|hx05|grandrank/i.test(raw)) return 'هان مكس HX05';
+        if (/hx\s*02|hx02/i.test(raw)) return 'هان مكس HX02';
+        if (/hx\s*21|hx21/i.test(raw)) return 'هان مكس HX21';
+        if (/classic|cl04|cl\d+/i.test(raw)) return 'هان مكس كلاسك';
+        const pr = raw.match(/\b(8|10|14)\s*PR\b/i);
+        if (pr) return `هان مكس ${pr[1]}PR`;
+        if (/mix-?200/i.test(raw)) return 'هان مكس 14PR';
+        return 'هان مكس';
+    }
+    if (/واندا|وانلي|wanda|wanli|wr\d+|c187/i.test(x)) {
+        if (/طبقات|c187|wr068|wr198|8pr/i.test(x) || /^(175\/13|185\/14|195\/14|195\/15|205\/16|225\/75\/16|235\/75\/15)$/.test(s)) {
+            return 'واندا طبقات';
+        }
+        if (/^(245\/75\/16|265\/70\/16|265\/65\/17)$/.test(s)) {
+            if (/دعس|خشن|82|at|mt/i.test(x)) return 'واندا دعسة';
+            if (/ناعم|86/i.test(x)) return 'واندا ناعم';
+        }
+        return 'واندا';
+    }
+    if (/سيف\s*ريتش|سايف\s*ريتش|سافريتش|saferich|frc\d+/i.test(x)) return 'سيف ريتش';
+    if (/اركرون|أركرون|archron/i.test(x)) return 'اركرون';
+    if (/^فاير$|فاير\s*02|black\s*factor|x-factor|بلاك\s*فاير/i.test(x)) return 'بلاك فاير';
+    if (/سنتارا|sentury|centara|landsail/i.test(x)) return 'سنتارا';
+    if (/تيانفو|tianfu/i.test(x)) return 'تيانفو';
+    if (/ميمبات|membat/i.test(x)) return 'ميمبات';
+    if (/هايدا|haida/i.test(x)) return 'هايدا';
+    if (/سكاي\s*فاير|skyfire/i.test(x)) return 'سكاي فاير';
+    if (/ترانيجل|تراينجل|triangle/i.test(x)) return 'ترانيجل';
+    if (/ديستون|deestone/i.test(x)) return 'ديستون';
+    return (b || '').replace(/\s+[A-Z0-9-]{2,}$/i, '').trim() || 'غير محدد';
+}
+
+function addRowToVoucher() {
+    const size = normSize(document.getElementById('vSize').value.trim());
+    const brand = normBrand(document.getElementById('vBrand').value.trim(), size);
     const year = Number(document.getElementById('vYear').value) || 2026;
     const qty = Number(document.getElementById('vQty').value);
-    if(!size || !brand) return alert('أدخل المقاس والعلامة أولاً!');
-    if(!qty || qty <= 0) return alert('أدخل كمية صحيحة!');
+    if (!size || !brand) return alert('أدخل المقاس والعلامة أولاً!');
+    if (!qty || qty <= 0) return alert('أدخل كمية صحيحة!');
     voucherItems.push({ size, brand, year, qty });
     document.getElementById('vSize').value = '';
     document.getElementById('vBrand').value = '';
@@ -331,20 +367,23 @@ function addRowToVoucher(){
     renderVoucherItems();
 }
 
-function removeVoucherRow(idx){ voucherItems.splice(idx, 1); renderVoucherItems(); }
+function removeVoucherRow(idx) {
+    voucherItems.splice(idx, 1);
+    renderVoucherItems();
+}
 
-function renderVoucherItems(){
+function renderVoucherItems() {
     const box = document.getElementById('voucherItemsBox');
-    if(!voucherItems.length){ box.innerHTML = ''; return; }
+    if (!voucherItems.length) { box.innerHTML = ''; return; }
     let html = `<div class="table-wrap"><table style="min-width:100%;"><thead><tr><th>#</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>حذف</th></tr></thead><tbody>`;
     voucherItems.forEach((it, idx) => {
-        html += `<tr><td>${idx+1}</td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td><button type="button" class="btn btn-out" style="padding:3px 8px;" onclick="removeVoucherRow(${idx})">✖</button></td></tr>`;
+        html += `<tr><td>${idx + 1}</td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td><button type="button" class="btn btn-out" style="padding:3px 8px;" onclick="removeVoucherRow(${idx})">✖</button></td></tr>`;
     });
     html += '</tbody></table></div>';
     box.innerHTML = html;
 }
 
-async function loadLogs(){
+async function loadLogs() {
     showSync(true);
     const { data } = await sb.from('custody_logs').select('*').order('id', { ascending: false }).limit(1000);
     logs = data || [];
@@ -353,423 +392,443 @@ async function loadLogs(){
     applyDateFilter();
 }
 
-function applyDateFilter(){
+function applyDateFilter() {
     const f = document.getElementById('dateFrom').value;
     const t = document.getElementById('dateTo').value;
     filteredLogs = logs.filter(l => {
         const d = l.created_at.slice(0, 10);
-        if(f && d < f) return false;
-        if(t && d > t) return false;
+        if (f && d < f) return false;
+        if (t && d > t) return false;
         return true;
     });
     renderGrouped();
-    
     renderSummary();
 }
 
-function clearDateFilter(){
+function clearDateFilter() {
     document.getElementById('dateFrom').value = '';
     document.getElementById('dateTo').value = '';
     applyDateFilter();
 }
 
- 
-function getClientName(l){
+function getClientName(l) {
     const r = (l.ref_number || '').trim();
-                const n = (l.notes || '').split(' | ')[0].trim();
-            if(r.includes('بامرعي') || n.includes('بامرعي')) return 'بامرعي';
-               if(r.includes('ياسر') || n.includes('ياسر')) return 'فرع الشارع العام';
-            if(r.includes('فهد') || n.includes('فهد')) return 'فرع جي تي';
-            if(r.includes('صلاح') || n.includes('صلاح')) return 'فرع اليزيدي الطلق';
-            if(r.includes('باسل') || n.includes('باسل')) return 'المعرض الجديد';
-            if(n.includes('المهر')) return 'المهرة';
-    
-    
-    if(r.includes('الفيصل') || n.includes('الفيصل')) return 'الفيصل';
-    if(n && n !== '—' && isNaN(Number(n))) return n;
+    const n = (l.notes || '').split(' | ')[0].trim();
+    if (r.includes('بامرعي') || n.includes('بامرعي')) return 'بامرعي';
+    if (r.includes('ياسر') || n.includes('ياسر')) return 'فرع الشارع العام';
+    if (r.includes('فهد') || n.includes('فهد')) return 'فرع جي تي';
+    if (r.includes('صلاح') || n.includes('صلاح')) return 'فرع اليزيدي الطلق';
+    if (r.includes('باسل') || n.includes('باسل')) return 'المعرض الجديد';
+    if (n.includes('المهر')) return 'المهرة';
+    if (r.includes('الفيصل') || n.includes('الفيصل')) return 'الفيصل';
+    if (n && n !== '—' && isNaN(Number(n))) return n;
     return r || 'عميل عام';
 }
 
-function updateAutoLists(){
+function updateAutoLists() {
     const sizes = [...new Set(logs.map(l => l.size))];
     const brands = [...new Set(logs.map(l => l.brand))];
     const clients = [...new Set(logs.filter(l => l.direction === 'OUT').map(l => getClientName(l)))];
     document.getElementById('sizesList').innerHTML = sizes.map(s => `<option value="${s}">`).join('');
     document.getElementById('brandsList').innerHTML = brands.map(b => `<option value="${b}">`).join('');
-    if(document.getElementById('clientsList')) document.getElementById('clientsList').innerHTML = clients.map(c => `<option value="${c}">`).join('');
+    if (document.getElementById('clientsList')) {
+        document.getElementById('clientsList').innerHTML = clients.map(c => `<option value="${c}">`).join('');
+    }
 }
-                let currentDocImg = '';
-        function handleDocImg(inp){
-            const f = inp.files[0]; if(!f) return;
-            const r = new FileReader();
-            r.onload = e => {
-                const img = new Image();
-                img.onload = () => {
-                    const c = document.createElement('canvas');
-                    const max = 1400;
-                    const scale = Math.min(1, max / Math.max(img.width, img.height));
-                    c.width = img.width * scale; c.height = img.height * scale;
-                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-                    currentDocImg = c.toDataURL('image/jpeg', 0.85);
-                    document.getElementById('vDocPreview').innerHTML = `<img src="${currentDocImg}" style="max-height:90px;border-radius:6px;border:1px solid #cbd5e1;"> <button type="button" onclick="clearDocImg()" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:11px;">حذف</button>`;
-                };
-                img.src = e.target.result;
-            };
-            r.readAsDataURL(f);
-        }
-        function clearDocImg(){ currentDocImg = ''; document.getElementById('vDocImg').value = ''; document.getElementById('vDocPreview').innerHTML = ''; }
-        function viewDocImg(id){
-            const row = logs.find(x => String(x.id) === String(id));
-            if(!row || !row.notes || !row.notes.includes('data:image')) return alert('لا توجد صورة مرفقة');
-            const src = 'data:image' + row.notes.split('data:image')[1];
-            const box = document.createElement('div');
-            box.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.92);z-index:99999;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:15px;';
-            box.innerHTML = `<img src="${src}" style="max-width:100%;max-height:80vh;border-radius:10px;border:2px solid #fff;"><div style="margin-top:14px;display:flex;gap:10px;"><a href="${src}" download="document_${id}.jpg" style="background:#16a34a;color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:bold;">⬇️ حفظ الصورة</a><button type="button" onclick="this.closest('div').parentElement.remove()" style="background:#dc2626;color:#fff;border:none;padding:8px 18px;border-radius:8px;font-weight:bold;cursor:pointer;">✖️ إغلاق</button></div>`;
-            document.body.appendChild(box);
-        }
-        function normSize(s){ let x = (s || '').trim().toUpperCase().replace(/[CZ\s]/g, '').replace(/--+/g, '/'); return /^(\d{3,4}(?:\.\d+)?)[\/R-](\d{2}(?:\.\d+)?)$/.test(x) ? x.replace(/[\/-]/, 'R') : x.replace(/R/g, '/'); }
-        function normBrand(b, sz){ let x = (b || '').trim().replace(/(?:صيني|سميتي)\s*واندا/g, 'واندا').replace(/بلاك\s*فايبر/g, 'بلاك فاير'), s = normSize(sz || ''); if(/واندا|وانلي|wanda|wanli|wr\d+|c187/i.test(x)){ if(/طبقات|c187|wr068|wr198|8pr/i.test(x) || /^(175R13|185R14|195R14|195R15|205R16|225\/75\/16|235\/75\/15)$/.test(s)) return 'واندا طبقات'; const dual = /^(245\/75\/16|265\/70\/16|265\/65\/17)$/.test(s); if(dual){ if(/دعس|خشن|82|at|mt/i.test(x)) return 'واندا دعسة'; if(/ناعم|86/i.test(x)) return 'واندا ناعم'; } return 'واندا'; } if(/سيف\s*ريتش|سايف\s*ريتش|سافريتش|saferich|frc\d+/i.test(x)) return 'سيف ريتش'; if(/ريدانز|رينالز|rydanz|raidens|renals/i.test(x)) return 'ريدانز'; if(/اركرون|أركرون|archron/i.test(x)) return 'اركرون'; if(/^فاير$|فاير\s*02|black\s*factor|x-factor|بلاك\s*فاير/i.test(x)) return 'بلاك فاير'; if(/سنتارا|sentury|centara|landsail/i.test(x)) return 'سنتارا'; if(/تيانفو|tianfu/i.test(x)) return 'تيانفو'; if(/ميمبات|membat/i.test(x)) return 'ميمبات'; if(/هايدا|haida/i.test(x)) return 'هايدا'; if(/سكاي\s*فاير|skyfire/i.test(x)) return 'سكاي فاير'; if(/ترانيجل|تراينجل|triangle/i.test(x)) return 'ترانيجل'; if(/ديستون|deestone/i.test(x)) return 'ديستون'; if(/hx\s*05|hx05|grandrank/i.test(x)) return 'هان مكس HX05'; if(/hx\s*02|hx02/i.test(x)) return 'هان مكس HX02'; if(/hx\s*21|hx21/i.test(x)) return 'هان مكس HX21'; if(/classic|cl04|cl\d+/i.test(x)) return 'هان مكس كلاسك'; if(/هان\s*مكس|hanmix|mix-?200/i.test(x)){ const pr = x.match(/\b(8|10|14)\s*PR\b/i); if(pr) return `هان مكس ${pr[1]}PR`; if(/mix-?200/i.test(x)) return 'هان مكس 14PR'; } return x.replace(/\s+[A-Z0-9-]{2,}$/i, '').trim() || 'غير محدد'; }
 
+function handleDocImg(inp) {
+    const f = inp.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+            const c = document.createElement('canvas');
+            const max = 1200;
+            const scale = Math.min(1, max / Math.max(img.width, img.height));
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            currentDocImg = c.toDataURL('image/jpeg', 0.65);
+            document.getElementById('vDocPreview').innerHTML = `<img src="${currentDocImg}" style="max-height:90px;border-radius:6px;border:1px solid #cbd5e1;"> <button type="button" onclick="clearDocImg()" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:11px;cursor:pointer;">حذف</button>`;
+        };
+        img.src = e.target.result;
+    };
+    r.readAsDataURL(f);
+}
 
-        
-        
-        function setCustodyApiKey(){
-            const k = prompt('🔑 أدخل مفتاح Gemini API المجاني (يُحفظ مرة واحدة):', localStorage.getItem('gemini_key') || '');
-            if(k !== null){ localStorage.setItem('gemini_key', k.trim()); alert('✅ تم حفظ المفتاح بنجاح'); }
-        }
+function clearDocImg() {
+    currentDocImg = '';
+    document.getElementById('vDocImg').value = '';
+    document.getElementById('vDocPreview').innerHTML = '';
+}
 
-        async function scanVoucherAI(inp){
-            const f = inp.files[0]; if(!f) return;
-            let key = localStorage.getItem('gemini_key') || '';
-            if(!key){ setCustodyApiKey(); key = localStorage.getItem('gemini_key') || ''; if(!key) return; }
-            const st = document.getElementById('aiDocStatus');
-            st.textContent = '⏳ جاري قراءة المستند بالذكاء الاصطناعي...';
-    
-            const img = new Image();
-            img.onload = async () => {
-                try {
-                    const maxW = 1600;
-                    const scale = Math.min(1, maxW / img.width);
-                    const cv = document.createElement('canvas');
-                    cv.width = Math.round(img.width * scale);
-                    cv.height = Math.round(img.height * scale);
-                    const ctx = cv.getContext('2d');
-                    ctx.imageSmoothingEnabled = true;
-                    ctx.imageSmoothingQuality = 'high';
-                    ctx.filter = 'contrast(1.45) brightness(1.06) saturate(1.1)';
-                    ctx.drawImage(img, 0, 0, cv.width, cv.height);
-                    const b64 = cv.toDataURL('image/jpeg', 0.88).split(',')[1];
-                    const knownClients = Array.from(new Set((logs || []).map(x => getClientName(x)).filter(x => x && !x.startsWith('عميل نقدي')))).join(' ، ');
-                    currentDocImg = cv.toDataURL('image/jpeg', 0.55);
-                    if(document.getElementById('vDocPreview')) document.getElementById('vDocPreview').innerHTML = `<div style="position:relative;display:inline-block;margin-top:6px;"><img src="${currentDocImg}" style="max-height:90px;border-radius:8px;border:1px solid #cbd5e1;"><button type="button" onclick="clearDocImg()" style="position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;">✕</button></div>`;
+function viewDocImg(id) {
+    const row = logs.find(x => String(x.id) === String(id));
+    if (!row || !row.notes || !row.notes.includes('data:image')) return alert('لا توجد صورة مرفقة');
+    const src = 'data:image' + row.notes.split('data:image')[1];
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.92);z-index:99999;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:15px;';
+    box.innerHTML = `<img src="${src}" style="max-width:100%;max-height:80vh;border-radius:10px;border:2px solid #fff;"><div style="margin-top:14px;display:flex;gap:10px;"><a href="${src}" download="document_${id}.jpg" style="background:#16a34a;color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;font-weight:bold;">⬇️ حفظ الصورة</a><button type="button" onclick="this.closest('div').parentElement.remove()" style="background:#dc2626;color:#fff;border:none;padding:8px 18px;border-radius:8px;font-weight:bold;cursor:pointer;">✖️ إغلاق</button></div>`;
+    document.body.appendChild(box);
+}
 
-                    
-                                        const promptTxt = `أنت مساعد محاسب مستودع إطارات. اقرأ صورة المستند وأعد JSON فقط بدون أي نص إضافي بهذا الشكل الدقيق:
-{"dir":"OUT أو IN","cat":"تجزئة أو أمر شراء أو تحويل أو ضمان أو استلام وارد","ref":"رقم الفاتورة أو أمر الشراء أو البوليصة","client":"اسم العميل حسب القواعد","items":[{"size":"المقاس مثل 205R16 أو 225/95/16","brand":"انقل اسم الماركة مع الرمز المطبوع بدقة مثل: هان مكس كلاسك أو هان مكس HX05 أو هان مكس MIX-200 أو بلاك فاير أو واندا أو سنتارا","year":2026,"qty":1}]}
+function setCustodyApiKey() {
+    const k = prompt('🔑 أدخل مفتاح Gemini API المجاني (يُحفظ مرة واحدة):', localStorage.getItem('gemini_key') || '');
+    if (k !== null) {
+        localStorage.setItem('gemini_key', k.trim());
+        alert('✅ تم حفظ المفتاح بنجاح');
+    }
+}
 
-القواعد الصارمة لتحديد dir و cat و client:
-1. نحن الآن في "فرع الثغر". لذلك: إذا كانت الورقة "إذن تسليم" (Delivery Note) أو بوليصة وكان المستلم (To / إلى) هو "الثغر": اجعل dir="IN", cat="استلام وارد", واجعل client هو اسم الجهة المرسلة (From / من) مثل "الصيني 2026 (الرئيسي)" أو اسم الفرع المرسل. أما إذا كان "الثغر" هو المرسل (From / من) إلى فرع آخر: اجعل dir="OUT", cat="تحويل", client="اسم الفرع المستلم".
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-2. إذا كانت الورقة "فاتورة ضريبية" (Tax Invoice) أو "عرض سعر" (Quotation) -> اجعل دائماً: dir="OUT", cat="تجزئة". وإذا وُجد اسم عميل أو بنشر في الورقة اكتبه بصيغة "عميل نقدي / اسم العميل"، وإذا لم يوجد اسم اكتب "عميل نقدي".
-- في ماركة "واندا": فقط للمقاسات الثلاثة المتكررة (245/75/16 أو 265/70/16 أو 265/65/17): إذا كانت النقشة فيها رقم 82 (مثل WR082) اكتبها "واندا دعسة"، وإذا كانت فيها رقم 86 (مثل WR086 أو WR9086A) اكتبها "واندا ناعم"، وأي مقاس واندا آخر اكتبه "واندا" فقط.
-
-3. إذا كانت الورقة "أمر شراء" (Purchase Order / PO) فقط: اجعل dir="OUT", cat="أمر شراء", وحوّل اسم الشركة للمختصر المعتمد:
-
-- القائمة المسجلة مسبقاً في الدفتر: [${knownClients || 'المهرة ، الفيصل ، سنام ، القمة ، النسايم بنشر ، النسايم محل'}].
-- إذا كان اسم الشركة أو العميل في الورقة يطابق أو يشبه أياً من الأسماء المسجلة مسبقاً في القائمة أعلاه (مثل: شركة المهرة -> المهرة، شركة الفيصل -> الفيصل، شركة سنام -> سنام، شركة القمة الأصلية الجديدة -> القمة، النسايم مع الباروم/بنشر -> النسايم بنشر، النسايم بدون بنشر -> النسايم محل): اكتب الاسم المسجل مسبقاً كما هو بالضبط لكي تُضاف الحركات إليه.
-- أما إذا كان عميلاً أو شركة جديدة غير موجودة في القائمة: فاستخرج اسمه التجاري المختصر الواضح (مثل "القمة" أو "الهدى") ليُضاف كاسم جديد!
-
-4. إذا كان سند تحويل فروع: dir="OUT", cat="تحويل", client="اسم الفرع المستلم (بامعي، ياسر، فهد، صلاح، باسل)".
-5. إذا كان سند تعويض أو ضمان: dir="OUT", cat="ضمان", client="اسم العميل".`;
-                                        const host = ['generativelanguage', 'googleapis', 'com'].join('.');
-                        const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
-                    
-                    
-                    
-                    let data = null;
-                    for(const mdl of models){
-                        const res = await fetch(`https://${host}/v1beta/models/${mdl}:generateContent?key=${encodeURIComponent(key)}`, {
-                            method: 'POST', headers: {'Content-Type':'application/json'},
-                        body: JSON.stringify({ contents: [{ parts: [{ text: promptTxt }, { inline_data: { mime_type: f.type || 'image/jpeg', data: b64 } }] }], generationConfig: { responseMimeType: "application/json" } })
-                            
-                        });
-                        data = await res.json();
-                        if(!data.error) break;
+async function fetchGeminiWithQueue(key, payload, models) {
+    const host = ['generativelanguage', 'googleapis', 'com'].join('.');
+    for (let round = 0; round < 2; round++) {
+        for (const mdl of models) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 7500);
+            try {
+                const res = await fetch(
+                    `https://${host}/v1beta/models/${mdl}:generateContent?key=${encodeURIComponent(key)}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                        signal: ctrl.signal
                     }
-
-                    
-                    if(data.error) throw new Error(data.error.message || JSON.stringify(data.error));
-                    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                            const sIdx = raw.indexOf('{'), eIdx = raw.lastIndexOf('}');
-                    if(sIdx === -1 || eIdx === -1) throw new Error('لم يُرجع الذكاء الاصطناعي بيانات');
-                    let parsed;
-                    try { parsed = JSON.parse(raw.slice(sIdx, eIdx + 1)); }
-                    catch(e) {
-                        const firstEnd = raw.indexOf(']}') !== -1 ? raw.indexOf(']}') + 2 : eIdx + 1;
-                        parsed = JSON.parse(raw.slice(sIdx, firstEnd));
-                    }
-
-                    st.textContent = '✅ تمت القراءة! راجع البيانات في النافذة المنبثقة وعدّل ما يلزم ثم اضغط اعتماد.';
-                    openAiReviewModal(parsed);
-                } catch(err){
-                    st.textContent = '❌ خطأ: ' + (err.message || err);
+                );
+                clearTimeout(timer);
+                if (res.status === 429 || res.status === 503 || res.status === 500) {
+                    await sleep(350 + Math.random() * 450);
+                    continue;
                 }
-            };
-                    img.src = URL.createObjectURL(f);
-            
-        }
-
-        function openAiReviewModal(parsed){
-            document.getElementById('aiReviewModal')?.remove();
-            const isIn = parsed.dir === 'IN';
-            const catGuess = parsed.cat || (isIn ? 'استلام وارد' : 'تجزئة');
-            const items = (Array.isArray(parsed.items) && parsed.items.length ? parsed.items : [{size:'',brand:'',year:2026,qty:1}]).map(it => {
-                let sz = normSize(it.size || '');
-                        let br = normBrand(it.brand || '', sz);
-                
-                if(br === 'صيني') br = /^(175R13|185R14|195R14|195R15|205R16|700R16|750R16|900R17|225\/85\/16|235\/65\/16|235\/85\/16|245\/85\/16)$/.test(sz) ? 'واندا طبقات' : 'واندا';
-                return { size: sz, brand: br, year: Number(it.year) || 2026, qty: Number(it.qty) || 1 };
-            });
-
-            const modal = document.createElement('div');
-            modal.id = 'aiReviewModal';
-            modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto;';
-            modal.innerHTML = `
-                <div style="background:#fff;border-radius:14px;max-width:460px;width:100%;padding:14px;box-shadow:0 20px 40px rgba(0,0,0,.35);direction:rtl;max-height:92vh;overflow-y:auto;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:10px;">
-                        <b style="color:#0f172a;font-size:15px;">📋 مراجعة وتعديل بيانات المستند قبل الإدراج</b>
-                        <button type="button" onclick="document.getElementById('aiReviewModal').remove()" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;padding:4px 9px;font-weight:bold;cursor:pointer;">✕</button>
-                    </div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-                        <div>
-                            <label style="font-size:11px;font-weight:bold;color:#475569;">نوع الحركة:</label>
-                            <select id="aiRevDir" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
-                                <option value="OUT" ${!isIn?'selected':''}>صادر / تسليم بضاعة</option>
-                                <option value="IN" ${isIn?'selected':''}>وارد / استلام للمستودع</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label style="font-size:11px;font-weight:bold;color:#475569;">مسار الصرف / النوع:</label>
-                            <select id="aiRevCat" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
-                                        <option value="وارد" ${isIn?'selected':''}>استلام وارد / بوليصة</option>
-                                <option value="تجزئة" ${!isIn && /تجزئة|نقدي/.test(catGuess)?'selected':''}>عميل نقدي (تجزئة)</option>
-                                
-                                <option value="شراء" ${/شراء|آجل/.test(catGuess)?'selected':''}>آجل / أمر شراء</option>
-                                <option value="تحويل" ${/تحويل/.test(catGuess)?'selected':''}>تحويل فروع</option>
-                                <option value="ضمان" ${/ضمان|تعويض/.test(catGuess)?'selected':''}>ضمان / تعويض</option>
-                                <option value="عهدة" ${/عهدة/.test(catGuess)?'selected':''}>عهدة</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-bottom:10px;">
-                        <div>
-                            <label style="font-size:11px;font-weight:bold;color:#475569;">اسم العميل / الفرع / المورد:</label>
-                            <input type="text" id="aiRevClient" value="${(parsed.client||'').replace(/"/g,'&quot;')}" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
-                        </div>
-                        <div>
-                            <label style="font-size:11px;font-weight:bold;color:#475569;">رقم المستند / الفاتورة:</label>
-                            <input type="text" id="aiRevRef" value="${(parsed.ref||'').replace(/"/g,'&quot;')}" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
-                        </div>
-                    </div>
-                    <div style="font-size:12px;font-weight:bold;color:#1e293b;margin-bottom:6px;">الأصناف المستخرجة (عدّل الماركة أو السنة أو الكمية):</div>
-                    <div id="aiRevItemsBox" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
-                        ${items.map((it, idx) => `
-                            <div class="ai-rev-row" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;">
-                                <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:6px;margin-bottom:6px;">
-                                    <div><span style="font-size:10px;color:#64748b;">المقاس:</span><input type="text" class="ai-sz" value="${it.size}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;"></div>
-                                    <div><span style="font-size:10px;color:#64748b;">الماركة:</span><input type="text" class="ai-br" value="${it.brand}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;"></div>
-                                </div>
-                                <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end;">
-                                    <div><span style="font-size:10px;color:#64748b;">سنة الصنع:</span><input type="number" class="ai-yr" value="${it.year}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"></div>
-                                    <div><span style="font-size:10px;color:#64748b;">الكمية:</span><input type="number" class="ai-qt" value="${it.qty}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"></div>
-                                    <button type="button" onclick="this.closest('.ai-rev-row').remove()" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;padding:6px 8px;font-size:11px;cursor:pointer;">🗑️</button>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                                        <div style="margin-bottom:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px;">
-                        <label style="font-size:11px;font-weight:bold;color:#1e40af;display:block;margin-bottom:5px;">👤 اختر موظف المكتب:</label>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                            <button type="button" onclick="document.getElementById('aiRevStaff').value='أحمد شولق'" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:bold;cursor:pointer;">أحمد شولق</button>
-                            <button type="button" onclick="document.getElementById('aiRevStaff').value='ناصر'" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:bold;cursor:pointer;">ناصر</button>
-                            <button type="button" onclick="document.getElementById('aiRevStaff').value='أبو خالد'" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:bold;cursor:pointer;">أبو خالد</button>
-                        </div>
-                        <input type="text" id="aiRevStaff" placeholder="أو اكتب اسم الموظف..." style="margin-top:6px;width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;">
-                    </div>
-
-                    <div style="display:flex;gap:8px;">
-                        <button type="button" onclick="applyAiReview()" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:10px;font-weight:bold;font-size:13px;cursor:pointer;">✅ اعتماد وإدراج في السند</button>
-                        <button type="button" onclick="document.getElementById('aiReviewModal').remove()" style="background:#e2e8f0;color:#334155;border:none;border-radius:8px;padding:10px 14px;font-weight:bold;font-size:12px;cursor:pointer;">إلغاء</button>
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(modal);
-        }
-
-        function applyAiReview(){
-            const dir = document.getElementById('aiRevDir').value;
-            const catKey = document.getElementById('aiRevCat').value;
-            const client = document.getElementById('aiRevClient').value.trim();
-            const ref = document.getElementById('aiRevRef').value.trim();
-            const stf = document.getElementById('aiRevStaff')?.value.trim();
-            if(stf && document.getElementById('vStaff')) document.getElementById('vStaff').value = stf;
-            
-            if(dir === 'IN'){ if(typeof setDir === 'function') setDir('IN'); document.getElementById('btnDirIn')?.click(); }
-            else {
-                if(typeof setDir === 'function') setDir('OUT');
-                document.getElementById('btnDirOut')?.click();
-                
-                const sel = document.getElementById('vCat');
-                if(sel){
-                    const opt = Array.from(sel.options).find(o => o.value.includes(catKey) || o.text.includes(catKey));
-                    if(opt) sel.value = opt.value;
-                    if(typeof updateOutFields === 'function') updateOutFields();
-                }
+                const data = await res.json();
+                if (!data?.error) return data;
+                const msg = String(data.error.message || '');
+                if (!/quota|rate|overloaded|busy|unavailable|429|503/i.test(msg)) return null;
+            } catch (_) {
+                clearTimeout(timer);
             }
-            if(document.getElementById('vClient')) document.getElementById('vClient').value = client;
-            if(document.getElementById('vRef')) document.getElementById('vRef').value = ref;
-            ['vPoClient', 'vBranch', 'vSelectClient'].forEach(id => {
-                const el = document.getElementById(id);
-                if(el){
-                    const opt = Array.from(el.options || []).find(o => o.value.includes(client) || o.text.includes(client));
-                    if(opt) el.value = opt.value;
-                }
-            });
-            
-            const rows = Array.from(document.querySelectorAll('#aiRevItemsBox .ai-rev-row'));
-            voucherItems = rows.map(r => ({
-                size: normSize(r.querySelector('.ai-sz').value),
-                brand: normBrand(r.querySelector('.ai-br').value),
-                year: Number(r.querySelector('.ai-yr').value) || 2026,
-                qty: Number(r.querySelector('.ai-qt').value) || 1
-            })).filter(x => x.size && x.qty > 0);
-            renderVoucherItems();
+            await sleep(250 + Math.random() * 350);
+        }
+    }
+    return null;
+}
 
-            document.getElementById('aiReviewModal')?.remove();
-            document.getElementById('aiDocStatus').textContent = `✅ تم اعتماد وإدراج ${voucherItems.length} صنف في السند! اختر اسم الموظف واضغط حفظ.`;
+async function scanVoucherAI(inp) {
+    const f = inp.files?.[0];
+    if (!f) return;
+    let key = localStorage.getItem('gemini_key') || '';
+    if (!key) {
+        setCustodyApiKey();
+        key = localStorage.getItem('gemini_key') || '';
+    }
+
+    const st = document.getElementById('aiDocStatus');
+    const fallbackDraft = {
+        dir: currentDir || 'OUT',
+        cat: currentDir === 'IN' ? 'استلام وارد' : 'تجزئة',
+        ref: '',
+        client: currentDir === 'IN' ? '' : 'عميل نقدي',
+        items: [{ size: '', brand: '', year: 2026, qty: 1 }]
+    };
+
+    st.textContent = '⚡ جاري الضغط والقراءة السريعة...';
+    try {
+        const bitmap = await createImageBitmap(f);
+        const scale = Math.min(1, 1150 / Math.max(bitmap.width, bitmap.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(bitmap.width * scale);
+        cv.height = Math.round(bitmap.height * scale);
+        cv.getContext('2d').drawImage(bitmap, 0, 0, cv.width, cv.height);
+        const b64 = cv.toDataURL('image/jpeg', 0.72).split(',')[1];
+
+        currentDocImg = cv.toDataURL('image/jpeg', 0.42);
+        if (document.getElementById('vDocPreview')) {
+            document.getElementById('vDocPreview').innerHTML = `<img src="${currentDocImg}" style="max-height:90px;border-radius:8px;border:1px solid #cbd5e1;"> <button type="button" onclick="clearDocImg()" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:11px;cursor:pointer;">حذف</button>`;
         }
 
+        if (!key) {
+            st.textContent = 'ℹ️ تم إرفاق الصورة؛ أكمل البيانات في نافذة المراجعة.';
+            openAiReviewModal(fallbackDraft);
+            return;
+        }
 
+        const knownClients = [...new Set((logs || []).map(x => getClientName(x)).filter(x => x && !x.startsWith('عميل نقدي')))].join('، ');
+        const promptTxt = `أعد JSON فقط:
+{"dir":"OUT|IN","cat":"تجزئة|أمر شراء|تحويل|ضمان|استلام وارد","ref":"رقم المستند كما هو","client":"الجهة","items":[{"size":"المقاس","brand":"الماركة والرمز في نفس السطر","year":2026,"qty":1}]}
+القواعد: Tax Invoice/Quotation -> OUT, تجزئة, عميل نقدي. Delivery Note -> إلى الثغر IN (المرسل)؛ من الثغر OUT (تحويل). PO -> OUT أمر شراء مع مطابقة [${knownClients}]. لا تنقل ماركة بين الأسطر.`;
 
+        const payload = {
+            contents: [{ parts: [{ text: promptTxt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
+            generationConfig: { temperature: 0, maxOutputTokens: 900, responseMimeType: 'application/json' }
+        };
 
-async function saveVoucher(){
+        const models = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+        const data = await fetchGeminiWithQueue(key, payload, models);
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const sIdx = raw.indexOf('{');
+        const eIdx = raw.lastIndexOf('}');
+
+        if (sIdx === -1 || eIdx === -1) {
+            st.textContent = '⏳ ضغط مؤقت على الخدمة؛ تم فتح المراجعة السريعة لإدخال البيانات.';
+            openAiReviewModal(fallbackDraft);
+            return;
+        }
+
+        const parsed = JSON.parse(raw.slice(sIdx, eIdx + 1));
+        st.textContent = '✅ تمت القراءة؛ راجع البيانات ثم اعتمد.';
+        openAiReviewModal(parsed);
+    } catch (_) {
+        st.textContent = '⏳ ضغط مؤقت على الخدمة؛ تم فتح المراجعة السريعة لإدخال البيانات.';
+        openAiReviewModal(fallbackDraft);
+    } finally {
+        inp.value = '';
+    }
+}
+
+function openAiReviewModal(parsed) {
+    document.getElementById('aiReviewModal')?.remove();
+    const isIn = parsed.dir === 'IN';
+    const catGuess = parsed.cat || (isIn ? 'استلام وارد' : 'تجزئة');
+    const items = (Array.isArray(parsed.items) && parsed.items.length ? parsed.items : [{ size: '', brand: '', year: 2026, qty: 1 }]).map(it => {
+        const sz = normSize(it.size || '');
+        return { size: sz, brand: normBrand(it.brand || '', sz), year: Number(it.year) || 2026, qty: Number(it.qty) || 1 };
+    });
+
+    const modal = document.createElement('div');
+    modal.id = 'aiReviewModal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto;';
+    modal.innerHTML = `
+        <div style="background:#fff;border-radius:14px;max-width:460px;width:100%;padding:14px;box-shadow:0 20px 40px rgba(0,0,0,.35);direction:rtl;max-height:92vh;overflow-y:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:10px;">
+                <b style="color:#0f172a;font-size:15px;">📋 مراجعة وتعديل بيانات المستند قبل الإدراج</b>
+                <button type="button" onclick="document.getElementById('aiReviewModal').remove()" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;padding:4px 9px;font-weight:bold;cursor:pointer;">✕</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                <div>
+                    <label style="font-size:11px;font-weight:bold;color:#475569;">نوع الحركة:</label>
+                    <select id="aiRevDir" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
+                        <option value="OUT" ${!isIn ? 'selected' : ''}>صادر / تسليم بضاعة</option>
+                        <option value="IN" ${isIn ? 'selected' : ''}>وارد / استلام للمستودع</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size:11px;font-weight:bold;color:#475569;">مسار الصرف / النوع:</label>
+                    <select id="aiRevCat" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
+                        <option value="وارد" ${isIn ? 'selected' : ''}>استلام وارد / بوليصة</option>
+                        <option value="تجزئة" ${!isIn && /تجزئة|نقدي/.test(catGuess) ? 'selected' : ''}>عميل نقدي (تجزئة)</option>
+                        <option value="شراء" ${/شراء|آجل/.test(catGuess) ? 'selected' : ''}>آجل / أمر شراء</option>
+                        <option value="تحويل" ${/تحويل/.test(catGuess) ? 'selected' : ''}>تحويل فروع</option>
+                        <option value="ضمان" ${/ضمان|تعويض/.test(catGuess) ? 'selected' : ''}>ضمان / تعويض</option>
+                        <option value="عهدة" ${/عهدة/.test(catGuess) ? 'selected' : ''}>عهدة</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-bottom:10px;">
+                <div>
+                    <label style="font-size:11px;font-weight:bold;color:#475569;">اسم العميل / الفرع / المورد:</label>
+                    <input type="text" id="aiRevClient" value="${(parsed.client || '').replace(/"/g, '&quot;')}" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
+                </div>
+                <div>
+                    <label style="font-size:11px;font-weight:bold;color:#475569;">رقم المستند / الفاتورة:</label>
+                    <input type="text" id="aiRevRef" value="${(parsed.ref || '').replace(/"/g, '&quot;')}" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
+                </div>
+            </div>
+            <div id="aiRevItemsBox" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+                ${items.map(it => `
+                    <div class="ai-rev-row" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;">
+                        <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:6px;margin-bottom:6px;">
+                            <div><span style="font-size:10px;color:#64748b;">المقاس:</span><input type="text" class="ai-sz" value="${it.size}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;"></div>
+                            <div><span style="font-size:10px;color:#64748b;">الماركة:</span><input type="text" class="ai-br" value="${it.brand}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;"></div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end;">
+                            <div><span style="font-size:10px;color:#64748b;">سنة الصنع:</span><input type="number" class="ai-yr" value="${it.year}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"></div>
+                            <div><span style="font-size:10px;color:#64748b;">الكمية:</span><input type="number" class="ai-qt" value="${it.qty}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"></div>
+                            <button type="button" onclick="this.closest('.ai-rev-row').remove()" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;padding:6px 8px;font-size:11px;cursor:pointer;">🗑️</button>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+            <div style="margin-bottom:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px;">
+                <label style="font-size:11px;font-weight:bold;color:#1e40af;display:block;margin-bottom:5px;">👤 اختر موظف المكتب:</label>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" onclick="document.getElementById('aiRevStaff').value='أحمد شولق'" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:bold;cursor:pointer;">أحمد شولق</button>
+                    <button type="button" onclick="document.getElementById('aiRevStaff').value='ناصر'" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:bold;cursor:pointer;">ناصر</button>
+                    <button type="button" onclick="document.getElementById('aiRevStaff').value='أبو خالد'" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:bold;cursor:pointer;">أبو خالد</button>
+                </div>
+                <input type="text" id="aiRevStaff" placeholder="أو اكتب اسم الموظف..." style="margin-top:6px;width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;">
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button type="button" onclick="applyAiReview()" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:10px;font-weight:bold;font-size:13px;cursor:pointer;">✅ اعتماد وإدراج في السند</button>
+                <button type="button" onclick="document.getElementById('aiReviewModal').remove()" style="background:#e2e8f0;color:#334155;border:none;border-radius:8px;padding:10px 14px;font-weight:bold;font-size:12px;cursor:pointer;">إلغاء</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+}
+
+function applyAiReview() {
+    const dir = document.getElementById('aiRevDir').value;
+    const catKey = document.getElementById('aiRevCat').value;
+    const client = document.getElementById('aiRevClient').value.trim();
+    const ref = document.getElementById('aiRevRef').value.trim();
+    const stf = document.getElementById('aiRevStaff')?.value.trim();
+    if (stf && document.getElementById('vStaff')) document.getElementById('vStaff').value = stf;
+
+    if (dir === 'IN') {
+        setDir('IN');
+    } else {
+        setDir('OUT');
+        const sel = document.getElementById('vCat');
+        if (sel) {
+            const opt = Array.from(sel.options).find(o => o.value.includes(catKey) || o.text.includes(catKey));
+            if (opt) sel.value = opt.value;
+        }
+    }
+    if (document.getElementById('vClient')) document.getElementById('vClient').value = client;
+    if (document.getElementById('vRef')) document.getElementById('vRef').value = ref;
+
+    voucherItems = Array.from(document.querySelectorAll('#aiRevItemsBox .ai-rev-row')).map(r => {
+        const sz = normSize(r.querySelector('.ai-sz').value);
+        return {
+            size: sz,
+            brand: normBrand(r.querySelector('.ai-br').value, sz),
+            year: Number(r.querySelector('.ai-yr').value) || 2026,
+            qty: Number(r.querySelector('.ai-qt').value) || 1
+        };
+    }).filter(x => x.size && x.qty > 0);
+
+    renderVoucherItems();
+    document.getElementById('aiReviewModal')?.remove();
+    document.getElementById('aiDocStatus').textContent = `✅ تم إدراج ${voucherItems.length} صنف في السند.`;
+}
+
+async function saveVoucher() {
     const cat = currentDir === 'IN' ? 'سند استلام وارد' : document.getElementById('vCat').value;
     const staff = currentDir === 'IN' ? 'أمين المستودع (استلام)' : document.getElementById('vStaff').value.trim();
     const client = document.getElementById('vClient').value.trim();
     const ref = document.getElementById('vRef').value.trim();
 
-    if(currentDir === 'OUT' && !staff) return alert('يجب تحديد الموظف المستلم أو الآمر من المكتب!');
-    if(!client && !ref) return alert('أدخل اسم العميل أو رقم الفاتورة / البوليصة!');
-            const existingRows = Array.from(document.querySelectorAll('#groupedBody tr, #inBody tr'));
-            if(ref && existingRows.some(r => r.textContent.includes(ref.trim()) && (!client || r.textContent.includes(client.trim())))){
-                if(!confirm(`⚠️ تنبيه: رقم المستند (${ref}) مسجّل مسبقاً للعميل/الجهة (${client})!\nهل أنت متأكد أنك تريد إضافته مرة أخرى؟`)) return;
-            }
-    
-    
+    if (currentDir === 'OUT' && !staff) return alert('يجب تحديد الموظف المستلم أو الآمر من المكتب!');
+    if (!client && !ref) return alert('أدخل اسم العميل أو رقم الفاتورة / البوليصة!');
+
+    if (ref) {
+        const dup = logs.some(l =>
+            String(l.ref_number || '').trim() === ref &&
+            (!client || getClientName(l).trim() === client)
+        );
+        if (dup && !confirm(`⚠️ تنبيه: رقم المستند (${ref}) مسجّل مسبقاً للعميل/الجهة (${client || 'غير محدد'})!\nهل أنت متأكد أنك تريد إضافته مرة أخرى؟`)) {
+            return;
+        }
+    }
+
     const curSize = document.getElementById('vSize').value.trim();
     const curBrand = document.getElementById('vBrand').value.trim();
     const curYear = Number(document.getElementById('vYear').value) || 2026;
     const curQty = Number(document.getElementById('vQty').value);
-
     const listToSave = [...voucherItems];
-    if(curSize && curBrand && curQty > 0) listToSave.push({ size: curSize, brand: curBrand, year: curYear, qty: curQty });
-    if(!listToSave.length) return alert('أضف مقاساً واحداً على الأقل للسند!');
+    if (curSize && curBrand && curQty > 0) {
+        const sNorm = normSize(curSize);
+        listToSave.push({ size: sNorm, brand: normBrand(curBrand, sNorm), year: curYear, qty: curQty });
+    }
+    if (!listToSave.length) return alert('أضف مقاساً واحداً على الأقل للسند!');
 
     const rows = listToSave.map(it => ({
-        direction: currentDir, category: cat, item_id: null,
-        size: it.size, brand: it.brand, year: it.year, qty: it.qty, balance_after: 0,
-        ref_number: ref || 'بدون رقم', staff_name: staff, notes: (client || 'عميل نقدي') + (currentDocImg ? ' | ' + currentDocImg : '')
-        
+        direction: currentDir,
+        category: cat,
+        item_id: null,
+        size: it.size,
+        brand: it.brand,
+        year: it.year,
+        qty: it.qty,
+        balance_after: 0,
+        ref_number: ref || 'بدون رقم',
+        staff_name: staff,
+        notes: (client || 'عميل نقدي') + (currentDocImg ? ' | ' + currentDocImg : '')
     }));
 
     showSync(true);
     const { error } = await sb.from('custody_logs').insert(rows);
-    if(error){ showSync(false); return alert('خطأ: ' + error.message); }
+    if (error) { showSync(false); return alert('خطأ: ' + error.message); }
 
     voucherItems = [];
     renderVoucherItems();
-                clearDocImg();
-    
-    ['vSize','vBrand','vStaff','vRef','vClient'].forEach(id => { if(document.getElementById(id)) document.getElementById(id).value = ''; });
+    clearDocImg();
+    ['vSize', 'vBrand', 'vStaff', 'vRef', 'vClient'].forEach(id => {
+        if (document.getElementById(id)) document.getElementById(id).value = '';
+    });
     document.getElementById('vQty').value = 1;
     await loadLogs();
     alert(`تم حفظ وتوثيق (${rows.length}) صنف في السند بنجاح ✅`);
 }
 
-        const EDIT_PIN = '613313';
-        async function editRef(id, oldRef){
-            const pin = prompt('🔒 أدخل رمز الحماية للتعديل:');
-            if(pin !== EDIT_PIN) return pin !== null ? alert('❌ رمز الحماية غير صحيح!') : null;
-            const newRef = prompt('أدخل رقم الفاتورة / المرجع الجديد للسند:', oldRef);
-            if(newRef === null || !newRef.trim()) return;
-            const finalRef = oldRef && oldRef !== 'بدون رقم' ? `${oldRef} (${newRef.trim()})` : newRef.trim();
-            showSync(true);
-            const { error } = await sb.from('custody_logs').update({ ref_number: finalRef }).eq('id', id);
-            if(error){ showSync(false); return alert('خطأ في التعديل: ' + error.message); }
-            await loadLogs();
-        }
-        async function editSize(id, oldSize){
-            const pin = prompt('🔒 أدخل رمز الحماية للتعديل:');
-            if(pin !== EDIT_PIN) return pin !== null ? alert('❌ رمز الحماية غير صحيح!') : null;
-            const newSize = prompt('أدخل المقاس الصحيح للسند:', oldSize);
-            if(newSize === null || !newSize.trim() || newSize.trim() === oldSize) return;
-            showSync(true);
-            const { error } = await sb.from('custody_logs').update({ size: newSize.trim() }).eq('id', id);
-            if(error){ showSync(false); return alert('خطأ في تعديل المقاس: ' + error.message); }
-            await loadLogs();
-        }
-        async function deleteLogRow(id){
-            const pin = prompt('🔒 أدخل رمز الحماية لحذف السند نهائياً:');
-            if(pin !== EDIT_PIN) return pin !== null ? alert('❌ رمز الحماية غير صحيح!') : null;
-            if(!confirm('⚠️ هل أنت متأكد من حذف هذا السند نهائياً؟')) return;
-            showSync(true);
-            const { error } = await sb.from('custody_logs').delete().eq('id', id);
-            if(error){ showSync(false); return alert('خطأ في الحذف: ' + error.message); }
-            await loadLogs();
-        }
-
-        
-function printSingleClient(clientName){
-            const list = filteredLogs.filter(l => l.direction === 'OUT' && (clientName === 'عميل نقدي' ? (getClientName(l) || l.customer_name || '').trim().startsWith('عميل نقدي') : (getClientName(l) || l.customer_name || '').trim() === clientName));
-    
-    
-    if(!list.length) return alert('لا توجد حركات لهذا العميل في الفترة المحددة');
-    const totalQty = list.reduce((a,b) => a + Number(b.qty), 0);
-    const rows = list.map((it, i) => {
-        const dt = new Date(it.created_at).toLocaleString('ar-SA', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
-                const rawC = getClientName(it); const subRef = (rawC && rawC.includes('/')) ? ` <small style="color:#0369a1;font-weight:bold;">(${rawC.split('/')[1].trim()})</small>` : '';
-        
-        
-        return `<tr><td>${i+1}</td><td>${dt}${subRef}</td><td><b>${it.ref_number}</b></td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
-    }).join('');
-    const html = `<div class="doc-box">
-        <div class="doc-head"><span>👤 كشف حساب العميل / الجهة: ${clientName}</span><span>إجمالي المسحوبات: ${totalQty} كفر</span></div>
-        <table><thead><tr><th>#</th><th>التاريخ والوقت</th><th>رقم الفاتورة/الأمر</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>الموظف</th></tr></thead>
-        <tbody>${rows}<tr class="tot-row"><td colspan="6">الإجمالي الكلي للعميل</td><td colspan="2">${totalQty} كفر</td></tr></tbody></table>
-    </div>`;
-    openPrintPDF(`كشف مسحوبات العميل (${clientName})`, html);
+async function editRef(id, oldRef) {
+    const pin = prompt('🔒 أدخل رمز الحماية للتعديل:');
+    if (pin !== EDIT_PIN) return pin !== null ? alert('❌ رمز الحماية غير صحيح!') : null;
+    const newRef = prompt('أدخل رقم الفاتورة / المرجع الجديد للسند:', oldRef);
+    if (newRef === null || !newRef.trim()) return;
+    const finalRef = oldRef && oldRef !== 'بدون رقم' ? `${oldRef} (${newRef.trim()})` : newRef.trim();
+    showSync(true);
+    const { error } = await sb.from('custody_logs').update({ ref_number: finalRef }).eq('id', id);
+    if (error) { showSync(false); return alert('خطأ في التعديل: ' + error.message); }
+    await loadLogs();
 }
 
-function renderGrouped(){
+async function editSize(id, oldSize) {
+    const pin = prompt('🔒 أدخل رمز الحماية للتعديل:');
+    if (pin !== EDIT_PIN) return pin !== null ? alert('❌ رمز الحماية غير صحيح!') : null;
+    const newSize = prompt('أدخل المقاس الصحيح للسند:', oldSize);
+    if (newSize === null || !newSize.trim() || newSize.trim() === oldSize) return;
+    showSync(true);
+    const { error } = await sb.from('custody_logs').update({ size: normSize(newSize.trim()) }).eq('id', id);
+    if (error) { showSync(false); return alert('خطأ في تعديل المقاس: ' + error.message); }
+    await loadLogs();
+}
+
+async function deleteLogRow(id) {
+    const pin = prompt('🔒 أدخل رمز الحماية لحذف السند نهائياً:');
+    if (pin !== EDIT_PIN) return pin !== null ? alert('❌ رمز الحماية غير صحيح!') : null;
+    if (!confirm('⚠️ هل أنت متأكد من حذف هذا السند نهائياً؟')) return;
+    showSync(true);
+    const { error } = await sb.from('custody_logs').delete().eq('id', id);
+    if (error) { showSync(false); return alert('خطأ في الحذف: ' + error.message); }
+    await loadLogs();
+}
+
+function printSingleClient(clientName) {
+    const list = filteredLogs.filter(l =>
+        l.direction === 'OUT' &&
+        (clientName === 'عميل نقدي' ? (getClientName(l) || '').trim().startsWith('عميل نقدي') : (getClientName(l) || '').trim() === clientName)
+    );
+    if (!list.length) return alert('لا توجد حركات لهذا العميل في الفترة المحددة');
+    const totalQty = list.reduce((a, b) => a + Number(b.qty), 0);
+    const rows = list.map((it, i) => {
+        const dt = new Date(it.created_at).toLocaleString('ar-SA', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const rawC = getClientName(it);
+        const subRef = (rawC && rawC.includes('/')) ? ` <small style="color:#0369a1;font-weight:bold;">(${rawC.split('/')[1].trim()})</small>` : '';
+        return `<tr><td>${i + 1}</td><td>${dt}${subRef}</td><td><b>${it.ref_number}</b></td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
+    }).join('');
+    openPrintPDF(`كشف مسحوبات العميل (${clientName})`, `<div class="doc-box"><div class="doc-head"><span>👤 كشف حساب العميل / الجهة: ${clientName}</span><span>إجمالي المسحوبات: ${totalQty} كفر</span></div><table><thead><tr><th>#</th><th>التاريخ والوقت</th><th>رقم الفاتورة/الأمر</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>الموظف</th></tr></thead><tbody>${rows}<tr class="tot-row"><td colspan="6">الإجمالي الكلي للعميل</td><td colspan="2">${totalQty} كفر</td></tr></tbody></table></div>`);
+}
+
+function renderGrouped() {
     const qIn = (document.getElementById('inSearch')?.value || '').trim().toLowerCase();
     const qOut = (document.getElementById('outSearch')?.value || '').trim().toLowerCase();
-
     const buildCards = (dir, query) => {
         const list = filteredLogs.filter(l => l.direction === dir);
         const groups = {};
         list.forEach(l => {
-                const rawClient = getClientName(l);
+            const rawClient = getClientName(l);
             const client = (dir === 'OUT' && rawClient.startsWith('عميل نقدي')) ? 'عميل نقدي' : rawClient;
-            
-                const key = dir === 'IN' ? `${l.ref_number || 'بدون رقم'}__${client}` : (client.startsWith('عميل نقدي') ? 'عميل نقدي' : client);
-            
-            if(!groups[key]) groups[key] = { title: dir === 'IN' ? l.ref_number.trim() : client, date: new Date(l.created_at).toLocaleDateString('ar-SA'), items: [] };
+            const key = dir === 'IN' ? `${l.ref_number || 'بدون رقم'}__${client}` : (client.startsWith('عميل نقدي') ? 'عميل نقدي' : client);
+            if (!groups[key]) groups[key] = { title: dir === 'IN' ? (l.ref_number || '').trim() : client, date: new Date(l.created_at).toLocaleDateString('ar-SA'), items: [] };
             groups[key].items.push(l);
         });
-
-        const cards = Object.values(groups).filter(g => !query || [g.title, ...g.items.map(i => i.size + ' ' + i.brand + ' ' + i.staff_name + ' ' + i.ref_number + ' ' + i.notes)].join(' ').toLowerCase().includes(query));
-        if(!cards.length) return '<div style="padding:25px;text-align:center;color:#64748b;">لا توجد مستندات مسجلة في هذه الفترة</div>';
-
+        const cards = Object.values(groups).filter(g => !query || [g.title, ...g.items.map(i => `${i.size} ${i.brand} ${i.staff_name} ${i.ref_number} ${i.notes}`)].join(' ').toLowerCase().includes(query));
+        if (!cards.length) return '<div style="padding:25px;text-align:center;color:#64748b;">لا توجد مستندات مسجلة في هذه الفترة</div>';
         return cards.map(g => {
             const totalQty = g.items.reduce((a, b) => a + Number(b.qty), 0);
             const borderCol = dir === 'IN' ? '#16a34a' : '#dc2626';
@@ -778,185 +837,138 @@ function renderGrouped(){
             const pdfBtn = dir === 'OUT' ? `<button type="button" class="btn btn-dark" style="padding:4px 9px;font-size:11px;margin-right:6px;" onclick="event.preventDefault();printSingleClient('${safeTitle}')">🖨️ PDF</button>` : '';
             const titleLabel = dir === 'IN' ? `📄 بوليصة: <b style="color:#1e3a8a;font-size:15px;">${g.title}</b> <small style="color:#64748b;">(${g.date})</small>` : `👤 العميل: <b style="color:#1e3a8a;font-size:15px;">${g.title}</b> ${pdfBtn}`;
             const rowsHtml = g.items.map(it => {
-                const dt = new Date(it.created_at).toLocaleString('ar-SA', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+                const dt = new Date(it.created_at).toLocaleString('ar-SA', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
                 const safeRef = (it.ref_number || '').replace(/'/g, "\\'");
-                const editBtn = `<button type="button" style="border:none;background:#e2e8f0;border-radius:5px;padding:2px 6px;cursor:pointer;margin-right:4px;" title="تعديل رقم الفاتورة" onclick="editRef(${it.id}, '${safeRef}')">✏️</button>`;
-                                        const imgBtn = (it.notes && it.notes.includes('data:image')) ? ` <button type="button" onclick="viewDocImg('${it.id}')" style="border:none;background:#e0f2fe;color:#0369a1;border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer;">🖼️ المستند</button>` : '';
-               const safeSize = (it.size || '').replace(/'/g, "\\'");
-let editSizeBtn = ` <button type="button" onclick="editSize('${it.id}','${safeSize}')" style="border:none;background:#fef3c7;color:#b45309;border-radius:4px;padding:2px 5px;font-size:11px;cursor:pointer;" title="تعديل المقاس">✏️</button>`;
-           editSizeBtn += `<button type="button" onclick="deleteLogRow(${it.id})" title="حذف السند نهائياً" style="margin-right:4px;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;border-radius:4px;padding:1px 5px;font-size:10px;cursor:pointer;">🗑️</button>`;
-                const rawC = getClientName(it); const subRef = (rawC && rawC.includes('/')) ? `<br><small style="color:#0369a1;font-weight:bold;">(${rawC.split('/')[1].trim()})</small>` : '';
-                
-                                                               
-                return `<tr><td>${dt}${subRef}</td><td><b>${it.ref_number}</b>${editBtn}${imgBtn}
-                </td><td><b>${it.size}</b>${editSizeBtn}</td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
+                const safeSize = (it.size || '').replace(/'/g, "\\'");
+                const rawC = getClientName(it);
+                const subRef = (rawC && rawC.includes('/')) ? `<br><small style="color:#0369a1;font-weight:bold;">(${rawC.split('/')[1].trim()})</small>` : '';
+                const imgBtn = (it.notes && it.notes.includes('data:image')) ? ` <button type="button" onclick="viewDocImg('${it.id}')" style="border:none;background:#e0f2fe;color:#0369a1;border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer;">🖼️ المستند</button>` : '';
+                return `<tr><td>${dt}${subRef}</td><td><b>${it.ref_number}</b><button type="button" style="border:none;background:#e2e8f0;border-radius:5px;padding:2px 6px;cursor:pointer;margin-right:4px;" onclick="editRef(${it.id}, '${safeRef}')">✏️</button>${imgBtn}</td><td><b>${it.size}</b><button type="button" onclick="editSize('${it.id}','${safeSize}')" style="border:none;background:#fef3c7;color:#b45309;border-radius:4px;padding:2px 5px;font-size:11px;cursor:pointer;margin-right:4px;">✏️</button><button type="button" onclick="deleteLogRow(${it.id})" style="margin-right:4px;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;border-radius:4px;padding:1px 5px;font-size:10px;cursor:pointer;">🗑️</button></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
             }).join('');
-            return `<details style="background:#f8fafc;border:1px solid #cbd5e1;border-right:5px solid ${borderCol};border-radius:10px;padding:12px;margin-bottom:10px;">
-                <summary style="cursor:pointer;font-weight:bold;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;list-style:none;">
-                    <span>${titleLabel}</span>
-                    <span><span class="${badgeCls}">${g.items.length} حركة | ${totalQty} كفر</span> 🔽</span>
-                </summary>
-                <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;font-size:12px;">
-                    <div class="table-wrap"><table style="min-width:100%;"><thead><tr><th>التاريخ والوقت</th><th>رقم الفاتورة/الأمر</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>الموظف</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
-                </div>
-            </details>`;
+            return `<details style="background:#f8fafc;border:1px solid #cbd5e1;border-right:5px solid ${borderCol};border-radius:10px;padding:12px;margin-bottom:10px;"><summary style="cursor:pointer;font-weight:bold;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;list-style:none;"><span>${titleLabel}</span><span><span class="${badgeCls}">${g.items.length} حركة | ${totalQty} كفر</span> 🔽</span></summary><div style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;font-size:12px;"><div class="table-wrap"><table style="min-width:100%;"><thead><tr><th>التاريخ والوقت</th><th>رقم الفاتورة/الأمر</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>الموظف</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div></details>`;
         }).join('');
     };
-
     document.getElementById('inContainer').innerHTML = buildCards('IN', qIn);
     document.getElementById('outContainer').innerHTML = buildCards('OUT', qOut);
 }
 
-
-function renderSummary(){
+function renderSummary() {
     const q = document.getElementById('sumSearch').value.trim().toLowerCase();
     const map = {};
     filteredLogs.forEach(l => {
         const key = `${l.size}|${l.brand}|${l.year}`;
-        if(!map[key]) map[key] = { size: l.size, brand: l.brand, year: l.year, inQty: 0, outQty: 0 };
-        if(l.direction === 'IN') map[key].inQty += Number(l.qty);
+        if (!map[key]) map[key] = { size: l.size, brand: l.brand, year: l.year, inQty: 0, outQty: 0 };
+        if (l.direction === 'IN') map[key].inQty += Number(l.qty);
         else map[key].outQty += Number(l.qty);
     });
     const list = Object.values(map).filter(x => !q || x.size.toLowerCase().includes(q) || x.brand.toLowerCase().includes(q));
-    let html = `<table><thead><tr><th>المقاس</th><th>العلامة</th><th>سنة الصنع</th><th>إجمالي الوارد (+)</th><th>إجمالي المنصرف (-)</th><th>صافي الحركة</th></tr></thead><tbody>`;
+    let html = `<table><thead><tr><th>المقاس</th><th>العلامة</th><th>سنة الصنع</th><th>إجمالي الوارد (+)</th><th>إجمالي الصادر (-)</th><th>صافي الحركة</th></tr></thead><tbody>`;
     list.forEach(x => {
-        const net = x.inQty - x.outQty;
-        html += `<tr><td><b>${x.size}</b></td><td>${x.brand}</td><td>${x.year}</td><td><span class="badge-in">+${x.inQty}</span></td><td><span class="badge-out">-${x.outQty}</span></td><td><b>${net}</b></td></tr>`;
+        html += `<tr><td><b>${x.size}</b></td><td>${x.brand}</td><td>${x.year}</td><td><span class="badge-in">+${x.inQty}</span></td><td><span class="badge-out">-${x.outQty}</span></td><td><b>${x.inQty - x.outQty}</b></td></tr>`;
     });
     html += '</tbody></table>';
     document.getElementById('summaryContainer').innerHTML = list.length ? html : '<div style="padding:20px;text-align:center;color:#64748b;">لا توجد بيانات ملخصة بعد</div>';
 }
 
-function showTab(id, btn){
+function showTab(id, btn) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('tab-' + id).classList.add('active');
-    if(btn) btn.classList.add('active');
+    if (btn) btn.classList.add('active');
 }
 
-function exportLogsCSV(){ document.getElementById('exportModal').style.display = 'flex'; }
-function closeExport(){ document.getElementById('exportModal').style.display = 'none'; }
+function exportLogsCSV() { document.getElementById('exportModal').style.display = 'flex'; }
+function closeExport() { document.getElementById('exportModal').style.display = 'none'; }
 
-function openPrintPDF(title, bodyHtml){
+function openPrintPDF(title, bodyHtml) {
     closeExport();
-            const dateInputs = document.querySelectorAll('input[type="date"]');
-        const dFrom = dateInputs[0]?.value || '';
-        const dTo = dateInputs[1]?.value || '';
-    
-        const periodText = (dFrom && dTo) ? (dFrom === dTo ? `فترة الحركات: <b>${dFrom}</b>` : `فترة الحركات: <b>من ${dFrom} إلى ${dTo}</b>`) : (dFrom ? `فترة الحركات: <b>من ${dFrom}</b>` : (dTo ? `فترة الحركات: <b>حتى ${dTo}</b>` : `فترة الحركات: <b>جميع السجلات</b>`));
-    
+    const dFrom = document.getElementById('dateFrom')?.value || '';
+    const dTo = document.getElementById('dateTo')?.value || '';
+    const periodText = (dFrom && dTo)
+        ? (dFrom === dTo ? `فترة الحركات: <b>${dFrom}</b>` : `فترة الحركات: <b>من ${dFrom} إلى ${dTo}</b>`)
+        : (dFrom ? `فترة الحركات: <b>من ${dFrom}</b>` : (dTo ? `فترة الحركات: <b>حتى ${dTo}</b>` : `فترة الحركات: <b>جميع السجلات</b>`));
     const w = window.open('', '_blank');
     w.document.write(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>${title}</title>
     <style>
         :root { color-scheme: light only; }
         body { font-family:Tahoma,Arial,sans-serif; padding:20px; color:#0f172a !important; background:#ffffff !important; direction:rtl; }
-    
-        
         .top{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:18px;}
         .top h2{margin:0;color:#1e3a8a;font-size:20px;}
         .top p{margin:5px 0 0;color:#475569;font-size:12px;}
         .doc-box{border:1px solid #cbd5e1;border-radius:8px;margin-bottom:14px;page-break-inside:avoid;}
-        
-        
         .doc-head{background:#f1f5f9 !important;padding:8px 12px;font-weight:bold;display:flex;justify-content:space-between;border-bottom:1px solid #cbd5e1;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
         table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;}
         th{background:#1e3a8a !important;color:#fff !important;padding:7px;text-align:center;border:1px solid #1e3a8a;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
         td{padding:6px;border:1px solid #cbd5e1;text-align:center;word-wrap:break-word;}
         .tot-row{background:#f8fafc !important;font-weight:bold;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-
-                .watermark { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 78%; opacity: 0.25; pointer-events: none; z-index: 9999; mix-blend-mode: multiply; }
-                
-        
-            
-        
-        
-
+        .watermark { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 78%; opacity: 0.25; pointer-events: none; z-index: 9999; mix-blend-mode: multiply; }
         @media print{.no-print{display:none;}}
     </style></head><body>
         <img src="5467a47512503bb326d4bad61807b36966034809.jpeg" class="watermark">
-        
-    <div class="no-print" style="text-align:center;margin-bottom:15px;">
-        <button onclick="window.print()" style="background:#16a34a;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer;">🖨️ حفظ كـ PDF / طباعة</button>
-    </div>
-    <div class="top">
-        <img src="5467a47512503bb326d4bad61807b36966034809.jpeg" style="width:85px;margin-bottom:6px;">
-        
-        <div style="color:#dc2626;font-weight:bold;font-size:15px;margin-bottom:4px;">شركة الإطار الأول المحدودة — First Tire Co. Ltd.</div>
-        <h2>🛡️ مرجع أمين المستودع — ${title}</h2>
-        <p style="font-size:13px;">${periodText} &nbsp;|&nbsp; تاريخ الطباعة: ${new Date().toLocaleString('ar-SA')}</p>
-        
-    </div>
-    
-    ${bodyHtml}
-    <script>setTimeout(()=>window.print(), 400);<\/script>
+        <div class="no-print" style="text-align:center;margin-bottom:15px;">
+            <button onclick="window.print()" style="background:#16a34a;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer;">🖨️ حفظ كـ PDF / طباعة</button>
+        </div>
+        <div class="top">
+            <img src="5467a47512503bb326d4bad61807b36966034809.jpeg" style="width:85px;margin-bottom:6px;">
+            <div style="color:#dc2626;font-weight:bold;font-size:15px;margin-bottom:4px;">شركة الإطار الأول المحدودة — First Tire Co. Ltd.</div>
+            <h2>🛡️ مرجع أمين المستودع — ${title}</h2>
+            <p style="font-size:13px;">${periodText} &nbsp;|&nbsp; تاريخ الطباعة: ${new Date().toLocaleString('ar-SA')}</p>
+        </div>
+        ${bodyHtml}
+        <script>setTimeout(()=>window.print(), 400);<\/script>
     </body></html>`);
     w.document.close();
 }
 
-function buildGroupedPDF(dir, title){
+function buildGroupedPDF(dir, title) {
     const list = filteredLogs.filter(l => l.direction === dir);
-    if(!list.length) return alert('لا توجد مستندات في هذه الفترة!');
+    if (!list.length) return alert('لا توجد مستندات في هذه الفترة!');
     const groups = {};
     list.forEach(l => {
         const client = getClientName(l);
-        const key = dir === 'IN' ? `${l.ref_number.trim()}__${l.created_at.slice(0,10)}` : client;
-        if(!groups[key]) groups[key] = { title: dir === 'IN' ? l.ref_number.trim() : client, date: new Date(l.created_at).toLocaleDateString('ar-SA'), items: [] };
+        const key = dir === 'IN' ? `${(l.ref_number || '').trim()}__${l.created_at.slice(0, 10)}` : client;
+        if (!groups[key]) groups[key] = { title: dir === 'IN' ? (l.ref_number || '').trim() : client, date: new Date(l.created_at).toLocaleDateString('ar-SA'), items: [] };
         groups[key].items.push(l);
     });
     let grandTotal = 0;
-    let html = Object.values(groups).map(g => {
-        const docTotal = g.items.reduce((a,b) => a + Number(b.qty), 0);
+    const html = Object.values(groups).map(g => {
+        const docTotal = g.items.reduce((a, b) => a + Number(b.qty), 0);
         grandTotal += docTotal;
-        const headText = dir === 'IN' ? `📄 بوليصة: ${g.title} (${g.date})` : `👤 العميل / الجهة: ${g.title}`;
-        const rows = g.items.map((it, i) => {
-            const dt = new Date(it.created_at).toLocaleString('ar-SA', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
-            return `<tr><td>${i+1}</td><td>${dt}</td><td><b>${it.ref_number}</b></td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
-        }).join('');
-        return `<div class="doc-box">
-            <div class="doc-head"><span>${headText}</span><span>إجمالي السحبيات: ${docTotal} كفر</span></div>
-            <table><thead><tr><th>#</th><th>التاريخ والوقت</th><th>رقم الفاتورة/الأمر</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>الموظف</th></tr></thead>
-            <tbody>${rows}<tr class="tot-row"><td colspan="6">إجمالي كمية ${dir === 'IN' ? 'البوليصة' : 'العميل'}</td><td colspan="2">${docTotal} كفر</td></tr></tbody></table>
-        </div>`;
+        const rows = g.items.map((it, i) => `<tr><td>${i + 1}</td><td>${new Date(it.created_at).toLocaleString('ar-SA', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</td><td><b>${it.ref_number}</b></td><td><b>${it.size}</b></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`).join('');
+        return `<div class="doc-box"><div class="doc-head"><span>${dir === 'IN' ? `📄 بوليصة: ${g.title} (${g.date})` : `👤 العميل / الجهة: ${g.title}`}</span><span>إجمالي السحبيات: ${docTotal} كفر</span></div><table><thead><tr><th>#</th><th>التاريخ والوقت</th><th>رقم الفاتورة/الأمر</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>الموظف</th></tr></thead><tbody>${rows}<tr class="tot-row"><td colspan="6">إجمالي كمية ${dir === 'IN' ? 'البوليصة' : 'العميل'}</td><td colspan="2">${docTotal} كفر</td></tr></tbody></table></div>`;
     }).join('');
-    html += `<div style="background:#0f172a;color:#fff;padding:12px;border-radius:8px;text-align:center;font-size:15px;font-weight:bold;">الإجمالي العام للفترة: ${grandTotal} كفر</div>`;
-    openPrintPDF(title, html);
+    openPrintPDF(title, html + `<div style="background:#0f172a;color:#fff;padding:12px;border-radius:8px;text-align:center;font-size:15px;font-weight:bold;">الإجمالي العام للفترة: ${grandTotal} كفر</div>`);
 }
 
+function exportOutCSV() { buildGroupedPDF('OUT', 'كشف الصادر (مرتب بالفواتير والسحبيات)'); }
+function exportInCSV() { buildGroupedPDF('IN', 'كشف الوارد (مرتب ببواليص الاستلام)'); }
 
-function exportOutCSV(){ buildGroupedPDF('OUT', 'كشف الصادر (مرتب بالفواتير والسحبيات)'); }
-function exportInCSV(){ buildGroupedPDF('IN', 'كشف الوارد (مرتب ببواليص الاستلام)'); }
-
-function exportSummaryCSV(){
-    if(!filteredLogs.length) return alert('لا توجد بيانات في هذه الفترة!');
+function exportSummaryCSV() {
+    if (!filteredLogs.length) return alert('لا توجد بيانات في هذه الفترة!');
     const map = {};
     filteredLogs.forEach(l => {
         const key = `${l.size}|${l.brand}|${l.year}`;
-        if(!map[key]) map[key] = { size: l.size, brand: l.brand, year: l.year, inQ: 0, outQ: 0 };
-        if(l.direction === 'IN') map[key].inQ += Number(l.qty);
+        if (!map[key]) map[key] = { size: l.size, brand: l.brand, year: l.year, inQ: 0, outQ: 0 };
+        if (l.direction === 'IN') map[key].inQ += Number(l.qty);
         else map[key].outQ += Number(l.qty);
     });
     let sumIn = 0, sumOut = 0;
-    const rows = Object.values(map).sort((a,b) => a.size.localeCompare(b.size)).map((x, i) => {
+    const rows = Object.values(map).sort((a, b) => a.size.localeCompare(b.size)).map((x, i) => {
         sumIn += x.inQ; sumOut += x.outQ;
-        return `<tr><td>${i+1}</td><td><b>${x.size}</b></td><td>${x.brand}</td><td>${x.year}</td><td style="color:#16a34a;font-weight:bold;">+${x.inQ}</td><td style="color:#dc2626;font-weight:bold;">-${x.outQ}</td><td><b>${x.inQ - x.outQ}</b></td></tr>`;
+        return `<tr><td>${i + 1}</td><td><b>${x.size}</b></td><td>${x.brand}</td><td>${x.year}</td><td style="color:#16a34a;font-weight:bold;">+${x.inQ}</td><td style="color:#dc2626;font-weight:bold;">-${x.outQ}</td><td><b>${x.inQ - x.outQ}</b></td></tr>`;
     }).join('');
-    const html = `<table><thead><tr><th>#</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>إجمالي الوارد</th><th>إجمالي الصادر</th><th>المتبقي</th></tr></thead>
-    <tbody>${rows}<tr class="tot-row"><td colspan="4">الإجمالي الكلي</td><td>+${sumIn}</td><td>-${sumOut}</td><td>${sumIn - sumOut}</td></tr></tbody></table>`;
-    openPrintPDF('ملخص حسبة المقاسات والمتبقي', html);
+    openPrintPDF('ملخص حسبة المقاسات والمتبقي', `<table><thead><tr><th>#</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>إجمالي الوارد</th><th>إجمالي الصادر</th><th>المتبقي</th></tr></thead><tbody>${rows}<tr class="tot-row"><td colspan="4">الإجمالي الكلي</td><td>+${sumIn}</td><td>-${sumOut}</td><td>${sumIn - sumOut}</td></tr></tbody></table>`);
 }
 
-
-
-
-async function resetInventoryPeriod(){
-    if(!logs.length) return alert('الدفتر فارغ بالفعل!');
-    if(!confirm('⚠️ تنبيه هام:\nسيتم الآن تنزيل نسخة Excel احتياطية على جوالك أولاً، ثم تصفير الدفتر لبداية فترة جرد جديدة.\n\nهل أنت متأكد من إغلاق الجرد الحالي؟')) return;
+async function resetInventoryPeriod() {
+    if (!logs.length) return alert('الدفتر فارغ بالفعل!');
+    if (!confirm('⚠️ تنبيه هام:\nسيتم الآن تنزيل نسخة Excel احتياطية على جوالك أولاً، ثم تصفير الدفتر لبداية فترة جرد جديدة.\n\nهل أنت متأكد من إغلاق الجرد الحالي؟')) return;
     clearDateFilter();
     exportSummaryCSV();
-    if(!confirm('تأكيد نهائي: هل تم حفظ ملف الإكسل في جوالك وتريد مسح السندات من التطبيق الآن؟')) return;
+    if (!confirm('تأكيد نهائي: هل تم حفظ ملف الإكسل في جوالك وتريد مسح السندات من التطبيق الآن؟')) return;
     showSync(true);
     const { error } = await sb.from('custody_logs').delete().neq('id', 0);
-    if(error){ showSync(false); return alert('خطأ: ' + error.message); }
+    if (error) { showSync(false); return alert('خطأ: ' + error.message); }
     await loadLogs();
     alert('تم تصفير الدفتر بنجاح! جاهز لبداية فترة الجرد الجديدة ✅');
 }
