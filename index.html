@@ -452,7 +452,8 @@ function updateAutoLists(){
                     ctx.filter = 'contrast(1.35) brightness(1.05)';
                     ctx.drawImage(img, 0, 0, cv.width, cv.height);
                     const b64 = cv.toDataURL('image/jpeg', 0.72).split(',')[1]
-                    const knownClients = Array.from(new Set((typeof logs !== 'undefined' ? logs : []).map(x => (typeof getClientName === 'function' ? getClientName(x) : x.customer_name) || '').filter(x => x && !x.startsWith('عميل نقدي')))).join(' ، ');
+                            const knownClients = 'المهرة ، الفيصل ، سنام ، القمة ، النسايم بنشر ، النسايم محل';
+                    
                     
                                         const promptTxt = `أنت مساعد محاسب مستودع إطارات. اقرأ صورة المستند وأعد JSON فقط بدون أي نص إضافي بهذا الشكل الدقيق:
 {"dir":"OUT أو IN","cat":"تجزئة أو أمر شراء أو تحويل أو ضمان أو استلام وارد","ref":"رقم الفاتورة أو أمر الشراء أو البوليصة","client":"اسم العميل حسب القواعد","items":[{"size":"المقاس مثل 205R16 أو 225/95/16","brand":"انقل اسم الماركة مع الرمز المطبوع بدقة مثل: هان مكس كلاسك أو هان مكس HX05 أو هان مكس MIX-200 أو بلاك فاير أو واندا أو سنتارا","year":2026,"qty":1}]}
