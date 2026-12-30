@@ -520,7 +520,8 @@ function updateAutoLists(){
             const catGuess = parsed.cat || (isIn ? 'استلام وارد' : 'تجزئة');
             const items = (Array.isArray(parsed.items) && parsed.items.length ? parsed.items : [{size:'',brand:'',year:2026,qty:1}]).map(it => {
                 let sz = normSize(it.size || '');
-                let br = normBrand(it.brand || '');
+                        let br = normBrand(it.brand || '', sz);
+                
                 if(br === 'صيني') br = /^(175R13|185R14|195R14|195R15|205R16|700R16|750R16|900R17|225\/85\/16|235\/65\/16|235\/85\/16|245\/85\/16)$/.test(sz) ? 'واندا طبقات' : 'واندا';
                 return { size: sz, brand: br, year: Number(it.year) || 2026, qty: Number(it.qty) || 1 };
             });
