@@ -137,8 +137,13 @@
                 <b style="color:#15803d;font-size:13px;">📷 تصوير المستند وإدراج البيانات تلقائياً (AI)</b>
                 <button type="button" onclick="setCustodyApiKey()" style="background:#e2e8f0;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;">🔑 مفتاح AI</button>
             </div>
-                        <input type="file" id="aiDocFile" accept="image/*" onchange="scanVoucherAI(this)" style="margin-top:8px;width:100%;font-size:12px;">
-            
+                    <input type="file" id="aiCamInput" accept="image/*" capture="environment" style="display:none;" onchange="scanVoucherAI(this)">
+            <input type="file" id="aiDocInput" accept="image/*" style="display:none;" onchange="scanVoucherAI(this)">
+            <div style="display:flex;gap:8px;margin-top:8px;">
+                <button type="button" onclick="document.getElementById('aiCamInput').click()" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:10px;font-weight:bold;cursor:pointer;">📷 تصوير بالكاميرا</button>
+                <button type="button" onclick="document.getElementById('aiDocInput').click()" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:8px;padding:10px;font-weight:bold;cursor:pointer;">🖼️ من المعرض</button>
+            </div>
+
             <div id="aiDocStatus" style="font-size:11px;color:#0f172a;margin-top:5px;font-weight:bold;"></div>
         </div>
 
