@@ -95,8 +95,8 @@
 
     <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:10px;margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <b style="font-size:13px;">📅 فلتر الفترة:</b>
-        <span style="font-size:12px;">من:</span><input type="date" id="dateFrom" style="padding:6px;border:1px solid #cbd5e1;border-radius:6px;" onchange="applyDateFilter()">
-        <span style="font-size:12px;">إلى:</span><input type="date" id="dateTo" style="padding:6px;border:1px solid #cbd5e1;border-radius:6px;" onchange="applyDateFilter()">
+        <span style="font-size:12px;">من:</span><input type="date" id="dateFrom" dir="ltr" style="padding:6px;border:1px solid #cbd5e1;border-radius:6px;" onchange="applyDateFilter()">
+        <span style="font-size:12px;">إلى:</span><input type="date" id="dateTo" dir="ltr" style="padding:6px;border:1px solid #cbd5e1;border-radius:6px;" onchange="applyDateFilter()">
         <button class="btn" style="background:#64748b;padding:6px 10px;font-size:12px;" onclick="clearDateFilter()">عرض الكل</button>
     </div>
 
@@ -329,6 +329,7 @@ function normBrand(b, sz) {
         .replace(/بلاك\s*فايبر/g, 'بلاك فاير');
     const s = normSize(sz || '');
 
+    // 1) هان مكس: أرقام الدعسة أو الطبقات أو ايكو/كلاسك (بدون جراند)
     if (/hanmax|هان\s*مكس|hanmix|ec001|hx\s*05|hx05|hx\s*02|hx02|hx\s*21|hx21|classic|cl04|mix-?200|ايكو|كلاسك|جراند|grandrank/i.test(raw)) {
         const pr = raw.match(/\b(8|10|12|14)\s*PR\b|PR\s*(8|10|12|14)\b/i);
         if (pr) return `هان مكس ${pr[1] || pr[2]}PR`;
@@ -341,6 +342,7 @@ function normBrand(b, sz) {
         return 'هان مكس';
     }
 
+    // 2) واندا: صافٍ إلا في المقاسات المزدوجة (82 دعسة / 86 ناعم)
     if (/واندا|وانلي|wanda|wanli|wr\d+|c187/i.test(x)) {
         const isDualSize = /^(245\/75\/16|265\/70\/16|265\/65\/17|245R75\/16|265R70\/16|265R65\/17)$/.test(s);
         if (isDualSize) {
@@ -350,6 +352,7 @@ function normBrand(b, sz) {
         return 'واندا';
     }
 
+    // 3) باقي الماركات: الاسم الصافي فقط بدون أي زوائد
     if (/raleigh|ريدانز|رلايدر|رينالز|rydanz|raidens|renals|\br06\b/i.test(raw)) return 'ريدانز';
     if (/سيف\s*ريتش|سايف\s*ريتش|سافريتش|saferich|frc\d+/i.test(x)) return 'سيف ريتش';
     if (/اركرون|أركرون|archron/i.test(x)) return 'اركرون';
@@ -722,19 +725,47 @@ async function scanVoucherAI(inp) {
     }
 }
 
+function makeAiRevRowHtml(it) {
+    const sz = String(it?.size || '').replace(/"/g, '&quot;');
+    const br = String(it?.brand || '').replace(/"/g, '&quot;');
+    const yr = Number(it?.year) || 2026;
+    const qt = Number(it?.qty) || 1;
+    return `
+        <div class="ai-rev-row" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;">
+            <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:6px;margin-bottom:6px;">
+                <div><span style="font-size:10px;color:#64748b;">المقاس:</span><input type="text" class="ai-sz" dir="ltr" value="${sz}" placeholder="مثال: 255/50R20" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;"></div>
+                <div><span style="font-size:10px;color:#64748b;">الماركة:</span><input type="text" class="ai-br" value="${br}" placeholder="مثال: ريدانز" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end;">
+                <div><span style="font-size:10px;color:#64748b;">سنة الصنع:</span><input type="number" class="ai-yr" value="${yr}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"></div>
+                <div><span style="font-size:10px;color:#64748b;">الكمية:</span><input type="number" class="ai-qt" value="${qt}" min="1" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"></div>
+                <button type="button" onclick="this.closest('.ai-rev-row').remove()" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;padding:6px 8px;font-size:11px;cursor:pointer;">🗑️</button>
+            </div>
+        </div>
+    `;
+}
+
+function addAiRevRow() {
+    const box = document.getElementById('aiRevItemsBox');
+    if (box) box.insertAdjacentHTML('beforeend', makeAiRevRowHtml({ size: '', brand: '', year: 2026, qty: 1 }));
+}
+
 function openAiReviewModal(parsed) {
     document.getElementById('aiReviewModal')?.remove();
     const isIn = parsed.dir === 'IN';
     const catGuess = parsed.cat || (isIn ? 'استلام وارد' : 'تجزئة');
-    const items = (Array.isArray(parsed.items) && parsed.items.length ? parsed.items : [{ size: '', brand: '', year: 2026, qty: 1 }]).map(it => {
-        const sz = normSize(it.size || '');
-        const rawBrand = String(it.brand || '').trim();
+    const rawItems = Array.isArray(parsed.items) && parsed.items.length
+        ? parsed.items
+        : [{ size: '', brand: '', year: 2026, qty: 1 }];
+    const items = rawItems.map(it => {
+        const sz = normSize(it.size || it.tire_size || it.dimension || '');
+        const rawBrand = String(it.brand || it.make || it.description || '').trim();
         const mappedBrand = normBrand(rawBrand, sz);
         return {
             size: sz,
             brand: mappedBrand === 'غير محدد' && rawBrand ? rawBrand : mappedBrand,
-            year: Number(it.year) || 2026,
-            qty: Number(it.qty) || 1
+            year: Number(it.year || it.prod_year || it.dot) || 2026,
+            qty: Number(it.qty || it.quantity || it.count) || 1
         };
     });
 
@@ -777,21 +808,10 @@ function openAiReviewModal(parsed) {
                     <input type="text" id="aiRevRef" value="${String(parsed.ref || '').replace(/"/g, '&quot;')}" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
                 </div>
             </div>
-            <div id="aiRevItemsBox" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
-                ${items.map(it => `
-                    <div class="ai-rev-row" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;">
-                        <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:6px;margin-bottom:6px;">
-                            <div><span style="font-size:10px;color:#64748b;">المقاس:</span><input type="text" class="ai-sz" value="${it.size}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;"></div>
-                            <div><span style="font-size:10px;color:#64748b;">الماركة:</span><input type="text" class="ai-br" value="${String(it.brand).replace(/"/g, '&quot;')}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;"></div>
-                        </div>
-                        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end;">
-                            <div><span style="font-size:10px;color:#64748b;">سنة الصنع:</span><input type="number" class="ai-yr" value="${it.year}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"></div>
-                            <div><span style="font-size:10px;color:#64748b;">الكمية:</span><input type="number" class="ai-qt" value="${it.qty}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"></div>
-                            <button type="button" onclick="this.closest('.ai-rev-row').remove()" style="background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;padding:6px 8px;font-size:11px;cursor:pointer;">🗑️</button>
-                        </div>
-                    </div>
-                `).join('')}
+            <div id="aiRevItemsBox" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;">
+                ${items.map(it => makeAiRevRowHtml(it)).join('')}
             </div>
+            <button type="button" onclick="addAiRevRow()" style="width:100%;margin-bottom:10px;background:#eef4ff;color:#1e3a8a;border:1px dashed #1e3a8a;border-radius:8px;padding:7px;font-size:12px;font-weight:bold;cursor:pointer;">➕ إضافة صنف آخر يدوياً</button>
             <div style="margin-bottom:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px;">
                 <label style="font-size:11px;font-weight:bold;color:#1e40af;display:block;margin-bottom:5px;">👤 اختر موظف المكتب:</label>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -816,6 +836,26 @@ function applyAiReview() {
     const client = document.getElementById('aiRevClient').value.trim();
     const ref = document.getElementById('aiRevRef').value.trim();
     const stf = document.getElementById('aiRevStaff')?.value.trim();
+
+    const rows = Array.from(document.querySelectorAll('#aiRevItemsBox .ai-rev-row'));
+    const parsedItems = rows.map(r => {
+        const sz = normSize(r.querySelector('.ai-sz').value);
+        const rawBr = r.querySelector('.ai-br').value.trim();
+        const mappedBr = normBrand(rawBr, sz);
+        return {
+            size: sz,
+            brand: mappedBr === 'غير محدد' && rawBr ? rawBr : mappedBr,
+            year: Number(r.querySelector('.ai-yr').value) || 2026,
+            qty: Number(r.querySelector('.ai-qt').value) || 0
+        };
+    }).filter(x => x.size && x.qty > 0);
+
+    // منع إغلاق النافذة وإفراغ القائمة إذا لم يوجد مقاس صالح واحد على الأقل
+    if (!parsedItems.length) {
+        alert('⚠️ يرجى إدخال مقاس واحد على الأقل بكمية أكبر من صفر قبل الاعتماد.');
+        return;
+    }
+
     if (stf && document.getElementById('vStaff')) document.getElementById('vStaff').value = stf;
 
     if (dir === 'IN') {
@@ -831,21 +871,11 @@ function applyAiReview() {
     if (document.getElementById('vClient')) document.getElementById('vClient').value = client;
     if (document.getElementById('vRef')) document.getElementById('vRef').value = ref;
 
-    voucherItems = Array.from(document.querySelectorAll('#aiRevItemsBox .ai-rev-row')).map(r => {
-        const sz = normSize(r.querySelector('.ai-sz').value);
-        const rawBr = r.querySelector('.ai-br').value.trim();
-        const mappedBr = normBrand(rawBr, sz);
-        return {
-            size: sz,
-            brand: mappedBrand === 'غير محدد' && rawBr ? rawBr : mappedBr,
-            year: Number(r.querySelector('.ai-yr').value) || 2026,
-            qty: Number(r.querySelector('.ai-qt').value) || 1
-        };
-    }).filter(x => x.size && x.qty > 0);
-
+    voucherItems = parsedItems;
     renderVoucherItems();
     document.getElementById('aiReviewModal')?.remove();
-    document.getElementById('aiDocStatus').textContent = `✅ تم إدراج ${voucherItems.length} صنف في السند.`;
+    const st = document.getElementById('aiDocStatus');
+    if (st) st.textContent = `✅ تم إدراج ${voucherItems.length} صنف في السند بنجاح.`;
 }
 
 async function saveVoucher() {
