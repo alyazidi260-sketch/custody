@@ -455,7 +455,8 @@ function updateAutoLists(){
                     const promptTxt = `أنت مساعد محاسب مستودع إطارات. اقرأ صورة المستند وأعد JSON فقط بدون أي نص إضافي بهذا الشكل الدقيق:
 {"dir":"OUT أو IN","cat":"تجزئة أو أمر شراء أو تحويل أو ضمان أو استلام وارد","ref":"رقم الفاتورة أو أمر الشراء أو البوليصة","client":"اسم العميل حسب القواعد","items":[{"size":"المقاس مثل 205R16 أو 245/55/19","brand":"الماركة بالعربي مثل واندا أو هان مكس ايكو أو هان مكس كلاسك أو هان مكس HX21 أو اركرون أو سيف ريتش أو سنتارا أو ريدانز","year":2026,"qty":1}]}
 القواعد الصارمة لتحديد dir و cat و client:
-1. إذا كانت بوليصة شحن / استلام بضاعة واردة للمستودع: dir="IN", cat="استلام وارد", client="اسم المورد".
+1. نحن الآن في "فرع الثغر". لذلك: إذا كانت الورقة "إذن تسليم" (Delivery Note) أو بوليصة وكان المستلم (To / إلى) هو "الثغر": اجعل dir="IN", cat="استلام وارد", واجعل client هو اسم الجهة المرسلة (From / من) مثل "الصيني 2026 (الرئيسي)" أو اسم الفرع المرسل. أما إذا كان "الثغر" هو المرسل (From / من) إلى فرع آخر: اجعل dir="OUT", cat="تحويل", client="اسم الفرع المستلم".
+
 2. إذا كانت الورقة "فاتورة ضريبية" (Tax Invoice): فحتى لو كان العميل شركة من زبائن الأوامر أو مكتوب شروط السداد 15 يوم، اجعل دائماً dir="OUT", cat="تجزئة", واجعل client بصيغة "عميل نقدي / اسم العميل أو الشركة المختصر" (مثلاً "عميل نقدي / النسايم بنشر" أو "عميل نقدي / المهرة"، وإذا لا يوجد اسم اكتب "عميل نقدي").
 3. إذا كانت الورقة "أمر شراء" (Purchase Order / PO) فقط: اجعل dir="OUT", cat="أمر شراء", وحوّل اسم الشركة للمختصر المعتمد:
 
@@ -483,9 +484,15 @@ function updateAutoLists(){
                     
                     if(data.error) throw new Error(data.error.message || JSON.stringify(data.error));
                     const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                    const m = raw.match(/\{[\s\S]*\}/);
-                    if(!m) throw new Error('لم يُرجع الذكاء الاصطناعي بيانات: ' + raw.slice(0, 60));
-                                        const parsed = JSON.parse(m[0]);
+                            const sIdx = raw.indexOf('{'), eIdx = raw.lastIndexOf('}');
+                    if(sIdx === -1 || eIdx === -1) throw new Error('لم يُرجع الذكاء الاصطناعي بيانات');
+                    let parsed;
+                    try { parsed = JSON.parse(raw.slice(sIdx, eIdx + 1)); }
+                    catch(e) {
+                        const firstEnd = raw.indexOf(']}') !== -1 ? raw.indexOf(']}') + 2 : eIdx + 1;
+                        parsed = JSON.parse(raw.slice(sIdx, firstEnd));
+                    }
+
                     st.textContent = '✅ تمت القراءة! راجع البيانات في النافذة المنبثقة وعدّل ما يلزم ثم اضغط اعتماد.';
                     openAiReviewModal(parsed);
                 } catch(err){
