@@ -601,9 +601,11 @@ function updateAutoLists(){
             const stf = document.getElementById('aiRevStaff')?.value.trim();
             if(stf && document.getElementById('vStaff')) document.getElementById('vStaff').value = stf;
             
-            if(dir === 'IN'){ document.getElementById('btnIn')?.click(); }
+            if(dir === 'IN'){ if(typeof setDir === 'function') setDir('IN'); document.getElementById('btnDirIn')?.click(); }
             else {
-                document.getElementById('btnOut')?.click();
+                if(typeof setDir === 'function') setDir('OUT');
+                document.getElementById('btnDirOut')?.click();
+                
                 const sel = document.getElementById('vCat');
                 if(sel){
                     const opt = Array.from(sel.options).find(o => o.value.includes(catKey) || o.text.includes(catKey));
