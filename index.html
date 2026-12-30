@@ -116,7 +116,14 @@
         <div style="background:#f0fdf4;border:1.5px dashed #16a34a;border-radius:10px;padding:10px;margin-bottom:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                 <b style="color:#15803d;font-size:13px;">📷 تصوير المستند وإدراج البيانات تلقائياً (AI)</b>
-                <button type="button" onclick="setCustodyApiKey()" style="background:#e2e8f0;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;">🔑 مفتاح AI</button>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <select id="aiModeSelect" onchange="setAiProviderMode(this.value)" style="padding:4px 8px;border-radius:6px;border:1px solid #cbd5e1;font-size:11px;font-weight:bold;">
+                        <option value="auto">تلقائي (Gemini ← OpenRouter)</option>
+                        <option value="gemini">يدوي: Gemini فقط</option>
+                        <option value="openrouter">يدوي: OpenRouter فقط</option>
+                    </select>
+                    <button type="button" onclick="setCustodyApiKey()" style="background:#e2e8f0;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;">🔑 مفاتيح AI</button>
+                </div>
             </div>
             <input type="file" id="aiCamInput" accept="image/*" capture="environment" style="display:none;" onchange="scanVoucherAI(this)">
             <input type="file" id="aiDocInput" accept="image/*" style="display:none;" onchange="scanVoucherAI(this)">
@@ -255,6 +262,8 @@ async function checkAuth() {
     if (session) {
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('mainApp').style.display = 'block';
+        const selEl = document.getElementById('aiModeSelect');
+        if (selEl) selEl.value = getAiProviderMode();
         await loadLogs();
     } else {
         document.getElementById('loginScreen').style.display = 'flex';
@@ -308,6 +317,7 @@ function updatePlaceholders() {
 
 function normSize(s) {
     let x = (s || '').trim().toUpperCase().replace(/[CZ\s]/g, '').replace(/-+/g, '/');
+    if (/^\d{3,4}(?:\.\d+)?R\d{2}(?:\.\d+)?$/.test(x)) return x;
     x = x.replace(/^(\d{3,4}(?:\.\d+)?)R(\d{2}(?:\.\d+)?)$/, '$1/$2');
     return x.replace(/\/+/g, '/');
 }
@@ -319,27 +329,28 @@ function normBrand(b, sz) {
         .replace(/بلاك\s*فايبر/g, 'بلاك فاير');
     const s = normSize(sz || '');
 
-    if (/raleigh|ريدانز|رلايدر|رينالز|rydanz|raidens|renals|\br06\b/i.test(raw)) return 'ريدانز';
-    if (/hanmax|هان\s*مكس|ec001/i.test(raw)) {
+    if (/hanmax|هان\s*مكس|hanmix|ec001|hx\s*05|hx05|hx\s*02|hx02|hx\s*21|hx21|classic|cl04|mix-?200|ايكو|كلاسك|جراند|grandrank/i.test(raw)) {
+        const pr = raw.match(/\b(8|10|12|14)\s*PR\b|PR\s*(8|10|12|14)\b/i);
+        if (pr) return `هان مكس ${pr[1] || pr[2]}PR`;
+        if (/mix-?200/i.test(raw)) return 'هان مكس 14PR';
         if (/hx\s*05|hx05|grandrank/i.test(raw)) return 'هان مكس HX05';
         if (/hx\s*02|hx02/i.test(raw)) return 'هان مكس HX02';
         if (/hx\s*21|hx21/i.test(raw)) return 'هان مكس HX21';
-        if (/classic|cl04|cl\d+/i.test(raw)) return 'هان مكس كلاسك';
-        const pr = raw.match(/\b(8|10|14)\s*PR\b/i);
-        if (pr) return `هان مكس ${pr[1]}PR`;
-        if (/mix-?200/i.test(raw)) return 'هان مكس 14PR';
+        if (/classic|cl04|كلاسك/i.test(raw)) return 'هان مكس كلاسك';
+        if (/eco|ايكو/i.test(raw)) return 'هان مكس ايكو';
         return 'هان مكس';
     }
+
     if (/واندا|وانلي|wanda|wanli|wr\d+|c187/i.test(x)) {
-        if (/طبقات|c187|wr068|wr198|8pr/i.test(x) || /^(175\/13|185\/14|195\/14|195\/15|205\/16|225\/75\/16|235\/75\/15)$/.test(s)) {
-            return 'واندا طبقات';
-        }
-        if (/^(245\/75\/16|265\/70\/16|265\/65\/17)$/.test(s)) {
-            if (/دعس|خشن|82|at|mt/i.test(x)) return 'واندا دعسة';
-            if (/ناعم|86/i.test(x)) return 'واندا ناعم';
+        const isDualSize = /^(245\/75\/16|265\/70\/16|265\/65\/17|245R75\/16|265R70\/16|265R65\/17)$/.test(s);
+        if (isDualSize) {
+            if (/دعس|خشن|\b82\b|\bat\b|\bmt\b/i.test(x)) return 'واندا دعسة';
+            if (/ناعم|\b86\b/i.test(x)) return 'واندا ناعم';
         }
         return 'واندا';
     }
+
+    if (/raleigh|ريدانز|رلايدر|رينالز|rydanz|raidens|renals|\br06\b/i.test(raw)) return 'ريدانز';
     if (/سيف\s*ريتش|سايف\s*ريتش|سافريتش|saferich|frc\d+/i.test(x)) return 'سيف ريتش';
     if (/اركرون|أركرون|archron/i.test(x)) return 'اركرون';
     if (/^فاير$|فاير\s*02|black\s*factor|x-factor|بلاك\s*فاير/i.test(x)) return 'بلاك فاير';
@@ -350,6 +361,8 @@ function normBrand(b, sz) {
     if (/سكاي\s*فاير|skyfire/i.test(x)) return 'سكاي فاير';
     if (/ترانيجل|تراينجل|triangle/i.test(x)) return 'ترانيجل';
     if (/ديستون|deestone/i.test(x)) return 'ديستون';
+    if (/مرشال|marshal/i.test(x)) return 'مرشال';
+
     return (b || '').replace(/\s+[A-Z0-9-]{2,}$/i, '').trim() || 'غير محدد';
 }
 
@@ -473,12 +486,37 @@ function viewDocImg(id) {
     document.body.appendChild(box);
 }
 
+const OPENROUTER_VISION_MODELS = [
+    'openrouter/free',
+    'google/gemma-4-26b-a4b-it:free',
+    'nvidia/nemotron-3.5-super-vl:free'
+];
+
+function getAiProviderMode() {
+    return localStorage.getItem('ai_provider_mode') || 'auto';
+}
+
+function setAiProviderMode(mode) {
+    localStorage.setItem('ai_provider_mode', mode);
+    const st = document.getElementById('aiDocStatus');
+    if (st) st.textContent = `⚙️ وضع المزوّد: ${mode === 'auto' ? 'تلقائي' : mode.toUpperCase()}`;
+}
+
 function setCustodyApiKey() {
-    const k = prompt('🔑 أدخل مفتاح Gemini API المجاني (يُحفظ مرة واحدة):', localStorage.getItem('gemini_key') || '');
-    if (k !== null) {
-        localStorage.setItem('gemini_key', k.trim());
-        alert('✅ تم حفظ المفتاح بنجاح');
-    }
+    const curGem = localStorage.getItem('gemini_key') || '';
+    const curOr = localStorage.getItem('openrouter_key') || '';
+    const gem = prompt('🔑 مفتاح Gemini API (اتركه فارغاً لحذفه أو أبقِ الحالي):', curGem);
+    if (gem === null) return;
+    const orKey = prompt('🔑 مفتاح OpenRouter API (sk-or-v1-...):', curOr);
+    if (orKey === null) return;
+
+    if (gem.trim()) localStorage.setItem('gemini_key', gem.trim());
+    else localStorage.removeItem('gemini_key');
+
+    if (orKey.trim()) localStorage.setItem('openrouter_key', orKey.trim());
+    else localStorage.removeItem('openrouter_key');
+
+    alert('✅ تم تحديث المفاتيح بنجاح');
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -504,10 +542,10 @@ async function fetchGeminiWithQueue(key, payload, models) {
                 const data = await res.json().catch(() => null);
                 if (res.ok && data && !data.error) return { data, model: mdl };
                 lastErr = data?.error?.message || `HTTP ${res.status}`;
-                if (res.status === 400 || res.status === 401 || res.status === 403) {
-                    return { error: lastErr, model: mdl };
+                if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 429) {
+                    return { error: lastErr, model: mdl, status: res.status };
                 }
-                if (res.status === 429 || res.status === 503 || res.status === 500) {
+                if (res.status === 503 || res.status === 500) {
                     await sleep(450 + Math.random() * 500);
                 }
             } catch (e) {
@@ -520,13 +558,64 @@ async function fetchGeminiWithQueue(key, payload, models) {
     return { error: lastErr || 'تعذر الوصول للنموذج' };
 }
 
+async function fetchOpenRouterVision(orKey, promptTxt, b64) {
+    let lastErr = '';
+    for (const mdl of OPENROUTER_VISION_MODELS) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 25000);
+        try {
+            const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${orKey}`,
+                    'Content-Type': 'application/json',
+                    'HTTP-Referer': location.origin || 'https://github.com',
+                    'X-Title': 'First Tire Custody Ledger'
+                },
+                body: JSON.stringify({
+                    model: mdl,
+                    temperature: 0,
+                    messages: [{
+                        role: 'user',
+                        content: [
+                            { type: 'text', text: promptTxt },
+                            { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${b64}` } }
+                        ]
+                    }]
+                }),
+                signal: ctrl.signal
+            });
+            clearTimeout(timer);
+            const data = await res.json().catch(() => null);
+            const text = data?.choices?.[0]?.message?.content;
+            if (res.ok && text) {
+                return { text: typeof text === 'string' ? text : JSON.stringify(text), model: `openrouter:${mdl}` };
+            }
+            lastErr = data?.error?.message || `HTTP ${res.status}`;
+            if (res.status === 401 || res.status === 403) return { error: lastErr };
+        } catch (e) {
+            clearTimeout(timer);
+            lastErr = e?.name === 'AbortError' ? 'انتهت مهلة OpenRouter' : (e?.message || 'خطأ شبكة');
+        }
+    }
+    return { error: lastErr || 'تعذر القراءة من OpenRouter' };
+}
+
 async function scanVoucherAI(inp) {
     const f = inp.files?.[0];
     if (!f) return;
-    let key = (localStorage.getItem('gemini_key') || '').trim();
-    if (!key) {
+
+    const mode = getAiProviderMode();
+    const selEl = document.getElementById('aiModeSelect');
+    if (selEl) selEl.value = mode;
+
+    let gemKey = (localStorage.getItem('gemini_key') || '').trim();
+    let orKey = (localStorage.getItem('openrouter_key') || '').trim();
+
+    if (!gemKey && !orKey) {
         setCustodyApiKey();
-        key = (localStorage.getItem('gemini_key') || '').trim();
+        gemKey = (localStorage.getItem('gemini_key') || '').trim();
+        orKey = (localStorage.getItem('openrouter_key') || '').trim();
     }
 
     const st = document.getElementById('aiDocStatus');
@@ -553,12 +642,6 @@ async function scanVoucherAI(inp) {
             document.getElementById('vDocPreview').innerHTML = `<img src="${currentDocImg}" style="max-height:90px;border-radius:8px;border:1px solid #cbd5e1;"> <button type="button" onclick="clearDocImg()" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:11px;cursor:pointer;">حذف</button>`;
         }
 
-        if (!key) {
-            st.textContent = 'ℹ️ لا يوجد مفتاح API؛ تم إرفاق الصورة وفتح المراجعة.';
-            openAiReviewModal(fallbackDraft);
-            return;
-        }
-
         const knownClients = [...new Set((logs || []).map(x => getClientName(x)).filter(x => x && !x.startsWith('عميل نقدي')))].join('، ');
         const promptTxt = `استخرج بيانات الفاتورة أو المستند وأعد JSON فقط دون أي نص إضافي:
 {"dir":"OUT|IN","cat":"تجزئة|أمر شراء|تحويل|ضمان|استلام وارد","ref":"رقم الفاتورة أو المرجع","client":"اسم الجهة أو العميل","staff":"","items":[{"size":"المقاس مثل 255/50R20","brand":"الماركة والرمز في نفس السطر مثل RALEIGH R06 ريدانز","year":2026,"qty":4}]}
@@ -568,20 +651,58 @@ async function scanVoucherAI(inp) {
 - PO / أمر شراء -> OUT أمر شراء مع مطابقة [${knownClients}].
 - لا تنقل ماركة بين الأسطر، واجعل qty رقماً صحيحاً.`;
 
-        const payload = {
-            contents: [{ parts: [{ text: promptTxt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
-            generationConfig: { temperature: 0, maxOutputTokens: 1200, responseMimeType: 'application/json' }
+        let raw = '';
+        let usedModel = '';
+        let errMsg = '';
+
+        const tryGemini = async () => {
+            if (!gemKey) return { error: 'مفتاح Gemini غير مضبوط' };
+            const payload = {
+                contents: [{ parts: [{ text: promptTxt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
+                generationConfig: { temperature: 0, maxOutputTokens: 1200, responseMimeType: 'application/json' }
+            };
+            const r = await fetchGeminiWithQueue(gemKey, payload, ['gemini-2.5-flash-lite', 'gemini-3.8-flash']);
+            if (r?.data) {
+                return { text: r.data?.candidates?.[0]?.content?.parts?.[0]?.text || '', model: r.model };
+            }
+            return { error: r?.error || 'فشل Gemini' };
         };
 
-        const models = ['gemini-2.5-flash-lite', 'gemini-3.8-flash'];
-        const result = await fetchGeminiWithQueue(key, payload, models);
-        if (!result?.data) {
-            st.textContent = `⚠️ تعذر القراءة (${result?.error || 'خطأ غير معروف'})؛ راجع وأدخل البيانات يدوياً.`;
+        const tryOpenRouter = async () => {
+            if (!orKey) return { error: 'مفتاح OpenRouter غير مضبوط' };
+            return await fetchOpenRouterVision(orKey, promptTxt, b64);
+        };
+
+        if (mode === 'gemini') {
+            const g = await tryGemini();
+            if (g.text) { raw = g.text; usedModel = g.model; }
+            else errMsg = g.error;
+        } else if (mode === 'openrouter') {
+            const o = await tryOpenRouter();
+            if (o.text) { raw = o.text; usedModel = o.model; }
+            else errMsg = o.error;
+        } else {
+            const g = await tryGemini();
+            if (g.text) {
+                raw = g.text;
+                usedModel = g.model;
+            } else {
+                const o = await tryOpenRouter();
+                if (o.text) {
+                    raw = o.text;
+                    usedModel = `${o.model} (بديل تلقائي)`;
+                } else {
+                    errMsg = `Gemini: ${g.error} | OpenRouter: ${o.error}`;
+                }
+            }
+        }
+
+        if (!raw) {
+            st.textContent = `⚠️ تعذر القراءة (${errMsg || 'تحقق من المفاتيح'})؛ راجع وأدخل البيانات يدوياً.`;
             openAiReviewModal(fallbackDraft);
             return;
         }
 
-        const raw = result.data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         const sIdx = raw.indexOf('{');
         const eIdx = raw.lastIndexOf('}');
         if (sIdx === -1 || eIdx === -1) {
@@ -591,7 +712,7 @@ async function scanVoucherAI(inp) {
         }
 
         const parsed = JSON.parse(raw.slice(sIdx, eIdx + 1));
-        st.textContent = `✅ تمت القراءة (${result.model})؛ راجع ثم اعتمد.`;
+        st.textContent = `✅ تمت القراءة (${usedModel})؛ راجع ثم اعتمد.`;
         openAiReviewModal(parsed);
     } catch (err) {
         st.textContent = `⚠️ خطأ أثناء القراءة (${err?.message || 'تحقق من الاتصال'})؛ تم فتح المراجعة.`;
