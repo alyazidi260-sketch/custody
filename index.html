@@ -423,7 +423,8 @@ function updateAutoLists(){
             document.body.appendChild(box);
         }
         function normSize(s){ let x = (s || '').trim().toUpperCase().replace(/[CZ\s]/g, '').replace(/--+/g, '/'); return /^(\d{3,4}(?:\.\d+)?)[\/R-](\d{2}(?:\.\d+)?)$/.test(x) ? x.replace(/[\/-]/, 'R') : x.replace(/R/g, '/'); }
-        function normBrand(b){ let x = (b || '').trim().replace(/(?:صيني|سميتي)\s*واندا/g, 'واندا'); if(/وانلي/i.test(x)) return 'واندا'; if(/فاير\s*02|black\s*factor/i.test(x)) return 'بلاك فاير'; return x || 'غير محدد'; }
+        function normBrand(b){ let x = (b || '').trim().replace(/(?:صيني|سميتي)\s*واندا/g, 'واندا').replace(/بلاك\s*فايبر/g, 'بلاك فاير'); if(/وانلي/i.test(x)) return 'واندا'; if(/فاير\s*02|black\s*factor|x-factor/i.test(x)) return 'بلاك فاير'; if(/hx\s*05|hx05/i.test(x)) return 'هان مكس HX05'; if(/hx\s*02|hx02/i.test(x)) return 'هان مكس HX02'; if(/hx\s*21|hx21/i.test(x)) return 'هان مكس HX21'; return x || 'غير محدد'; }
+    
         
         
         function setCustodyApiKey(){
@@ -534,7 +535,9 @@ function updateAutoLists(){
                         <div>
                             <label style="font-size:11px;font-weight:bold;color:#475569;">مسار الصرف / النوع:</label>
                             <select id="aiRevCat" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
-                                <option value="تجزئة" ${/تجزئة|نقدي/.test(catGuess)?'selected':''}>عميل نقدي (تجزئة)</option>
+                                        <option value="وارد" ${isIn?'selected':''}>استلام وارد / بوليصة</option>
+                                <option value="تجزئة" ${!isIn && /تجزئة|نقدي/.test(catGuess)?'selected':''}>عميل نقدي (تجزئة)</option>
+                                
                                 <option value="شراء" ${/شراء|آجل/.test(catGuess)?'selected':''}>آجل / أمر شراء</option>
                                 <option value="تحويل" ${/تحويل/.test(catGuess)?'selected':''}>تحويل فروع</option>
                                 <option value="ضمان" ${/ضمان|تعويض/.test(catGuess)?'selected':''}>ضمان / تعويض</option>
