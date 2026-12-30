@@ -423,8 +423,8 @@ function updateAutoLists(){
             document.body.appendChild(box);
         }
         function normSize(s){ let x = (s || '').trim().toUpperCase().replace(/[CZ\s]/g, '').replace(/--+/g, '/'); return /^(\d{3,4}(?:\.\d+)?)[\/R-](\d{2}(?:\.\d+)?)$/.test(x) ? x.replace(/[\/-]/, 'R') : x.replace(/R/g, '/'); }
-        function normBrand(b){ let x = (b || '').trim().replace(/(?:صيني|سميتي)\s*واندا/g, 'واندا').replace(/بلاك\s*فايبر/g, 'بلاك فاير'); if(/وانلي/i.test(x)) return 'واندا'; if(/فاير\s*02|black\s*factor|x-factor/i.test(x)) return 'بلاك فاير'; if(/hx\s*05|hx05/i.test(x)) return 'هان مكس HX05'; if(/hx\s*02|hx02/i.test(x)) return 'هان مكس HX02'; if(/hx\s*21|hx21/i.test(x)) return 'هان مكس HX21'; return x || 'غير محدد'; }
-    
+        function normBrand(b){ let x = (b || '').trim().replace(/(?:صيني|سميتي)\s*واندا/g, 'واندا').replace(/بلاك\s*فايبر/g, 'بلاك فاير'); if(/وانلي/i.test(x)) return 'واندا'; if(/فاير\s*02|black\s*factor|x-factor/i.test(x)) return 'بلاك فاير'; if(/hx\s*05|hx05|grandrank/i.test(x)) return 'هان مكس HX05'; if(/hx\s*02|hx02/i.test(x)) return 'هان مكس HX02'; if(/hx\s*21|hx21/i.test(x)) return 'هان مكس HX21'; if(/mix-?200|14pr/i.test(x)) return 'هان مكس دعسة'; if(/classic|cl04/i.test(x)) return 'هان مكس كلاسك'; return x || 'غير محدد'; }
+
         
         
         function setCustodyApiKey(){
