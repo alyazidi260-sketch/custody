@@ -291,14 +291,8 @@ async function doLogin(){
     else { err.textContent = ''; checkAuth(); }
 }
 
-async function doLogout(){ await sb.auth.signOut(); checkAuth(); }
-        function showTab(name, btn){
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            const target = document.getElementById('tab-' + name) || document.getElementById(name);
-            if(target) target.classList.add('active');
-            if(btn) btn.classList.add('active');
-        }
+        async function doLogout(){ await sb.auth.signOut(); location.reload(); }
+    
     
 function setDir(dir){
     currentDir = dir;
@@ -959,7 +953,7 @@ async function resetInventoryPeriod(){
     await loadLogs();
     alert('تم تصفير الدفتر بنجاح! جاهز لبداية فترة الجرد الجديدة ✅');
 }
-                            }            
+                                    
 checkAuth();
 </script>
 </body>
