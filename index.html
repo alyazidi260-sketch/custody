@@ -588,7 +588,14 @@ function updateAutoLists(){
             }
             if(document.getElementById('vClient')) document.getElementById('vClient').value = client;
             if(document.getElementById('vRef')) document.getElementById('vRef').value = ref;
-
+            ['vPoClient', 'vBranch', 'vSelectClient'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el){
+                    const opt = Array.from(el.options || []).find(o => o.value.includes(client) || o.text.includes(client));
+                    if(opt) el.value = opt.value;
+                }
+            });
+            
             const rows = Array.from(document.querySelectorAll('#aiRevItemsBox .ai-rev-row'));
             voucherItems = rows.map(r => ({
                 size: normSize(r.querySelector('.ai-sz').value),
