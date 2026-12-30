@@ -485,10 +485,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function fetchGeminiWithQueue(key, payload, models) {
     const host = ['generativelanguage', 'googleapis', 'com'].join('.');
+    let lastErr = '';
     for (let round = 0; round < 2; round++) {
         for (const mdl of models) {
             const ctrl = new AbortController();
-            const timer = setTimeout(() => ctrl.abort(), 7500);
+            const timer = setTimeout(() => ctrl.abort(), 20000);
             try {
                 const res = await fetch(
                     `https://${host}/v1beta/models/${mdl}:generateContent?key=${encodeURIComponent(key)}`,
@@ -500,30 +501,32 @@ async function fetchGeminiWithQueue(key, payload, models) {
                     }
                 );
                 clearTimeout(timer);
-                if (res.status === 429 || res.status === 503 || res.status === 500) {
-                    await sleep(350 + Math.random() * 450);
-                    continue;
+                const data = await res.json().catch(() => null);
+                if (res.ok && data && !data.error) return { data, model: mdl };
+                lastErr = data?.error?.message || `HTTP ${res.status}`;
+                if (res.status === 400 || res.status === 401 || res.status === 403) {
+                    return { error: lastErr, model: mdl };
                 }
-                const data = await res.json();
-                if (!data?.error) return data;
-                const msg = String(data.error.message || '');
-                if (!/quota|rate|overloaded|busy|unavailable|429|503/i.test(msg)) return null;
-            } catch (_) {
+                if (res.status === 429 || res.status === 503 || res.status === 500) {
+                    await sleep(450 + Math.random() * 500);
+                }
+            } catch (e) {
                 clearTimeout(timer);
+                lastErr = e?.name === 'AbortError' ? 'انتهت مهلة الاتصال (20 ثانية)' : (e?.message || 'خطأ شبكة');
+                await sleep(350 + Math.random() * 400);
             }
-            await sleep(250 + Math.random() * 350);
         }
     }
-    return null;
+    return { error: lastErr || 'تعذر الوصول للنموذج' };
 }
 
 async function scanVoucherAI(inp) {
     const f = inp.files?.[0];
     if (!f) return;
-    let key = localStorage.getItem('gemini_key') || '';
+    let key = (localStorage.getItem('gemini_key') || '').trim();
     if (!key) {
         setCustodyApiKey();
-        key = localStorage.getItem('gemini_key') || '';
+        key = (localStorage.getItem('gemini_key') || '').trim();
     }
 
     const st = document.getElementById('aiDocStatus');
@@ -535,54 +538,63 @@ async function scanVoucherAI(inp) {
         items: [{ size: '', brand: '', year: 2026, qty: 1 }]
     };
 
-    st.textContent = '⚡ جاري الضغط والقراءة السريعة...';
+    st.textContent = '⚡ جاري ضغط الصورة وقراءة الفاتورة...';
     try {
         const bitmap = await createImageBitmap(f);
-        const scale = Math.min(1, 1150 / Math.max(bitmap.width, bitmap.height));
+        const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
         const cv = document.createElement('canvas');
         cv.width = Math.round(bitmap.width * scale);
         cv.height = Math.round(bitmap.height * scale);
         cv.getContext('2d').drawImage(bitmap, 0, 0, cv.width, cv.height);
-        const b64 = cv.toDataURL('image/jpeg', 0.72).split(',')[1];
+        const b64 = cv.toDataURL('image/jpeg', 0.8).split(',')[1];
 
-        currentDocImg = cv.toDataURL('image/jpeg', 0.42);
+        currentDocImg = cv.toDataURL('image/jpeg', 0.45);
         if (document.getElementById('vDocPreview')) {
             document.getElementById('vDocPreview').innerHTML = `<img src="${currentDocImg}" style="max-height:90px;border-radius:8px;border:1px solid #cbd5e1;"> <button type="button" onclick="clearDocImg()" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:11px;cursor:pointer;">حذف</button>`;
         }
 
         if (!key) {
-            st.textContent = 'ℹ️ تم إرفاق الصورة؛ أكمل البيانات في نافذة المراجعة.';
+            st.textContent = 'ℹ️ لا يوجد مفتاح API؛ تم إرفاق الصورة وفتح المراجعة.';
             openAiReviewModal(fallbackDraft);
             return;
         }
 
         const knownClients = [...new Set((logs || []).map(x => getClientName(x)).filter(x => x && !x.startsWith('عميل نقدي')))].join('، ');
-        const promptTxt = `أعد JSON فقط:
-{"dir":"OUT|IN","cat":"تجزئة|أمر شراء|تحويل|ضمان|استلام وارد","ref":"رقم المستند كما هو","client":"الجهة","items":[{"size":"المقاس","brand":"الماركة والرمز في نفس السطر","year":2026,"qty":1}]}
-القواعد: Tax Invoice/Quotation -> OUT, تجزئة, عميل نقدي. Delivery Note -> إلى الثغر IN (المرسل)؛ من الثغر OUT (تحويل). PO -> OUT أمر شراء مع مطابقة [${knownClients}]. لا تنقل ماركة بين الأسطر.`;
+        const promptTxt = `استخرج بيانات الفاتورة أو المستند وأعد JSON فقط دون أي نص إضافي:
+{"dir":"OUT|IN","cat":"تجزئة|أمر شراء|تحويل|ضمان|استلام وارد","ref":"رقم الفاتورة أو المرجع","client":"اسم الجهة أو العميل","staff":"","items":[{"size":"المقاس مثل 255/50R20","brand":"الماركة والرمز في نفس السطر مثل RALEIGH R06 ريدانز","year":2026,"qty":4}]}
+قواعد:
+- Tax Invoice أو Quotation -> dir: OUT, cat: تجزئة.
+- Delivery Note إلى فرع -> IN (المرسل)؛ من المستودع -> OUT (تحويل).
+- PO / أمر شراء -> OUT أمر شراء مع مطابقة [${knownClients}].
+- لا تنقل ماركة بين الأسطر، واجعل qty رقماً صحيحاً.`;
 
         const payload = {
             contents: [{ parts: [{ text: promptTxt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
-            generationConfig: { temperature: 0, maxOutputTokens: 900, responseMimeType: 'application/json' }
+            generationConfig: { temperature: 0, maxOutputTokens: 1200, responseMimeType: 'application/json' }
         };
 
-        const models = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
-        const data = await fetchGeminiWithQueue(key, payload, models);
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const models = ['gemini-2.5-flash-lite', 'gemini-3.8-flash'];
+        const result = await fetchGeminiWithQueue(key, payload, models);
+        if (!result?.data) {
+            st.textContent = `⚠️ تعذر القراءة (${result?.error || 'خطأ غير معروف'})؛ راجع وأدخل البيانات يدوياً.`;
+            openAiReviewModal(fallbackDraft);
+            return;
+        }
+
+        const raw = result.data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         const sIdx = raw.indexOf('{');
         const eIdx = raw.lastIndexOf('}');
-
         if (sIdx === -1 || eIdx === -1) {
-            st.textContent = '⏳ ضغط مؤقت على الخدمة؛ تم فتح المراجعة السريعة لإدخال البيانات.';
+            st.textContent = '⚠️ لم يَعُد رد JSON صالح؛ تم فتح المراجعة اليدوية.';
             openAiReviewModal(fallbackDraft);
             return;
         }
 
         const parsed = JSON.parse(raw.slice(sIdx, eIdx + 1));
-        st.textContent = '✅ تمت القراءة؛ راجع البيانات ثم اعتمد.';
+        st.textContent = `✅ تمت القراءة (${result.model})؛ راجع ثم اعتمد.`;
         openAiReviewModal(parsed);
-    } catch (_) {
-        st.textContent = '⏳ ضغط مؤقت على الخدمة؛ تم فتح المراجعة السريعة لإدخال البيانات.';
+    } catch (err) {
+        st.textContent = `⚠️ خطأ أثناء القراءة (${err?.message || 'تحقق من الاتصال'})؛ تم فتح المراجعة.`;
         openAiReviewModal(fallbackDraft);
     } finally {
         inp.value = '';
@@ -595,7 +607,14 @@ function openAiReviewModal(parsed) {
     const catGuess = parsed.cat || (isIn ? 'استلام وارد' : 'تجزئة');
     const items = (Array.isArray(parsed.items) && parsed.items.length ? parsed.items : [{ size: '', brand: '', year: 2026, qty: 1 }]).map(it => {
         const sz = normSize(it.size || '');
-        return { size: sz, brand: normBrand(it.brand || '', sz), year: Number(it.year) || 2026, qty: Number(it.qty) || 1 };
+        const rawBrand = String(it.brand || '').trim();
+        const mappedBrand = normBrand(rawBrand, sz);
+        return {
+            size: sz,
+            brand: mappedBrand === 'غير محدد' && rawBrand ? rawBrand : mappedBrand,
+            year: Number(it.year) || 2026,
+            qty: Number(it.qty) || 1
+        };
     });
 
     const modal = document.createElement('div');
@@ -630,11 +649,11 @@ function openAiReviewModal(parsed) {
             <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-bottom:10px;">
                 <div>
                     <label style="font-size:11px;font-weight:bold;color:#475569;">اسم العميل / الفرع / المورد:</label>
-                    <input type="text" id="aiRevClient" value="${(parsed.client || '').replace(/"/g, '&quot;')}" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
+                    <input type="text" id="aiRevClient" value="${String(parsed.client || '').replace(/"/g, '&quot;')}" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
                 </div>
                 <div>
                     <label style="font-size:11px;font-weight:bold;color:#475569;">رقم المستند / الفاتورة:</label>
-                    <input type="text" id="aiRevRef" value="${(parsed.ref || '').replace(/"/g, '&quot;')}" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
+                    <input type="text" id="aiRevRef" value="${String(parsed.ref || '').replace(/"/g, '&quot;')}" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;">
                 </div>
             </div>
             <div id="aiRevItemsBox" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
@@ -642,7 +661,7 @@ function openAiReviewModal(parsed) {
                     <div class="ai-rev-row" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;">
                         <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:6px;margin-bottom:6px;">
                             <div><span style="font-size:10px;color:#64748b;">المقاس:</span><input type="text" class="ai-sz" value="${it.size}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;"></div>
-                            <div><span style="font-size:10px;color:#64748b;">الماركة:</span><input type="text" class="ai-br" value="${it.brand}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;"></div>
+                            <div><span style="font-size:10px;color:#64748b;">الماركة:</span><input type="text" class="ai-br" value="${String(it.brand).replace(/"/g, '&quot;')}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;"></div>
                         </div>
                         <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end;">
                             <div><span style="font-size:10px;color:#64748b;">سنة الصنع:</span><input type="number" class="ai-yr" value="${it.year}" style="width:100%;padding:5px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;"></div>
@@ -659,7 +678,7 @@ function openAiReviewModal(parsed) {
                     <button type="button" onclick="document.getElementById('aiRevStaff').value='ناصر'" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:bold;cursor:pointer;">ناصر</button>
                     <button type="button" onclick="document.getElementById('aiRevStaff').value='أبو خالد'" style="flex:1;background:#2563eb;color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;font-weight:bold;cursor:pointer;">أبو خالد</button>
                 </div>
-                <input type="text" id="aiRevStaff" placeholder="أو اكتب اسم الموظف..." style="margin-top:6px;width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;">
+                <input type="text" id="aiRevStaff" value="${String(parsed.staff || '').replace(/"/g, '&quot;')}" placeholder="أو اكتب اسم الموظف..." style="margin-top:6px;width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:bold;">
             </div>
             <div style="display:flex;gap:8px;">
                 <button type="button" onclick="applyAiReview()" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:10px;font-weight:bold;font-size:13px;cursor:pointer;">✅ اعتماد وإدراج في السند</button>
@@ -693,9 +712,11 @@ function applyAiReview() {
 
     voucherItems = Array.from(document.querySelectorAll('#aiRevItemsBox .ai-rev-row')).map(r => {
         const sz = normSize(r.querySelector('.ai-sz').value);
+        const rawBr = r.querySelector('.ai-br').value.trim();
+        const mappedBr = normBrand(rawBr, sz);
         return {
             size: sz,
-            brand: normBrand(r.querySelector('.ai-br').value, sz),
+            brand: mappedBrand === 'غير محدد' && rawBr ? rawBr : mappedBr,
             year: Number(r.querySelector('.ai-yr').value) || 2026,
             qty: Number(r.querySelector('.ai-qt').value) || 1
         };
