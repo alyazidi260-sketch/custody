@@ -702,7 +702,8 @@ async function saveVoucher(){
 
         
 function printSingleClient(clientName){
-    const list = filteredLogs.filter(l => l.direction === 'OUT' && getClientName(l) === clientName);
+        const list = filteredLogs.filter(l => l.dir === 'OUT' && (clientName === 'عميل نقدي' ? getClientName(l).startsWith('عميل نقدي') : getClientName(l) === clientName));
+    
     if(!list.length) return alert('لا توجد حركات لهذا العميل في الفترة المحددة');
     const totalQty = list.reduce((a,b) => a + Number(b.qty), 0);
     const rows = list.map((it, i) => {
@@ -725,8 +726,11 @@ function renderGrouped(){
         const list = filteredLogs.filter(l => l.direction === dir);
         const groups = {};
         list.forEach(l => {
-            const client = getClientName(l);
-            const key = dir === 'IN' ? `${l.ref_number.trim()}__${l.created_at.slice(0,10)}` : client;
+                const rawClient = getClientName(l);
+            const client = (dir === 'OUT' && rawClient.startsWith('عميل نقدي')) ? 'عميل نقدي' : rawClient;
+            
+                const key = dir === 'IN' ? `${l.ref_number || 'بدون رقم'}__${client}` : (client.startsWith('عميل نقدي') ? 'عميل نقدي' : client);
+            
             if(!groups[key]) groups[key] = { title: dir === 'IN' ? l.ref_number.trim() : client, date: new Date(l.created_at).toLocaleDateString('ar-SA'), items: [] };
             groups[key].items.push(l);
         });
