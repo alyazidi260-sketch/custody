@@ -458,6 +458,8 @@ function updateAutoLists(){
                     ctx.drawImage(img, 0, 0, cv.width, cv.height);
                     const b64 = cv.toDataURL('image/jpeg', 0.72).split(',')[1]
                     const knownClients = Array.from(new Set((logs || []).map(x => getClientName(x)).filter(x => x && !x.startsWith('عميل نقدي')))).join(' ، ');
+                    currentDocImg = cv.toDataURL('image/jpeg', 0.55);
+                    if(document.getElementById('vDocPreview')) document.getElementById('vDocPreview').innerHTML = `<div style="position:relative;display:inline-block;margin-top:6px;"><img src="${currentDocImg}" style="max-height:90px;border-radius:8px;border:1px solid #cbd5e1;"><button type="button" onclick="clearDocImg()" style="position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;">✕</button></div>`;
                     
                                         const promptTxt = `أنت مساعد محاسب مستودع إطارات. اقرأ صورة المستند وأعد JSON فقط بدون أي نص إضافي بهذا الشكل الدقيق:
 {"dir":"OUT أو IN","cat":"تجزئة أو أمر شراء أو تحويل أو ضمان أو استلام وارد","ref":"رقم الفاتورة أو أمر الشراء أو البوليصة","client":"اسم العميل حسب القواعد","items":[{"size":"المقاس مثل 205R16 أو 225/95/16","brand":"انقل اسم الماركة مع الرمز المطبوع بدقة مثل: هان مكس كلاسك أو هان مكس HX05 أو هان مكس MIX-200 أو بلاك فاير أو واندا أو سنتارا","year":2026,"qty":1}]}
