@@ -437,7 +437,7 @@ function updateAutoLists(){
             if(!key){ setCustodyApiKey(); key = localStorage.getItem('gemini_key') || ''; if(!key) return; }
             const st = document.getElementById('aiDocStatus');
             st.textContent = '⏳ جاري قراءة المستند بالذكاء الاصطناعي...';
-            handleDocImg(inp);
+    
             const reader = new FileReader();
             reader.onload = async e => {
                 try {
