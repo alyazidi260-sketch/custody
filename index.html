@@ -486,16 +486,16 @@ function updateAutoLists(){
                     
                     
                     
-                    let data = null;
+                        let data = null;
                     for(const mdl of models){
                         const res = await fetch(`https://${host}/v1beta/models/${mdl}:generateContent?key=${encodeURIComponent(key)}`, {
                             method: 'POST', headers: {'Content-Type':'application/json'},
-                        body: JSON.stringify({ contents: [{ parts: [{ text: promptTxt }, { inline_data: { mime_type: f.type || 'image/jpeg', data: b64 } }] }], generationConfig: { responseMimeType: "application/json" } })
-                            
-                    
+                            body: JSON.stringify({ contents: [{ parts: [{ text: promptTxt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }], generationConfig: { responseMimeType: "application/json" } })
+                        });
                         data = await res.json();
                         if(!data.error) break;
                     }
+
 
                     
                     if(data.error) throw new Error(data.error.message || JSON.stringify(data.error));
