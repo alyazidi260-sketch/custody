@@ -492,7 +492,7 @@ function updateAutoLists(){
                             method: 'POST', headers: {'Content-Type':'application/json'},
                         body: JSON.stringify({ contents: [{ parts: [{ text: promptTxt }, { inline_data: { mime_type: f.type || 'image/jpeg', data: b64 } }] }], generationConfig: { responseMimeType: "application/json" } })
                             
-                        });
+                    
                         data = await res.json();
                         if(!data.error) break;
                     }
