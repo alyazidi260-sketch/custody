@@ -2392,7 +2392,8 @@ async function scanVoucherAI(inp) {
 4. المقاس (size): استخرجه بدقة حتى لو كان مختصراً مثل 175/13 أو 750R16 أو 265/65/17 بدون رموز الحمل.
 5. الماركة (brand): اقرأها سواء مطبوعة أو بخط اليد (مثل: بلاك فاير، ريدانز، اركرون، واندا، سيف ريتش، هان مكس كلاسك، هان مكس HX05، هان مكس HX02، هان مكس HX21، هان مكس ايكو، سنتارا، تيانفو، ميمبات، هايدا، سكاي فاير، ترانيجل، ديستون، مرشال). وفي واندا للمقاسات الأربعة المتكررة (245/75/16، 265/70/16، 265/65/17، 275/70/16): كود 82 أو 87 = "واندا دعسة"، كود 86 = "واندا ناعم"، وغير ذلك = "واندا".`;
 
-            const raw = await callVisionWithFallback(compressed, promptText, _aiAbort.signal);
+            const raw = await callVisionWithFallback(compressed, promptText, __aiAbort.signal);
+        
             const parsed = extractJsonFromAiText(raw);
             if (!Array.isArray(parsed.items) && parsed.size) {
                 parsed.items = [{ size: parsed.size, brand: parsed.brand || '', year: parsed.year || 2026, qty: parsed.qty || 1 }];
@@ -2419,7 +2420,8 @@ async function scanVoucherAI(inp) {
         if (e?.name === 'AbortError') {
             setAiDocStatus('⏱️ انتهت مهلة القراءة — راجع وأدخل البيانات يدوياً في النافذة.', true);
         } else {
-            setAiDocStatus('⚠️ تعذر قراءة المستند تلقائياً: ' + (e?.message || e), true);
+                        setAiDocStatus(`⚠️ خطأ AI: ${e?.message || 'تحقق من المفتاح أو الإنترنت'}`);
+            
         }
         showToast('راجع البيانات يدوياً ⚠️');
     } finally {
