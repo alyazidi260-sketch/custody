@@ -2094,7 +2094,8 @@ const fixedModels = [
                 const dynamicModels = listData.models
                     .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
                     .map(m => String(m.name || '').replace(/^models\//, ''))
-                    .filter(name => /gemini.*flash/i.test(name));
+                                    .filter(name => /gemini.*flash/i.test(name) && !/tts|audio|image|exp/i.test(name));
+                
 
                 for (const model of dynamicModels) {
                     try {
