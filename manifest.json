@@ -1,6 +1,7 @@
 {
   "name": "شركة الإطار الأول - السندات والمخزون",
   "short_name": "الإطار الأول",
+  "description": "النظام المدموج للسندات والمخزون والجرد - شركة الإطار الأول المحدودة",
   "start_url": "/custody/",
   "scope": "/custody/",
   "display": "standalone",
@@ -9,9 +10,15 @@
   "theme_color": "#0f2342",
   "icons": [
     {
-      "src": "5467a47512503bb326d4bad61807b36966034809.jpeg",
+      "src": "images%20(1).png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "images%20(1).png",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
