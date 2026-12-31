@@ -2426,7 +2426,8 @@ async function scanVoucherAI(inp) {
         if (e?.name === 'AbortError') {
             setAiDocStatus('⏱️ انتهت مهلة القراءة — راجع وأدخل البيانات يدوياً في النافذة.', true);
         } else {
-                        setAiDocStatus(`⚠️ خطأ AI: ${e?.message || 'تحقق من المفتاح أو الإنترنت'}`);
+                    setAiDocStatus('⚠️ خطأ AI: ' + (e?.message || 'تحقق من المفتاح أو الإنترنت'), true);
+                    
             
         }
         showToast('راجع البيانات يدوياً ⚠️');
