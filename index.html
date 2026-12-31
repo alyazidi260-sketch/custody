@@ -8,11 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>
-const s = document.createElement('script');
-s.src = ['https:', '', 'cdn.jsdelivr.net', 'npm', '@supabase', 'supabase-js@2'].join('/');
-document.head.appendChild(s);
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
 --bg: #f3f5f8;
@@ -81,7 +77,13 @@ pointer-events: none;
 100% { box-shadow: 0 0 0 12px rgba(200, 162, 74, 0); }
 }
 ​/* Enhanced Login Gate */
-.login-wrap { min-height: 92vh; display: flex; align-items: center; justify-content: center; padding: 8px; }
+.login-wrap {
+min-height: 92vh;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 8px;
+}
 .login-shell {
 width: 100%;
 max-width: 460px;
@@ -139,9 +141,12 @@ flex-shrink: 0;
 .login-hero h2 { font-size: 22px; font-weight: 800; line-height: 1.25; }
 .login-hero .comp { font-size: 13px; color: var(--gold-border); font-weight: 700; }
 .login-hero p { font-size: 12.5px; color: rgba(255,255,255,0.88); line-height: 1.65; margin-top: 6px; }
-.login-box { padding: 22px 20px 24px; text-align: right; }
+.login-box { padding: 22px 18px 24px; text-align: right; }
 .login-box input {
+display: block;
 width: 100%;
+max-width: 100%;
+box-sizing: border-box;
 padding: 12px 14px;
 margin: 6px 0 12px;
 border: 1.5px solid #cbd5e1;
@@ -149,8 +154,29 @@ border-radius: 12px;
 font-family: inherit;
 font-size: 15px;
 background: #fff;
+color: var(--text);
+text-align: left;
+direction: ltr;
 }
-.login-box label { font-size: 12.5px; font-weight: 800; color: var(--navy); }
+.login-box input:focus {
+outline: none;
+border-color: var(--navy);
+box-shadow: 0 0 0 3px rgba(15, 35, 66, 0.12);
+}
+.login-box label {
+display: block;
+font-size: 12.5px;
+font-weight: 800;
+color: var(--navy);
+}
+#loginErr {
+min-height: 20px;
+font-size: 13px;
+margin-top: 10px;
+text-align: center;
+font-weight: 700;
+color: var(--crimson);
+}
 ​.container {
 max-width: 1000px;
 margin: 0 auto;
@@ -346,8 +372,8 @@ td { padding: 9px; border-bottom: 1px solid var(--border); text-align: center; }
 <input type="email" id="loginEmail" placeholder="name@company.com" autocomplete="username">
 <label for="loginPass">كلمة المرور</label>
 <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
-<button type="button" class="btn btn-dark ripple-host" style="width:100%;padding:13px;font-size:15px;border:1px solid var(--gold);" onclick="doLogin()">دخول للدفتر</button>
-<p id="loginErr" style="color:var(--crimson);font-size:13px;margin-top:10px;text-align:center;font-weight:700;"></p>
+<button type="button" id="loginBtn" class="btn btn-dark ripple-host" style="width:100%;padding:13px;font-size:15px;border:1px solid var(--gold);" onclick="doLogin()">دخول للدفتر</button>
+<p id="loginErr"></p>
 </div>
 </div>
 </div>
@@ -538,16 +564,19 @@ const EDIT_PIN = '613313';
 let dsMode = 'OUT';
 let dsLastRows = [];
 ​function initClient() {
+if (!window.supabase || !window.supabase.createClient) return false;
 const url = ['https:', '', 'hjfddgfryrhlkggdstnu.supabase.co'].join('/');
 const key = 'sb_publishable_hoMxNr2-auBp2SM_mlkbfA_WdYeEW-2';
-sb = window.supabase.createClient(url, key, { auth: { persistSession: false } });
+sb = window.supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } });
+return true;
 }
 ​function showSync(v) {
 document.getElementById('syncBar').style.display = v ? 'block' : 'none';
 }
 ​async function checkAuth() {
-if (!window.supabase) return setTimeout(checkAuth, 200);
-if (!sb) initClient();
+if (!window.supabase) return setTimeout(checkAuth, 250);
+if (!sb && !initClient()) return setTimeout(checkAuth, 250);
+try {
 const { data: { session } } = await sb.auth.getSession();
 if (session) {
 document.getElementById('loginScreen').style.display = 'none';
@@ -559,15 +588,52 @@ await loadLogs();
 document.getElementById('loginScreen').style.display = 'flex';
 document.getElementById('mainApp').style.display = 'none';
 }
+} catch (e) {
+const err = document.getElementById('loginErr');
+if (err) err.textContent = 'تعذر التحقق من الجلسة: ' + (e.message || e);
+}
 }
 ​async function doLogin() {
-const email = document.getElementById('loginEmail').value.trim();
-const password = document.getElementById('loginPass').value;
 const err = document.getElementById('loginErr');
-err.textContent = 'جاري التحقق...';
-const { error } = await sb.auth.signInWithPassword({ email, password });
-if (error) err.textContent = 'خطأ في البريد الإلكتروني أو كلمة المرور';
-else { err.textContent = ''; checkAuth(); }
+const btn = document.getElementById('loginBtn');
+const email = (document.getElementById('loginEmail').value || '').trim();
+const password = document.getElementById('loginPass').value || '';
+​if (!email || !password) {
+err.style.color = '#b3261e';
+err.textContent = 'أدخل البريد الإلكتروني وكلمة المرور.';
+return;
+}
+​if (!window.supabase) {
+err.style.color = '#b3261e';
+err.textContent = 'جاري تحميل الاتصال بالسحابة، انتظر لحظة ثم أعد المحاولة.';
+return;
+}
+​if (!sb && !initClient()) {
+err.style.color = '#b3261e';
+err.textContent = 'تعذر تهيئة عميل Supabase، تحقق من اتصال الإنترنت.';
+return;
+}
+​err.style.color = '#0f2342';
+err.textContent = '⏳ جاري التحقق من البيانات...';
+if (btn) btn.disabled = true;
+​try {
+const { data, error } = await sb.auth.signInWithPassword({ email, password });
+if (error) {
+err.style.color = '#b3261e';
+err.textContent = '❌ خطأ: ' + (error.message || 'البريد الإلكتروني أو كلمة المرور غير صحيحة');
+} else if (data && data.session) {
+err.textContent = '';
+await checkAuth();
+} else {
+err.style.color = '#b3261e';
+err.textContent = 'لم يتم إنشاء جلسة دخول، تأكد من تفعيل الحساب في Supabase.';
+}
+} catch (e) {
+err.style.color = '#b3261e';
+err.textContent = '⚠️ تعذر الاتصال بالخادم: ' + (e.message || e);
+} finally {
+if (btn) btn.disabled = false;
+}
 }
 ​document.addEventListener('keydown', (e) => {
 const loginScreen = document.getElementById('loginScreen');
@@ -580,7 +646,7 @@ doLogin();
 }
 });
 ​async function doLogout() {
-await sb.auth.signOut();
+if (sb) await sb.auth.signOut();
 checkAuth();
 }
 ​function setDir(dir) {
