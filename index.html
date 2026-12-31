@@ -74,6 +74,25 @@
         }
 
         /* Animations */
+
+        /* حركة دخول الشعار الأصلي من اليمين إلى الداخل + حماية التمدد الأفقي */
+        @keyframes logoSlideInRTL {
+            0% { opacity: 0; transform: translateX(42px) scale(0.92); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        .app-header::before {
+            background: url('5467a47512503bb326d4bad61807b36966034809.jpeg') center/contain no-repeat !important;
+            opacity: 0.14;
+            animation: logoSlideInRTL 0.9s cubic-bezier(0.16, 1, 0.3, 1) both, headerLogoWatermark 18s ease-in-out infinite alternate !important;
+        }
+        .logo-switcher-btn img, .login-logo-badge img {
+            animation: logoSlideInRTL 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .card, .voucher-badge-bar, .status-banner, input, select {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+
         @keyframes headerGradientFlow {
             0% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
@@ -1190,7 +1209,208 @@ async function doLogin() {
     try {
         const { error } = await sb.auth.signInWithPassword({ email, password });
         if (error) err.textContent = 'خطأ: ' + error.message;
-        else { err.textContent = ''; await checkAuth(); }
+        else { err.textContent = ''; await 
+// ===================== فكّ باركود ZATCA وتعبئة الفاتورة بأمان =====================
+function decodeZatcaQR(rawText) {
+    const clean = (rawText || '').trim();
+    const b64Match = clean.match(/[A-Za-z0-9+/=]{20,}/);
+    const b64 = b64Match ? b64Match[0] : clean;
+    try {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const decoder = new TextDecoder('utf-8');
+        const tags = {};
+        let offset = 0;
+        while (offset + 2 <= bytes.length) {
+            const tag = bytes[offset];
+            const len = bytes[offset + 1];
+            offset += 2;
+            if (offset + len > bytes.length) break;
+            tags[tag] = decoder.decode(bytes.slice(offset, offset + len));
+            offset += len;
+        }
+        if (tags[1] || tags[2] || tags[3] || tags[4]) {
+            return {
+                sellerName: tags[1] || '',
+                vatNumber: tags[2] || '',
+                timestamp: tags[3] || '',
+                totalWithVat: tags[4] || '',
+                vatAmount: tags[5] || '',
+                raw: clean
+            };
+        }
+    } catch (_) {}
+    return { raw: clean };
+}
+
+function applyInvoiceDataToForm(data = {}) {
+    const clientInput = document.getElementById('vClient');
+    const refInput = document.getElementById('vRef');
+    if (clientInput && data.sellerName && !clientInput.value.trim()) {
+        clientInput.value = data.sellerName.trim();
+    }
+    if (refInput) {
+        const candidate = (data.invoiceNumber || data.vatNumber || '').trim();
+        if (candidate && candidate.length <= 40) {
+            refInput.value = candidate;
+        }
+    }
+    if (Array.isArray(data.items) && data.items.length) {
+        voucherItems = data.items.map(it => ({
+            size: normSize(it.size),
+            brand: normBrand(it.brand, it.size),
+            year: Number(it.year) || 2026,
+            qty: Number(it.qty) || 1
+        }));
+        renderVoucherItems();
+    }
+}
+
+// ===================== ضغط الصور وتحرير الكاميرا ومنع التعليق =====================
+function stopCameraStream() {
+    if (scannerTimer) { clearInterval(scannerTimer); scannerTimer = null; }
+    if (scannerStream) { scannerStream.getTracks().forEach(t => t.stop()); scannerStream = null; }
+}
+
+async function compressImageFile(file, maxWidth = 1280, quality = 0.78) {
+    try {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, maxWidth / bitmap.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close?.();
+        return await new Promise(resolve => canvas.toBlob(b => resolve(b || file), 'image/jpeg', quality));
+    } catch (_) {
+        return file;
+    }
+}
+
+async function callVisionWithFallback(blob, promptText, signal) {
+    const mode = localStorage.getItem('ai_provider_mode') || 'auto';
+    const gemKey = (localStorage.getItem('gemini_key') || localStorage.getItem('gemini_inv_key') || '').trim();
+    const orKey = (localStorage.getItem('openrouter_key') || '').trim();
+
+    const base64 = await new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(String(r.result || '').split(',')[1] || '');
+        r.onerror = rej;
+        r.readAsDataURL(blob);
+    });
+
+    const tryGemini = async () => {
+        if (!gemKey) throw new Error('مفتاح Gemini غير مضبوط');
+        const host = ['generativelanguage', 'googleapis', 'com'].join('.');
+        const resp = await fetch(`https://${host}/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(gemKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal,
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: promptText }, { inline_data: { mime_type: blob.type || 'image/jpeg', data: base64 } }] }]
+            })
+        });
+        const data = await resp.json();
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    };
+
+    const tryOpenRouter = async () => {
+        if (!orKey) throw new Error('مفتاح OpenRouter غير مضبوط');
+        const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${orKey}` },
+            signal,
+            body: JSON.stringify({
+                model: 'google/gemini-2.5-flash-lite',
+                messages: [{
+                    role: 'user',
+                    content: [
+                        { type: 'text', text: promptText },
+                        { type: 'image_url', image_url: { url: `data:${blob.type || 'image/jpeg'};base64,${base64}` } }
+                    ]
+                }]
+            })
+        });
+        const data = await resp.json();
+        return data?.choices?.[0]?.message?.content || '';
+    };
+
+    if (mode === 'gemini') return await tryGemini();
+    if (mode === 'openrouter') return await tryOpenRouter();
+    try {
+        return await tryGemini();
+    } catch (e) {
+        if (signal?.aborted) throw e;
+        return await tryOpenRouter();
+    }
+}
+
+// Override applyVoucherBarcode with ZATCA TLV/Base64 support
+const _origApplyVoucherBarcode = applyVoucherBarcode;
+applyVoucherBarcode = function() {
+    const val = (document.getElementById('voucherBarcodeInput')?.value || '').trim();
+    if (!val) return showToast('أدخل رقم الفاتورة أو امسح الباركود أولاً');
+    const parsed = decodeZatcaQR(val);
+    if (parsed.vatNumber || parsed.sellerName) {
+        applyInvoiceDataToForm({
+            sellerName: parsed.sellerName,
+            invoiceNumber: parsed.vatNumber ? `VAT-${parsed.vatNumber}` : ''
+        });
+        document.getElementById('voucherBarcodeInput').value = '';
+        showToast('تم فك باركود ZATCA وتعبئة الفاتورة ✅');
+        return;
+    }
+    if (val.length > 60 && /^[A-Za-z0-9+/=]+$/.test(val)) {
+        document.getElementById('voucherBarcodeInput').value = '';
+        showToast('تم تجاهل نص Base64 الطويل من حقل المرجع ⚠️');
+        return;
+    }
+    _origApplyVoucherBarcode();
+};
+
+// Override scanVoucherAI with compression, timeout, fallback & cleanup
+scanVoucherAI = async function(inp) {
+    const f = inp.files?.[0];
+    if (!f) return;
+    const st = document.getElementById('aiDocStatus');
+    const gemKey = (localStorage.getItem('gemini_key') || '').trim();
+    const orKey = (localStorage.getItem('openrouter_key') || '').trim();
+    if (!gemKey && !orKey) { setCustodyApiKey(); inp.value = ''; return; }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 25000);
+    st.textContent = '⚡ جاري قراءة المستند...';
+    try {
+        const compressed = await compressImageFile(f);
+        const promptText = 'استخرج JSON فقط: {"dir":"OUT","ref":"","client":"","items":[{"size":"","brand":"","year":2026,"qty":1}]}';
+        const raw = await callVisionWithFallback(compressed, promptText, controller.signal);
+        const sIdx = raw.indexOf('{'), eIdx = raw.lastIndexOf('}');
+        if (sIdx !== -1 && eIdx !== -1) {
+            const parsed = JSON.parse(raw.slice(sIdx, eIdx + 1));
+            if (parsed.dir === 'IN') setDir('IN'); else setDir('OUT');
+            applyInvoiceDataToForm({
+                sellerName: parsed.client || '',
+                invoiceNumber: parsed.ref || '',
+                items: Array.isArray(parsed.items) ? parsed.items : []
+            });
+            st.textContent = '✅ تمت قراءة وإدراج البيانات بنجاح!';
+        } else {
+            st.textContent = '⚠️ لم يتم التعرف على حقول واضحة في المستند';
+        }
+    } catch (e) {
+        st.textContent = e?.name === 'AbortError'
+            ? '⏱️ انتهت مهلة القراءة، أعد المحاولة أو استخدم الباركود'
+            : '⚠️ خطأ في القراءة: ' + (e?.message || e);
+    } finally {
+        clearTimeout(timer);
+        stopCameraStream();
+        inp.value = '';
+    }
+};
+
+checkAuth(); }
     } catch (e) {
         err.textContent = 'تعذر الاتصال بالسيرفر: ' + (e?.message || e);
     } finally {
