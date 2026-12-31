@@ -2073,8 +2073,7 @@ const fixedModels = [
             try {
                 return await tryGeminiModel(model);
             } catch (e) {
-                if (e?.name === 'AbortError') throw e;
-                lastErr = e;
+            
                     if (e?.name === 'AbortError') throw e;
                 lastErr = e;
                 continue;
