@@ -2030,11 +2030,11 @@ async function callVisionWithFallback(blob, promptText, signal) {
 
     const callGemini = async () => {
         if (!keys.gemini) throw new Error('مفتاح Gemini غير مضبوط');
-
+    
         const fixedModels = [
-            'gemini-2.5-flash-lite',
-            'gemini-2.5-flash'
+            'gemini-3.5-flash-lite'
         ];
+        
         
 
         let lastErr = null;
