@@ -337,10 +337,10 @@
         </div>
     </div>
 
-    <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:12px;margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:12px;margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-start;">
         <b style="font-size:13px;">📅 فلتر الفترة:</b>
-        <span style="font-size:12px;">من:</span><input type="date" id="dateFrom" dir="ltr" style="padding:6px;border:1px solid #cbd5e1;border-radius:6px;" onchange="applyDateFilter()">
-        <span style="font-size:12px;">إلى:</span><input type="date" id="dateTo" dir="ltr" style="padding:6px;border:1px solid #cbd5e1;border-radius:6px;" onchange="applyDateFilter()">
+        <span style="font-size:12px;">من:</span><input type="date" id="dateFrom" dir="ltr" style="padding:6px;border:1px solid #cbd5e1;border-radius:6px;direction:ltr;unicode-bidi:isolate;text-align:left;" onchange="applyDateFilter()">
+        <span style="font-size:12px;">إلى:</span><input type="date" id="dateTo" dir="ltr" style="padding:6px;border:1px solid #cbd5e1;border-radius:6px;direction:ltr;unicode-bidi:isolate;text-align:left;" onchange="applyDateFilter()">
         <button class="btn btn-dark ripple-host" style="padding:6px 10px;font-size:12px;" onclick="clearDateFilter()">عرض الكل</button>
     </div>
 
