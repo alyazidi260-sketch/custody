@@ -1,738 +1,748 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0f2342">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <title>شركة الإطار الأول المحدودة | النظام المدموج (السندات + المخزون)</title>
-    <link rel="icon" type="image/jpeg" href="5467a47512503bb326d4bad61807b36966034809.jpeg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <style>
-        :root {
-            --bg: #f3f5f8;
-            --surface: #ffffff;
-            --surface-soft: #f8fafc;
-            --navy: #0f2342;
-            --navy-2: #173561;
-            --navy-soft: #e8eef6;
-            --gold: #c8a24a;
-            --gold-dark: #9a7725;
-            --gold-bg: #fbf5e6;
-            --gold-border: #e8d29c;
-            --emerald: #0e7c59;
-            --emerald-dark: #09593f;
-            --emerald-bg: #e7f5f0;
-            --emerald-border: #b6dfd0;
-            --crimson: #b3261e;
-            --crimson-dark: #871a14;
-            --crimson-bg: #fceceb;
-            --pine: #1f4733;
-            --pine-soft: #e3eee7;
-            --in-bg: #cfe2d5;
-            --in-border: #a7c9b3;
-            --out-bg: #f8c6b9;
-            --out-border: #ebb0a0;
-            --text: #162235;
-            --muted: #5d6e85;
-            --border: #dde5f0;
-            --border-strong: #c4d0e0;
-            --shadow-sm: 0 2px 8px rgba(15, 35, 66, 0.05);
-            --shadow-md: 0 10px 24px rgba(15, 35, 66, 0.08);
-            --shadow-pop: 0 14px 34px rgba(15, 35, 66, 0.18);
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f2342">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>شركة الإطار الأول المحدودة | النظام المدموج (السندات + المخزون)</title>
+<link rel="icon" type="image/jpeg" href="5467a47512503bb326d4bad61807b36966034809.jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --navy: #0f2342;
+    --navy-2: #173561;
+    --navy-soft: #e8eef6;
+    --gold: #c8a24a;
+    --gold-dark: #9a7725;
+    --gold-bg: #fbf5e6;
+    --gold-border: #e8d29c;
+    --emerald: #0e7c59;
+    --emerald-dark: #09593f;
+    --emerald-bg: #e7f5f0;
+    --emerald-border: #b6dfd0;
+    --crimson: #b3261e;
+    --crimson-dark: #871a14;
+    --crimson-bg: #fceceb;
+    --pine: #1f4733;
+    --pine-soft: #e3eee7;
+    --text: #162235;
+    --muted: #5d6e85;
+    --border: #dde5f0;
+    --border-strong: #c4d0e0;
+    --shadow-sm: 0 2px 8px rgba(15, 35, 66, 0.05);
+    --shadow-md: 0 10px 24px rgba(15, 35, 66, 0.08);
+    --shadow-pop: 0 14px 34px rgba(15, 35, 66, 0.18);
+}
 
-        body.dark-mode {
-            --bg: #0b1120;
-            --surface: #111827;
-            --surface-soft: #1e293b;
-            --navy-soft: #1e3a5f;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --border: #1e293b;
-            --border-strong: #334155;
-            --gold-bg: #2a2415;
-            --gold-border: #665022;
-            --emerald-bg: #0f2920;
-            --emerald-border: #1d5742;
-            --crimson-bg: #331615;
-        }
+body.dark-mode {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-soft: #1e293b;
+    --navy-soft: #1e3a5f;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #1e293b;
+    --border-strong: #334155;
+    --gold-bg: #2a2415;
+    --gold-border: #665022;
+    --emerald-bg: #0f2920;
+    --emerald-border: #1d5742;
+    --crimson-bg: #331615;
+}
 
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-        body {
-            font-family: 'Cairo', 'Tahoma', Arial, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            padding: 10px 10px 80px;
-            min-height: 100vh;
-            overflow-x: hidden;
-            transition: background 0.25s ease, color 0.25s ease;
-        }
+body {
+    font-family: 'Cairo', 'Tahoma', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 10px 10px 80px;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 0.25s ease, color 0.25s ease;
+}
 
-        /* Animations */
+/* ============ Animations ============ */
+@keyframes headerGradientFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+@keyframes headerShimmer {
+    0% { left: -120%; }
+    45%, 100% { left: 160%; }
+}
+@keyframes badgePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+}
+@keyframes popoverDropIn {
+    from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes logoSlideInCentered {
+    0%   { opacity: 0; transform: translate(calc(-50% + 46px), -50%) scale(0.9); }
+    100% { opacity: 0.26; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes watermarkFloat {
+    0%   { transform: rotate(0deg) scale(1); }
+    50%  { transform: rotate(9deg) scale(1.05); }
+    100% { transform: rotate(-7deg) scale(1.02); }
+}
+@keyframes watermarkFloatCentered {
+    0%   { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+    50%  { transform: translate(-50%, -50%) rotate(9deg) scale(1.05); }
+    100% { transform: translate(-50%, -50%) rotate(-7deg) scale(1.02); }
+}
 
-        /* حركة دخول الشعار الأصلي من اليمين إلى الداخل + حماية التمدد الأفقي */
-        @keyframes logoSlideInRTL {
-            0% { opacity: 0; transform: translateX(42px) scale(0.92); }
-            100% { opacity: 1; transform: translateX(0) scale(1); }
-        }
-        .app-header::before {
-            background: url('5467a47512503bb326d4bad61807b36966034809.jpeg') center/contain no-repeat !important;
-            opacity: 0.14;
-            animation: logoSlideInRTL 0.9s cubic-bezier(0.16, 1, 0.3, 1) both, headerLogoWatermark 18s ease-in-out infinite alternate !important;
-        }
-        .logo-switcher-btn img, .login-logo-badge img {
-            animation: logoSlideInRTL 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
-        }
-        .card, .voucher-badge-bar, .status-banner, input, select {
-            max-width: 100%;
-            overflow-wrap: anywhere;
-        }
+/* ============ Ripple / Fingerprint ============ */
+.ripple-host { position: relative; overflow: hidden; }
+.ripple-wave {
+    position: absolute;
+    border-radius: 50%;
+    transform: scale(0);
+    animation: fpRipple 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.6) 0%, rgba(200, 162, 74, 0.38) 52%, rgba(255, 255, 255, 0) 75%);
+    pointer-events: none;
+}
+.ripple-dark .ripple-wave {
+    background: radial-gradient(circle, rgba(15, 35, 66, 0.3) 0%, rgba(200, 162, 74, 0.25) 52%, rgba(15, 35, 66, 0) 75%);
+}
+.fp-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(200, 162, 74, 0.85);
+    transform: scale(0.15);
+    animation: fpRing 0.64s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    pointer-events: none;
+}
+@keyframes fpRipple { to { transform: scale(3.4); opacity: 0; } }
+@keyframes fpRing {
+    0% { transform: scale(0.15); opacity: 0.95; }
+    100% { transform: scale(2.8); opacity: 0; }
+}
 
-        @keyframes headerGradientFlow {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-        @keyframes headerLogoWatermark {
-            0% { transform: rotate(0deg) scale(1); }
-            100% { transform: rotate(35deg) scale(1.08); }
-        }
-        @keyframes headerShimmer {
-            0% { left: -120%; }
-            45%, 100% { left: 160%; }
-        }
-        @keyframes badgePulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.15); }
-        }
-        @keyframes popoverDropIn {
-            from { opacity: 0; transform: translateY(-6px) scale(0.96); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
+/* ============ Status banner ============ */
+.status-banner {
+    max-width: 1040px;
+    margin: 0 auto 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
+    flex-wrap: wrap;
+}
+.status-dot { color: var(--emerald); font-size: 12px; }
+.status-alert-btn {
+    background: var(--crimson-bg);
+    color: var(--crimson);
+    border: 1px solid #fecaca;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+}
+.status-sync-btn {
+    background: var(--surface-soft);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+}
 
-        /* Fingerprint-style touch ripple & expanding ring */
-        .ripple-host { position: relative; overflow: hidden; }
-        .ripple-wave {
-            position: absolute;
-            border-radius: 50%;
-            transform: scale(0);
-            animation: fpRipple 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.6) 0%, rgba(200, 162, 74, 0.38) 52%, rgba(255, 255, 255, 0) 75%);
-            pointer-events: none;
-        }
-        .ripple-dark .ripple-wave {
-            background: radial-gradient(circle, rgba(15, 35, 66, 0.3) 0%, rgba(200, 162, 74, 0.25) 52%, rgba(15, 35, 66, 0) 75%);
-        }
-        .fp-ring {
-            position: absolute;
-            border-radius: 50%;
-            border: 2px solid rgba(200, 162, 74, 0.85);
-            transform: scale(0.15);
-            animation: fpRing 0.64s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            pointer-events: none;
-        }
-        @keyframes fpRipple { to { transform: scale(3.4); opacity: 0; } }
-        @keyframes fpRing {
-            0% { transform: scale(0.15); opacity: 0.95; }
-            100% { transform: scale(2.8); opacity: 0; }
-        }
-        .tab-btn.fp-active-pulse { animation: fpTabGlow 0.45s ease; }
-        @keyframes fpTabGlow {
-            0% { box-shadow: 0 0 0 0 rgba(200, 162, 74, 0.75); }
-            100% { box-shadow: 0 0 0 12px rgba(200, 162, 74, 0); }
-        }
+.container {
+    max-width: 1040px;
+    margin: 0 auto;
+    background: var(--surface);
+    padding: 14px;
+    border-radius: 22px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+    position: relative;
+    z-index: 1;
+}
 
-        /* شريط الحالة الذكي التفاعلي */
-        .status-banner {
-            max-width: 1040px;
-            margin: 0 auto 10px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 8px 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            font-size: 11.5px;
-            font-weight: 700;
-            box-shadow: var(--shadow-sm);
-            flex-wrap: wrap;
-        }
-        .status-dot { color: var(--emerald); font-size: 12px; }
-        .status-alert-btn {
-            background: var(--crimson-bg);
-            color: var(--crimson);
-            border: 1px solid #fecaca;
-            border-radius: 999px;
-            padding: 4px 10px;
-            font-size: 11px;
-            font-weight: 800;
-            cursor: pointer;
-            font-family: inherit;
-        }
-        .status-sync-btn {
-            background: var(--surface-soft);
-            color: var(--text);
-            border: 1px solid var(--border-strong);
-            border-radius: 999px;
-            padding: 4px 10px;
-            font-size: 11px;
-            font-weight: 800;
-            cursor: pointer;
-            font-family: inherit;
-        }
+/* ============ Header ============ */
+.app-header {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0b1930 0%, var(--navy) 40%, #1d4275 75%, #0f2342 100%);
+    background-size: 260% 260%;
+    animation: headerGradientFlow 12s ease infinite;
+    color: #fff;
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 14px;
+    border-bottom: 3px solid var(--gold);
+    box-shadow: 0 12px 28px rgba(15, 35, 66, 0.25);
+}
+.app-header::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
+    animation: headerShimmer 7s ease-in-out infinite;
+    pointer-events: none;
+}
+.app-header > *:not(.header-watermark) { position: relative; z-index: 1; }
 
-        .container {
-            max-width: 1040px;
-            margin: 0 auto;
-            background: var(--surface);
-            padding: 14px;
-            border-radius: 22px;
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow-md);
-            position: relative;
-            z-index: 1;
-        }
+/* الشعار المتحرك في منتصف الهيدر — شفاف وصافي */
+.header-watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: clamp(112px, 38vw, 190px);
+    height: clamp(112px, 38vw, 190px);
+    transform: translate(-50%, -50%);
+    background: var(--logo-pure-blue, url('5467a47512503bb326d4bad61807b36966034809.jpeg')) center / contain no-repeat;
+    background-color: transparent;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    filter: drop-shadow(0 0 14px rgba(200, 162, 74, 0.22));
+    transition: opacity 0.5s ease;
+}
+body.logo-ready .header-watermark {
+    animation: logoSlideInCentered 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.header-watermark::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    animation: watermarkFloat 16s ease-in-out infinite alternate;
+}
 
-        /* الهيدر الأزرق المتحرك */
-        .app-header {
-            position: relative;
-            overflow: hidden;
-            background: linear-gradient(135deg, #0b1930 0%, var(--navy) 40%, #1d4275 75%, #0f2342 100%);
-            background-size: 260% 260%;
-            animation: headerGradientFlow 12s ease infinite;
-            color: #fff;
-            border-radius: 20px;
-            padding: 16px;
-            margin-bottom: 14px;
-            border-bottom: 3px solid var(--gold);
-            box-shadow: 0 12px 28px rgba(15, 35, 66, 0.25);
-        }
-        .app-header::before {
-            content: '1st Tire Co.';
-            position: absolute;
-            width: 190px;
-            height: 190px;
-            border-radius: 50%;
-            border: 14px dashed rgba(255, 255, 255, 0.08);
-            box-shadow: inset 0 0 0 10px rgba(255, 255, 255, 0.04);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: rgba(255, 255, 255, 0.08);
-            font-size: 16px;
-            font-weight: 800;
-            letter-spacing: 1px;
-            top: -50px;
-            left: -45px;
-            animation: headerLogoWatermark 18s ease-in-out infinite alternate;
-            pointer-events: none;
-        }
-        .app-header::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -120%;
-            width: 60%;
-            height: 100%;
-            background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
-            animation: headerShimmer 7s ease-in-out infinite;
-            pointer-events: none;
-        }
-        .app-header > * { position: relative; z-index: 1; }
+.header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+.header-titles { flex: 1; text-align: right; }
+.company-sub { font-size: 12px; color: var(--gold); font-weight: 800; }
+.app-title { font-size: 20px; font-weight: 800; margin: 2px 0; line-height: 1.25; }
+.app-desc { font-size: 11.5px; color: #cbd5e1; }
 
-        .header-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-        .header-titles { flex: 1; text-align: right; }
-        .company-sub { font-size: 12px; color: var(--gold); font-weight: 800; }
-        .app-title { font-size: 20px; font-weight: 800; margin: 2px 0; line-height: 1.25; }
-        .app-desc { font-size: 11.5px; color: #cbd5e1; }
+.logo-switcher-wrap {
+    position: relative;
+    flex-shrink: 0;
+    overflow: visible;
+}
+.logo-switcher-btn {
+    position: relative;
+    width: 78px;
+    height: 78px;
+    border-radius: 16px;
+    background: rgba(11, 25, 48, 0.35);
+    border: 2px solid var(--gold);
+    color: #fff;
+    font-weight: 800;
+    font-size: 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    font-family: inherit;
+    padding: 3px;
+    overflow: hidden;
+    backdrop-filter: blur(4px);
+}
+.logo-switcher-btn img {
+    width: 100%;
+    height: 50px;
+    object-fit: contain;
+    background: transparent;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.4));
+}
+.logo-switch-hint {
+    font-size: 9.5px;
+    color: var(--gold);
+    font-weight: 800;
+    line-height: 1;
+    margin-top: 2px;
+}
+.alert-badge {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    background: var(--crimson);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    z-index: 10;
+    pointer-events: none;
+    animation: badgePulse 2s ease-in-out infinite;
+    box-shadow: 0 3px 8px rgba(179, 38, 30, 0.45);
+}
 
-        /* حاوية الشعار لإظهار شارة النواقص الحمراء كاملة فوق الزاوية دون قص */
-        .logo-switcher-wrap {
-            position: relative;
-            flex-shrink: 0;
-            overflow: visible;
-        }
-        .logo-switcher-btn {
-            position: relative;
-            width: 72px;
-            height: 72px;
-            border-radius: 16px;
-            background: #fff;
-            border: 2px solid var(--gold);
-            color: var(--navy);
-            font-weight: 800;
-            font-size: 10px;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 6px 16px rgba(0,0,0,0.25);
-            font-family: inherit;
-            padding: 3px;
-            overflow: hidden;
-        }
-        .logo-switcher-btn img {
-            width: 100%;
-            height: 46px;
-            object-fit: contain;
-            border-radius: 8px;
-        }
-        .logo-switch-hint {
-            font-size: 9.5px;
-            color: var(--gold-dark);
-            font-weight: 800;
-            line-height: 1;
-            margin-top: 2px;
-        }
-        .alert-badge {
-            position: absolute;
-            top: -7px;
-            right: -7px;
-            background: var(--crimson);
-            color: #fff;
-            font-size: 10.5px;
-            font-weight: 800;
-            min-width: 22px;
-            height: 22px;
-            padding: 0 5px;
-            border-radius: 999px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px solid #fff;
-            z-index: 10;
-            pointer-events: none;
-            animation: badgePulse 2s ease-in-out infinite;
-            box-shadow: 0 3px 8px rgba(179, 38, 30, 0.45);
-        }
+.header-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.hdr-btn {
+    padding: 10px 6px;
+    border-radius: 12px;
+    border: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+    transition: transform 0.12s;
+}
+.hdr-btn:active { transform: scale(0.95); }
+.hdr-excel { background: linear-gradient(135deg, #059669, #047857); }
+.hdr-stock { background: linear-gradient(135deg, #d97706, #b45309); }
+.hdr-exit { background: linear-gradient(135deg, #b91c1c, #991b1b); }
 
-        .header-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .hdr-btn {
-            padding: 10px 6px;
-            border-radius: 12px;
-            border: none;
-            font-family: inherit;
-            font-size: 12.5px;
-            font-weight: 800;
-            color: #fff;
-            cursor: pointer;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.18);
-            transition: transform 0.12s;
-        }
-        .hdr-btn:active { transform: scale(0.95); }
-        .hdr-excel { background: linear-gradient(135deg, #059669, #047857); }
-        .hdr-stock { background: linear-gradient(135deg, #d97706, #b45309); }
-        .hdr-exit { background: linear-gradient(135deg, #b91c1c, #991b1b); }
+/* ============ KPIs ============ */
+.kpi-grid, .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+}
+@media (min-width: 780px) {
+    .kpi-grid, .stats-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.kpi-card, .stat-box {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    text-align: center;
+}
+.kpi-title, .stat-box span { font-size: 11.5px; font-weight: 800; color: var(--muted); display: block; }
+.kpi-val, .stat-box b { font-size: 24px; font-weight: 800; direction: ltr; margin-top: 4px; display: block; }
+.k-count .kpi-val { color: var(--navy); }
+body.dark-mode .k-count .kpi-val { color: #e2e8f0; }
+.k-in .kpi-val { color: var(--emerald); }
+.k-out .kpi-val { color: var(--crimson); }
+.k-net .kpi-val { color: var(--gold-dark); }
+.stat-box.in { background: var(--emerald-bg); border-color: var(--emerald-border); }
+.stat-box.out { background: var(--crimson-bg); border-color: #fecaca; }
+.stat-box.net { background: var(--navy); border-color: var(--gold); color: #fff; }
+.stat-box.net span { color: #e2e8f0; }
+.stat-box.net b { color: #fff; }
 
-        /* بطاقات الإحصائيات */
-        .kpi-grid, .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-        @media (min-width: 780px) {
-            .kpi-grid, .stats-grid { grid-template-columns: repeat(4, 1fr); }
-        }
-        .kpi-card, .stat-box {
-            background: var(--surface);
-            border: 1.5px solid var(--border);
-            border-radius: 16px;
-            padding: 12px 14px;
-            box-shadow: var(--shadow-sm);
-            cursor: pointer;
-            text-align: center;
-        }
-        .kpi-title, .stat-box span { font-size: 11.5px; font-weight: 800; color: var(--muted); display: block; }
-        .kpi-val, .stat-box b { font-size: 24px; font-weight: 800; direction: ltr; margin-top: 4px; display: block; }
-        .k-count .kpi-val { color: var(--navy); }
-        body.dark-mode .k-count .kpi-val { color: #e2e8f0; }
-        .k-in .kpi-val { color: var(--emerald); }
-        .k-out .kpi-val { color: var(--crimson); }
-        .k-net .kpi-val { color: var(--gold-dark); }
-        .stat-box.in { background: var(--emerald-bg); border-color: var(--emerald-border); }
-        .stat-box.out { background: var(--crimson-bg); border-color: #fecaca; }
-        .stat-box.net { background: var(--navy); border-color: var(--gold); color: #fff; }
-        .stat-box.net span { color: #e2e8f0; }
-        .stat-box.net b { color: #fff; }
+/* ============ Date filter ============ */
+.date-bar {
+    background: var(--surface-soft);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+}
+.date-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    min-width: 118px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 5px 6px;
+}
+.date-group label { font-size: 10.5px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.date-group input[type="date"] {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    width: 100%;
+    min-width: 0;
+    outline: none;
+    font-family: inherit;
+    direction: ltr;
+}
+.btn-all {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+    flex-shrink: 0;
+}
 
-        /* فلتر التاريخ الأفقي */
-        .date-bar {
-            background: var(--surface-soft);
-            border: 1px solid var(--border-strong);
-            border-radius: 14px;
-            padding: 8px 10px;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: nowrap;
-            overflow-x: auto;
-        }
-        .date-group {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            flex: 1;
-            min-width: 118px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 5px 6px;
-        }
-        .date-group label { font-size: 10.5px; font-weight: 800; color: var(--muted); white-space: nowrap; }
-        .date-group input[type="date"] {
-            border: none;
-            background: transparent;
-            color: var(--text);
-            font-size: 11px;
-            font-weight: 700;
-            width: 100%;
-            min-width: 0;
-            outline: none;
-            font-family: inherit;
-            direction: ltr;
-        }
-        .btn-all {
-            background: var(--navy);
-            color: #fff;
-            border: none;
-            border-radius: 10px;
-            padding: 8px 12px;
-            font-size: 11.5px;
-            font-weight: 800;
-            cursor: pointer;
-            white-space: nowrap;
-            font-family: inherit;
-            flex-shrink: 0;
-        }
+/* ============ Tabs ============ */
+.tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    background: var(--surface-soft);
+    padding: 8px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+}
+.tab-btn {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease;
+}
+.tab-btn:active { transform: scale(0.96); }
+.tab-btn.active { background: var(--navy); color: #fff; border-color: var(--gold); box-shadow: 0 4px 12px rgba(15, 35, 66, 0.22); }
+#tabBtnDaySearch { grid-column: 1 / -1; background: var(--gold-bg); border-color: var(--gold-border); color: var(--text); }
+#tabBtnDaySearch.active { background: var(--navy); color: #fff; border-color: var(--gold); }
 
-        /* التبويبات */
-        .tabs {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-            background: var(--surface-soft);
-            padding: 8px;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-            margin-bottom: 14px;
-        }
-        .tab-btn {
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 11px 8px;
-            background: var(--surface);
-            color: var(--text);
-            font-family: inherit;
-            font-size: 12.5px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease;
-        }
-        .tab-btn:active { transform: scale(0.96); }
-        .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--gold); box-shadow: 0 4px 12px rgba(15, 35, 66, 0.22); }
-        #tabBtnDaySearch { grid-column: 1 / -1; background: var(--gold-bg); border-color: var(--gold-border); color: var(--text); }
-        #tabBtnDaySearch.active { background: var(--navy); color: #fff; border-color: var(--gold); }
+.inv-tabs {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    -webkit-overflow-scrolling: touch;
+}
+.inv-tab-btn {
+    flex: 1 0 auto;
+    background: var(--surface-soft);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 8px 13px;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text);
+    white-space: nowrap;
+    font-family: inherit;
+}
+.inv-tab-btn.active { background: var(--navy); color: #fff; border-color: var(--gold); }
 
-        .inv-tabs {
-            display: flex;
-            gap: 7px;
-            overflow-x: auto;
-            padding-bottom: 4px;
-            margin-bottom: 12px;
-            -webkit-overflow-scrolling: touch;
-        }
-        .inv-tab-btn {
-            flex: 1 0 auto;
-            background: var(--surface-soft);
-            border: 1px solid var(--border-strong);
-            border-radius: 999px;
-            padding: 8px 13px;
-            font-weight: 800;
-            font-size: 12px;
-            cursor: pointer;
-            color: var(--text);
-            white-space: nowrap;
-            font-family: inherit;
-        }
-        .inv-tab-btn.active { background: var(--navy); color: #fff; border-color: var(--gold); }
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
 
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 12px;
-            margin-bottom: 12px;
-        }
+.voucher-badge-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+}
 
-        .voucher-badge-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 10px 14px;
-            border-radius: 14px;
-            background: var(--surface-soft);
-            border: 1px solid var(--border);
-            margin-bottom: 12px;
-            font-size: 12.5px;
-            font-weight: 800;
-        }
+.page { display: none; }
+.page.active { display: block; }
+.hidden { display: none !important; }
 
-        .page { display: none; }
-        .page.active { display: block; }
-        .hidden { display: none !important; }
+.barcode-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+.search-box, .form-group input, .form-group select, .card input, .card select {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 10px;
+    background: var(--surface-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-weight: 700;
+    outline: none;
+}
+.search-box:focus, input:focus, select:focus { border-color: var(--gold); }
 
-        .barcode-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
-        .search-box, .form-group input, .form-group select, .card input, .card select {
-            width: 100%;
-            padding: 10px 12px;
-            font-size: 13.5px;
-            border: 1.5px solid var(--border-strong);
-            border-radius: 10px;
-            background: var(--surface-soft);
-            color: var(--text);
-            font-family: inherit;
-            font-weight: 700;
-            outline: none;
-        }
-        .search-box:focus, input:focus, select:focus { border-color: var(--gold); }
+.btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+.btn-in { background: var(--emerald); }
+.btn-out { background: var(--crimson); }
+.btn-dark { background: var(--navy); }
+.btn-amber { background: #b88a32; }
+.btn-outline { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border-strong); }
+.btn-outline.active { background: var(--pine); color: #fff; border-color: var(--pine); }
 
-        .btn {
-            border: none;
-            border-radius: 10px;
-            padding: 9px 14px;
-            color: #fff;
-            font-family: inherit;
-            font-size: 12.5px;
-            font-weight: 800;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            white-space: nowrap;
-        }
-        .btn-in { background: var(--emerald); }
-        .btn-out { background: var(--crimson); }
-        .btn-dark { background: var(--navy); }
-        .btn-amber { background: #b88a32; }
-        .btn-outline { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border-strong); }
-        .btn-outline.active { background: var(--pine); color: #fff; border-color: var(--pine); }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.form-group label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 800; }
+.quick-staff { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.quick-staff button {
+    background: var(--navy-soft);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    cursor: pointer;
+    font-weight: 800;
+    font-family: inherit;
+}
 
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
-        .form-group label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 800; }
-        .quick-staff { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-        .quick-staff button {
-            background: var(--navy-soft);
-            color: var(--text);
-            border: 1px solid var(--border-strong);
-            padding: 5px 10px;
-            border-radius: 6px;
-            font-size: 11.5px;
-            cursor: pointer;
-            font-weight: 800;
-            font-family: inherit;
-        }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { background: var(--navy); color: #fff; padding: 9px 6px; text-align: center; white-space: nowrap; font-weight: 800; }
+td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: center; font-weight: 700; }
+.low-stock { background: var(--crimson-bg) !important; color: var(--crimson); font-weight: 800; }
+.badge-in { background: var(--emerald-bg); color: var(--emerald-dark); padding: 3px 8px; border-radius: 999px; font-weight: 800; font-size: 11.5px; }
+.badge-out { background: var(--gold-bg); color: var(--gold-dark); padding: 3px 8px; border-radius: 999px; font-weight: 800; font-size: 11.5px; }
+.badge-yr { background: var(--pine-soft); color: var(--pine); padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
 
-        .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
-        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-        th { background: var(--navy); color: #fff; padding: 9px 6px; text-align: center; white-space: nowrap; font-weight: 800; }
-        td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: center; font-weight: 700; }
-        .low-stock { background: var(--crimson-bg) !important; color: var(--crimson); font-weight: 800; }
-        .badge-in { background: var(--emerald-bg); color: var(--emerald-dark); padding: 3px 8px; border-radius: 999px; font-weight: 800; font-size: 11.5px; }
-        .badge-out { background: var(--gold-bg); color: var(--gold-dark); padding: 3px 8px; border-radius: 999px; font-weight: 800; font-size: 11.5px; }
-        .badge-yr { background: var(--pine-soft); color: var(--pine); padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+.day-filter-bar {
+    display: flex; align-items: center; gap: 8px; overflow-x: auto;
+    padding: 10px; margin-bottom: 10px; background: var(--surface-soft);
+    border: 1px solid var(--border-strong); border-radius: 14px;
+}
+.date-input-fix { direction: ltr; text-align: left; min-width: 138px; padding: 7px 9px; border-radius: 10px; border: 1px solid var(--border-strong); font-weight: 700; background: var(--surface); color: var(--text); }
+.chip-btn {
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+    border-radius: 10px; padding: 7px 11px; font-family: inherit; font-size: 12px; font-weight: 800;
+    white-space: nowrap; cursor: pointer; flex-shrink: 0;
+}
+.chip-btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+.chip-btn.pdf { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+.day-summary-strip {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 12px; margin-bottom: 10px; border-radius: 12px;
+    background: var(--navy-soft); border: 1px solid var(--border-strong); font-size: 12px; font-weight: 800;
+}
 
-        .day-filter-bar {
-            display: flex; align-items: center; gap: 8px; overflow-x: auto;
-            padding: 10px; margin-bottom: 10px; background: var(--surface-soft);
-            border: 1px solid var(--border-strong); border-radius: 14px;
-        }
-        .date-input-fix { direction: ltr; text-align: left; min-width: 138px; padding: 7px 9px; border-radius: 10px; border: 1px solid var(--border-strong); font-weight: 700; background: var(--surface); color: var(--text); }
-        .chip-btn {
-            border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
-            border-radius: 10px; padding: 7px 11px; font-family: inherit; font-size: 12px; font-weight: 800;
-            white-space: nowrap; cursor: pointer; flex-shrink: 0;
-        }
-        .chip-btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
-        .chip-btn.pdf { background: var(--emerald); color: #fff; border-color: var(--emerald); }
-        .day-summary-strip {
-            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-            padding: 10px 12px; margin-bottom: 10px; border-radius: 12px;
-            background: var(--navy-soft); border: 1px solid var(--border-strong); font-size: 12px; font-weight: 800;
-        }
+/* ============ Popover ============ */
+.popover-backdrop { display: none; position: fixed; inset: 0; z-index: 2600; background: rgba(11, 17, 32, 0.25); }
+.popover-backdrop.open { display: block; }
+.popover-menu {
+    position: fixed;
+    min-width: 225px;
+    max-width: calc(100vw - 24px);
+    border-radius: 16px;
+    padding: 6px;
+    z-index: 2650;
+    border: 1.5px solid var(--gold);
+    overflow: hidden;
+    background: linear-gradient(135deg, #0b1930 0%, var(--navy) 45%, #1d4275 100%);
+    background-size: 240% 240%;
+    animation: headerGradientFlow 12s ease infinite, popoverDropIn 0.2s ease-out;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+}
+.popover-logo-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 10px 7px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(200, 162, 74, 0.35);
+}
+.popover-logo-head img {
+    height: 42px;
+    width: auto;
+    max-width: 70%;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
+}
+.popover-item {
+    width: 100%; border: none; background: transparent; color: #fff;
+    text-align: right; padding: 10px 12px; border-radius: 11px; cursor: pointer;
+    display: flex; flex-direction: column; gap: 2px; font-family: inherit;
+}
+.popover-item:hover, .popover-item:active { background: rgba(255, 255, 255, 0.14); }
+.popover-item-title { font-size: 12.5px; font-weight: 800; }
+.popover-item-sub { font-size: 10.5px; color: #cbd5e1; }
 
-        /* القوائم المنبثقة الموحدة (Popover) بنفس تصميم الهيدر المتحرك */
-        .popover-backdrop { display: none; position: fixed; inset: 0; z-index: 2600; background: rgba(11, 17, 32, 0.25); }
-        .popover-backdrop.open { display: block; }
-        .popover-menu {
-            position: fixed;
-            min-width: 225px;
-            max-width: calc(100vw - 24px);
-            border-radius: 16px;
-            padding: 6px;
-            z-index: 2650;
-            border: 1.5px solid var(--gold);
-            overflow: hidden;
-            background: linear-gradient(135deg, #0b1930 0%, var(--navy) 45%, #1d4275 100%);
-            background-size: 240% 240%;
-            animation: headerGradientFlow 12s ease infinite, popoverDropIn 0.2s ease-out;
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
-        }
-        .popover-item {
-            width: 100%; border: none; background: transparent; color: #fff;
-            text-align: right; padding: 10px 12px; border-radius: 11px; cursor: pointer;
-            display: flex; flex-direction: column; gap: 2px; font-family: inherit;
-        }
-        .popover-item:hover, .popover-item:active { background: rgba(255, 255, 255, 0.14); }
-        .popover-item-title { font-size: 12.5px; font-weight: 800; }
-        .popover-item-sub { font-size: 10.5px; color: #cbd5e1; }
+/* ============ Login ============ */
+.login-wrap { min-height: 92vh; display: flex; align-items: center; justify-content: center; padding: 14px; }
+.login-card {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 400px;
+    padding: 26px 20px;
+    border-radius: 22px;
+    border: 1.5px solid var(--gold);
+    background: linear-gradient(135deg, #0b1930 0%, var(--navy) 40%, #1d4275 75%, #0f2342 100%);
+    background-size: 260% 260%;
+    animation: headerGradientFlow 12s ease infinite, popoverDropIn 0.28s ease-out;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.48);
+    color: #fff;
+    text-align: center;
+}
+.login-card::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: clamp(120px, 44vw, 190px);
+    height: clamp(120px, 44vw, 190px);
+    transform: translate(-50%, -50%);
+    background: var(--logo-pure-blue, url('5467a47512503bb326d4bad61807b36966034809.jpeg')) center / contain no-repeat;
+    background-color: transparent;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+    z-index: 0;
+}
+body.logo-ready .login-card::before {
+    opacity: 0.16;
+    animation: watermarkFloatCentered 18s ease-in-out infinite alternate;
+}
+.login-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
+    animation: headerShimmer 7s ease-in-out infinite;
+    pointer-events: none;
+}
+.login-card > * { position: relative; z-index: 1; }
+.login-logo-badge {
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 10px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid var(--gold);
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    backdrop-filter: blur(4px);
+}
+.login-logo-badge img { width: 100%; height: 100%; object-fit: contain; background: transparent; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.4)); }
+.login-field {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    outline: none;
+    direction: ltr;
+    text-align: left;
+}
+.login-field::placeholder { color: rgba(255, 255, 255, 0.65); }
+.login-field:focus { border-color: var(--gold); background: rgba(255, 255, 255, 0.18); }
 
-        /* شاشة تسجيل الدخول بنفس تصميم الهيدر المتحرك */
-        .login-wrap { min-height: 92vh; display: flex; align-items: center; justify-content: center; padding: 14px; }
-        .login-card {
-            position: relative;
-            overflow: hidden;
-            width: 100%;
-            max-width: 400px;
-            padding: 26px 20px;
-            border-radius: 22px;
-            border: 1.5px solid var(--gold);
-            background: linear-gradient(135deg, #0b1930 0%, var(--navy) 40%, #1d4275 75%, #0f2342 100%);
-            background-size: 260% 260%;
-            animation: headerGradientFlow 12s ease infinite, popoverDropIn 0.28s ease-out;
-            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.48);
-            color: #fff;
-            text-align: center;
-        }
-        .login-card::before {
-            content: '1st Tire Co.';
-            position: absolute;
-            width: 190px;
-            height: 190px;
-            border-radius: 50%;
-            border: 14px dashed rgba(255, 255, 255, 0.08);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: rgba(255, 255, 255, 0.08);
-            font-size: 15px;
-            font-weight: 800;
-            top: -45px;
-            left: -40px;
-            animation: headerLogoWatermark 18s ease-in-out infinite alternate;
-            pointer-events: none;
-        }
-        .login-card::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -120%;
-            width: 60%;
-            height: 100%;
-            background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
-            animation: headerShimmer 7s ease-in-out infinite;
-            pointer-events: none;
-        }
-        .login-card > * { position: relative; z-index: 1; }
-        .login-logo-badge {
-            width: 72px;
-            height: 72px;
-            margin: 0 auto 10px;
-            border-radius: 16px;
-            background: #fff;
-            border: 2px solid var(--gold);
-            padding: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-        .login-logo-badge img { width: 100%; height: 100%; object-fit: contain; }
-        .login-field {
-            width: 100%;
-            padding: 12px 14px;
-            margin-bottom: 12px;
-            border-radius: 12px;
-            border: 1.5px solid rgba(255, 255, 255, 0.25);
-            background: rgba(255, 255, 255, 0.12);
-            color: #fff;
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 700;
-            outline: none;
-            direction: ltr;
-            text-align: left;
-        }
-        .login-field::placeholder { color: rgba(255, 255, 255, 0.65); }
-        .login-field:focus { border-color: var(--gold); background: rgba(255, 255, 255, 0.18); }
+/* ============ Modals ============ */
+.modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(11, 17, 32, 0.78);
+    z-index: 3000; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.scanner-box {
+    background: var(--surface); color: var(--text); border-radius: 18px;
+    padding: 18px; width: 100%; max-width: 350px; text-align: center; border: 1.5px solid var(--gold);
+}
+.scanner-frame {
+    height: 180px; border-radius: 14px; margin: 12px 0; background: #0f172a;
+    border: 2px dashed var(--gold); display: flex; align-items: center; justify-content: center;
+    color: #e2e8f0; font-size: 13px; font-weight: 700; overflow: hidden; position: relative;
+}
+.scanner-frame video { width: 100%; height: 100%; object-fit: cover; }
 
-        /* نافذة ماسح الباركود والتصدير */
-        .modal-overlay {
-            display: none; position: fixed; inset: 0; background: rgba(11, 17, 32, 0.78);
-            z-index: 3000; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(4px);
-        }
-        .modal-overlay.open { display: flex; }
-        .scanner-box {
-            background: var(--surface); color: var(--text); border-radius: 18px;
-            padding: 18px; width: 100%; max-width: 350px; text-align: center; border: 1.5px solid var(--gold);
-        }
-        .scanner-frame {
-            height: 180px; border-radius: 14px; margin: 12px 0; background: #0f172a;
-            border: 2px dashed var(--gold); display: flex; align-items: center; justify-content: center;
-            color: #e2e8f0; font-size: 13px; font-weight: 700; overflow: hidden; position: relative;
-        }
-        .scanner-frame video { width: 100%; height: 100%; object-fit: cover; }
+.sync-bar {
+    position: fixed; top: 10px; left: 10px; background: var(--navy); color: #fff;
+    padding: 6px 14px; border-radius: 20px; font-size: 12px; display: none; z-index: 4000;
+    border: 1px solid var(--gold);
+}
+.toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--navy); color: #fff; border: 1px solid var(--gold);
+    padding: 10px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    z-index: 4500; display: none; white-space: nowrap; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+}
+.toast.show { display: block; }
 
-        .sync-bar {
-            position: fixed; top: 10px; left: 10px; background: var(--navy); color: #fff;
-            padding: 6px 14px; border-radius: 20px; font-size: 12px; display: none; z-index: 4000;
-            border: 1px solid var(--gold);
-        }
-        .toast {
-            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-            background: var(--navy); color: #fff; border: 1px solid var(--gold);
-            padding: 10px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
-            z-index: 4500; display: none; white-space: nowrap; box-shadow: 0 10px 24px rgba(0,0,0,0.3);
-        }
-        .toast.show { display: block; }
+details.card > summary {
+    cursor: pointer; font-weight: 800; list-style: none;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary::after { content: "▾"; font-size: 15px; color: var(--muted); transition: transform 0.2s ease; }
+details.card[open] > summary::after { transform: rotate(180deg); }
 
-        details.card > summary {
-            cursor: pointer; font-weight: 800; list-style: none;
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        }
-        details.card > summary::-webkit-details-marker { display: none; }
-        details.card > summary::after { content: "▾"; font-size: 15px; color: var(--muted); transition: transform 0.2s ease; }
-        details.card[open] > summary::after { transform: rotate(180deg); }
-
-        @media print {
-            .no-print, .status-banner, .app-header, .tabs, .date-bar { display: none !important; }
-            body { background: #fff; padding: 0; }
-            .container { box-shadow: none; border: none; padding: 0; }
-        }
-    </style>
+@media print {
+    .no-print, .status-banner, .app-header, .tabs, .date-bar { display: none !important; }
+    body { background: #fff; padding: 0; }
+    .container { box-shadow: none; border: none; padding: 0; }
+}
+</style>
 </head>
 <body>
 
 <div id="syncBar" class="sync-bar">⏳ جاري المزامنة مع السحابة...</div>
 
-<!-- شاشة تسجيل الدخول الموحدة بنفس تصميم الهيدر المتحرك -->
+<!-- شاشة تسجيل الدخول -->
 <div id="loginScreen" class="login-wrap">
     <div class="login-card">
         <div class="login-logo-badge">
@@ -752,7 +762,6 @@
 
 <!-- التطبيق الرئيسي -->
 <div id="mainApp" style="display:none;">
-    <!-- شريط الحالة الذكي التفاعلي -->
     <div class="status-banner no-print">
         <div><span class="status-dot">●</span> متصل بـ Supabase · آخر تحديث: <span id="lastSyncTime">الآن</span></div>
         <div style="display:flex;gap:6px;align-items:center;">
@@ -762,8 +771,8 @@
     </div>
 
     <div class="container">
-        <!-- الهيدر الأزرق المتحرك مع شارة النواقص الحمراء خارج زر الشعار (دون قص) -->
         <header class="app-header">
+            <div class="header-watermark" aria-hidden="true"></div>
             <div class="header-top">
                 <div class="header-titles">
                     <div class="company-sub">شركة الإطار الأول المحدودة</div>
@@ -806,7 +815,6 @@
                 </div>
             </div>
 
-            <!-- شريط فلتر التاريخ الأفقي -->
             <div class="date-bar no-print">
                 <div class="date-group">
                     <label>من</label>
@@ -819,7 +827,6 @@
                 <button type="button" class="btn-all ripple-host" onclick="clearDateFilter()">عرض الكل</button>
             </div>
 
-            <!-- التبويبات مع القوائم المنبثقة الموحدة -->
             <div class="tabs no-print">
                 <button id="tabBtnVoucher" type="button" class="tab-btn active ripple-host ripple-dark" onclick="openPopover(this, 'voucher')">✍️ تسجيل سند جديد ▾</button>
                 <button id="tabBtnIn" type="button" class="tab-btn ripple-host ripple-dark" onclick="openPopover(this, 'in')">📥 الوارد (البواليص) ▾</button>
@@ -835,7 +842,6 @@
                     <button type="button" class="btn btn-dark ripple-host" style="padding:5px 12px;font-size:12px;" onclick="openPopover(document.getElementById('tabBtnVoucher'), 'voucher')">تغيير النوع ▾</button>
                 </div>
 
-                <!-- مسح باركود الفاتورة -->
                 <div class="card">
                     <div class="barcode-row" style="margin-bottom:0;">
                         <input type="text" id="voucherBarcodeInput" placeholder="امسح باركود الفاتورة أو اكتبه هنا..." onkeydown="if(event.key==='Enter') applyVoucherBarcode()">
@@ -857,8 +863,8 @@
                             <button type="button" onclick="setCustodyApiKey()" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;font-weight:bold;">🔑 مفاتيح AI</button>
                         </div>
                     </div>
-                    <input type="file" id="aiCamInput" accept="image/*" capture="environment" style="display:none;" onchange="scanVoucherAI(this)">
-                    <input type="file" id="aiDocInput" accept="image/*" style="display:none;" onchange="scanVoucherAI(this)">
+                    <input type="file" id="aiCamInput" accept="image/*" capture="environment" style="display:none;" onclick="this.value=''" onchange="scanVoucherAI(this)">
+                    <input type="file" id="aiDocInput" accept="image/*" style="display:none;" onclick="this.value=''" onchange="scanVoucherAI(this)">
                     <div style="display:flex;gap:8px;margin-top:8px;">
                         <button type="button" class="btn btn-in ripple-host" style="flex:1;" onclick="document.getElementById('aiCamInput').click()">📷 تصوير بالكاميرا</button>
                         <button type="button" class="btn btn-dark ripple-host" style="flex:1;" onclick="document.getElementById('aiDocInput').click()">🖼️ من المعرض</button>
@@ -989,7 +995,6 @@
                 <div class="stat-box net"><b id="stNet">0</b><span>الرصيد الفعلي المتبقي</span></div>
             </section>
 
-            <!-- البحث وماسح باركود المخزون -->
             <div class="card no-print">
                 <div class="barcode-row">
                     <input type="text" id="invSearchBox" oninput="renderInventory()" placeholder="🔍 ابحث بالمقاس أو الماركة...">
@@ -1003,7 +1008,6 @@
                 </div>
             </div>
 
-            <!-- جدول المخزون الفعلي -->
             <section class="card table-wrap" style="padding:0;">
                 <table>
                     <thead>
@@ -1049,7 +1053,7 @@
                     </div>
                     <div style="display:flex;flex-wrap:wrap;gap:8px;">
                         <button type="button" class="btn btn-dark ripple-host" onclick="addStockManual()">💾 حفظ في المخزون</button>
-                        <label class="btn btn-amber ripple-host" style="margin:0;">📷 تصوير ورقة جرد (OCR)<input type="file" accept="image/*" style="display:none;" onchange="scanPolicyOCR(this)"></label>
+                        <label class="btn btn-amber ripple-host" style="margin:0;">📷 تصوير ورقة جرد (OCR)<input type="file" accept="image/*" style="display:none;" onclick="this.value=''" onchange="scanPolicyOCR(this)"></label>
                     </div>
                     <div id="ocrResultBox" style="margin-top:10px;"></div>
                     <button type="button" class="btn btn-outline ripple-host" style="margin-top:10px;width:100%;" onclick="import2025Data(this)">📥 استيراد قائمة جرد 2025 المعتمدة (39 صنف)</button>
@@ -1077,7 +1081,7 @@
     <div id="popoverMenu" class="popover-menu" onclick="event.stopPropagation()"></div>
 </div>
 
-<!-- نافذة ماسح الباركود الفعلي بالكاميرا + تجربة سريعة -->
+<!-- نافذة ماسح الباركود -->
 <div id="scannerModal" class="modal-overlay" onclick="closeScannerModal()">
     <div class="scanner-box" onclick="event.stopPropagation()">
         <b id="scannerTitle" style="font-size:15px;">📷 ماسح الباركود / QR</b>
@@ -1109,9 +1113,13 @@
 <div id="toast" class="toast"></div>
 
 <script>
+/* ==================================================================
+   الإعدادات العامة
+   ================================================================== */
 const SUPABASE_URL = 'https://' + 'hjfddgfryrhlkggdstnu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_hoMxNr2-auBp2SM_mlkbfA_WdYeEW-2';
 const EDIT_PIN = '613313';
+const LOGO_FILE = '5467a47512503bb326d4bad61807b36966034809.jpeg';
 
 let sb = null;
 let currentApp = 'custody';
@@ -1127,7 +1135,113 @@ let showLowOnly = false;
 let scannerMode = 'voucher';
 let scannerStream = null;
 let scannerTimer = null;
+let cachedLowItems = [];
+let cachedInvSummary = { open: 0, inQ: 0, outQ: 0, net: 0 };
+let dsMode = 'OUT';
+let dsLastRows = [];
+let __aiAbort = null;
+let __aiBusy = false;
+let __ocrRows = [];
+let __quickRows = [];
 
+/* يمكن تعبئتها بأسطر: المقاس, الماركة, الكمية, السنة */
+let APPROVED_2025_LIST_TEXT = '';
+
+/* ==================================================================
+   الشعار: إزالة الخلفية البيضاء + اقتصاص الهوامش + نسخة للخلفية الزرقاء
+   ================================================================== */
+function initCleanLogo() {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function () {
+        try {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            ctx.drawImage(img, 0, 0);
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            const clean = new Uint8ClampedArray(data);
+            const blue = new Uint8ClampedArray(data);
+
+            let minX = canvas.width, minY = canvas.height, maxX = 0, maxY = 0;
+
+            for (let y = 0; y < canvas.height; y++) {
+                for (let x = 0; x < canvas.width; x++) {
+                    const i = (y * canvas.width + x) * 4;
+                    const r = data[i], g = data[i + 1], b = data[i + 2];
+                    const minC = Math.min(r, g, b);
+                    const maxC = Math.max(r, g, b);
+                    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+                    let alpha = 255;
+                    if (minC > 225 || lum > 232) alpha = 0;
+                    else if (minC > 190) alpha = Math.round(((225 - minC) / 35) * 255);
+
+                    clean[i + 3] = alpha;
+
+                    let br = r, bg = g, bb = b;
+                    if (maxC < 105) { br = 245; bg = 248; bb = 255; }
+                    else if (maxC < 165 && r < 140 && g < 140 && b < 140) { br = 232; bg = 200; bb = 132; }
+                    else { br = Math.min(255, r + 12); bg = Math.min(255, g + 12); bb = Math.min(255, b + 12); }
+                    blue[i] = br; blue[i + 1] = bg; blue[i + 2] = bb; blue[i + 3] = alpha;
+
+                    if (alpha > 25) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+
+            if (maxX <= minX || maxY <= minY) {
+                minX = 0; minY = 0; maxX = canvas.width; maxY = canvas.height;
+            }
+            const pad = 8;
+            const cx = Math.max(0, minX - pad);
+            const cy = Math.max(0, minY - pad);
+            const cw = Math.min(canvas.width - cx, (maxX - minX) + pad * 2);
+            const ch = Math.min(canvas.height - cy, (maxY - minY) + pad * 2);
+
+            ctx.putImageData(new ImageData(clean, canvas.width, canvas.height), 0, 0);
+            const c1 = document.createElement('canvas');
+            c1.width = cw; c1.height = ch;
+            c1.getContext('2d').drawImage(canvas, cx, cy, cw, ch, 0, 0, cw, ch);
+            const pureUrl = c1.toDataURL('image/png');
+
+            ctx.putImageData(new ImageData(blue, canvas.width, canvas.height), 0, 0);
+            const c2 = document.createElement('canvas');
+            c2.width = cw; c2.height = ch;
+            c2.getContext('2d').drawImage(canvas, cx, cy, cw, ch, 0, 0, cw, ch);
+            const blueUrl = c2.toDataURL('image/png');
+
+            window.__logoPure = pureUrl;
+            window.__logoBlue = blueUrl;
+            document.documentElement.style.setProperty('--logo-pure', 'url("' + pureUrl + '")');
+            document.documentElement.style.setProperty('--logo-pure-blue', 'url("' + blueUrl + '")');
+
+            document.querySelectorAll('.logo-switcher-btn img, .login-logo-badge img').forEach(im => {
+                im.src = blueUrl;
+                im.style.display = 'block';
+            });
+            document.body.classList.add('logo-ready');
+        } catch (e) {
+            console.warn('Logo process failed:', e);
+            document.body.classList.add('logo-ready');
+        }
+    };
+    img.onerror = function () {
+        document.body.classList.add('logo-ready');
+    };
+    img.src = LOGO_FILE;
+}
+
+/* ==================================================================
+   أدوات مساعدة
+   ================================================================== */
 function initClient() {
     if (!sb && window.supabase) {
         sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true } });
@@ -1135,11 +1249,13 @@ function initClient() {
 }
 
 function showSync(v) {
-    document.getElementById('syncBar').style.display = v ? 'block' : 'none';
+    const el = document.getElementById('syncBar');
+    if (el) el.style.display = v ? 'block' : 'none';
 }
 
 function showToast(msg) {
     const t = document.getElementById('toast');
+    if (!t) return;
     t.textContent = msg;
     t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), 2600);
@@ -1151,7 +1267,9 @@ function updateLastSyncLabel() {
     if (el) el.textContent = now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
 }
 
-// تأثير التموج والحلقة الذهبية عند اللمس
+/* ==================================================================
+   Ripple
+   ================================================================== */
 document.addEventListener('pointerdown', function (e) {
     const host = e.target.closest('.ripple-host, .tab-btn, .hdr-btn, .kpi-card, .btn, .inv-tab-btn');
     if (!host) return;
@@ -1179,6 +1297,9 @@ document.addEventListener('pointerdown', function (e) {
     setTimeout(() => ring.remove(), 680);
 });
 
+/* ==================================================================
+   المصادقة
+   ================================================================== */
 async function checkAuth() {
     if (!window.supabase) return setTimeout(checkAuth, 200);
     initClient();
@@ -1188,8 +1309,10 @@ async function checkAuth() {
         document.getElementById('mainApp').style.display = 'block';
         const selEl = document.getElementById('aiModeSelect');
         if (selEl) selEl.value = localStorage.getItem('ai_provider_mode') || 'auto';
-        document.getElementById('inDate').valueAsDate = new Date();
-        document.getElementById('countStartDate').value = localStorage.getItem('inv_start_date') || '';
+        const inDate = document.getElementById('inDate');
+        if (inDate) inDate.valueAsDate = new Date();
+        const startEl = document.getElementById('countStartDate');
+        if (startEl) startEl.value = localStorage.getItem('inv_start_date') || '';
         await syncAllNow();
     } else {
         document.getElementById('loginScreen').style.display = 'flex';
@@ -1203,214 +1326,20 @@ async function doLogin() {
     initClient();
     const email = (document.getElementById('loginEmail')?.value || '').trim();
     const password = document.getElementById('loginPass')?.value || '';
-    if (!email || !password) { err.textContent = 'يرجى إدخال البريد الإلكتروني وكلمة المرور.'; return; }
+    if (!email || !password) {
+        err.textContent = 'يرجى إدخال البريد الإلكتروني وكلمة المرور.';
+        return;
+    }
     err.textContent = '⏳ جاري التحقق...';
     if (btn) btn.disabled = true;
     try {
         const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) err.textContent = 'خطأ: ' + error.message;
-        else { err.textContent = ''; await 
-// ===================== فكّ باركود ZATCA وتعبئة الفاتورة بأمان =====================
-function decodeZatcaQR(rawText) {
-    const clean = (rawText || '').trim();
-    const b64Match = clean.match(/[A-Za-z0-9+/=]{20,}/);
-    const b64 = b64Match ? b64Match[0] : clean;
-    try {
-        const binary = atob(b64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        const decoder = new TextDecoder('utf-8');
-        const tags = {};
-        let offset = 0;
-        while (offset + 2 <= bytes.length) {
-            const tag = bytes[offset];
-            const len = bytes[offset + 1];
-            offset += 2;
-            if (offset + len > bytes.length) break;
-            tags[tag] = decoder.decode(bytes.slice(offset, offset + len));
-            offset += len;
-        }
-        if (tags[1] || tags[2] || tags[3] || tags[4]) {
-            return {
-                sellerName: tags[1] || '',
-                vatNumber: tags[2] || '',
-                timestamp: tags[3] || '',
-                totalWithVat: tags[4] || '',
-                vatAmount: tags[5] || '',
-                raw: clean
-            };
-        }
-    } catch (_) {}
-    return { raw: clean };
-}
-
-function applyInvoiceDataToForm(data = {}) {
-    const clientInput = document.getElementById('vClient');
-    const refInput = document.getElementById('vRef');
-    if (clientInput && data.sellerName && !clientInput.value.trim()) {
-        clientInput.value = data.sellerName.trim();
-    }
-    if (refInput) {
-        const candidate = (data.invoiceNumber || data.vatNumber || '').trim();
-        if (candidate && candidate.length <= 40) {
-            refInput.value = candidate;
-        }
-    }
-    if (Array.isArray(data.items) && data.items.length) {
-        voucherItems = data.items.map(it => ({
-            size: normSize(it.size),
-            brand: normBrand(it.brand, it.size),
-            year: Number(it.year) || 2026,
-            qty: Number(it.qty) || 1
-        }));
-        renderVoucherItems();
-    }
-}
-
-// ===================== ضغط الصور وتحرير الكاميرا ومنع التعليق =====================
-function stopCameraStream() {
-    if (scannerTimer) { clearInterval(scannerTimer); scannerTimer = null; }
-    if (scannerStream) { scannerStream.getTracks().forEach(t => t.stop()); scannerStream = null; }
-}
-
-async function compressImageFile(file, maxWidth = 1280, quality = 0.78) {
-    try {
-        const bitmap = await createImageBitmap(file);
-        const scale = Math.min(1, maxWidth / bitmap.width);
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(bitmap.width * scale);
-        canvas.height = Math.round(bitmap.height * scale);
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        bitmap.close?.();
-        return await new Promise(resolve => canvas.toBlob(b => resolve(b || file), 'image/jpeg', quality));
-    } catch (_) {
-        return file;
-    }
-}
-
-async function callVisionWithFallback(blob, promptText, signal) {
-    const mode = localStorage.getItem('ai_provider_mode') || 'auto';
-    const gemKey = (localStorage.getItem('gemini_key') || localStorage.getItem('gemini_inv_key') || '').trim();
-    const orKey = (localStorage.getItem('openrouter_key') || '').trim();
-
-    const base64 = await new Promise((res, rej) => {
-        const r = new FileReader();
-        r.onload = () => res(String(r.result || '').split(',')[1] || '');
-        r.onerror = rej;
-        r.readAsDataURL(blob);
-    });
-
-    const tryGemini = async () => {
-        if (!gemKey) throw new Error('مفتاح Gemini غير مضبوط');
-        const host = ['generativelanguage', 'googleapis', 'com'].join('.');
-        const resp = await fetch(`https://${host}/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(gemKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal,
-            body: JSON.stringify({
-                contents: [{ parts: [{ text: promptText }, { inline_data: { mime_type: blob.type || 'image/jpeg', data: base64 } }] }]
-            })
-        });
-        const data = await resp.json();
-        return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    };
-
-    const tryOpenRouter = async () => {
-        if (!orKey) throw new Error('مفتاح OpenRouter غير مضبوط');
-        const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${orKey}` },
-            signal,
-            body: JSON.stringify({
-                model: 'google/gemini-2.5-flash-lite',
-                messages: [{
-                    role: 'user',
-                    content: [
-                        { type: 'text', text: promptText },
-                        { type: 'image_url', image_url: { url: `data:${blob.type || 'image/jpeg'};base64,${base64}` } }
-                    ]
-                }]
-            })
-        });
-        const data = await resp.json();
-        return data?.choices?.[0]?.message?.content || '';
-    };
-
-    if (mode === 'gemini') return await tryGemini();
-    if (mode === 'openrouter') return await tryOpenRouter();
-    try {
-        return await tryGemini();
-    } catch (e) {
-        if (signal?.aborted) throw e;
-        return await tryOpenRouter();
-    }
-}
-
-// Override applyVoucherBarcode with ZATCA TLV/Base64 support
-const _origApplyVoucherBarcode = applyVoucherBarcode;
-applyVoucherBarcode = function() {
-    const val = (document.getElementById('voucherBarcodeInput')?.value || '').trim();
-    if (!val) return showToast('أدخل رقم الفاتورة أو امسح الباركود أولاً');
-    const parsed = decodeZatcaQR(val);
-    if (parsed.vatNumber || parsed.sellerName) {
-        applyInvoiceDataToForm({
-            sellerName: parsed.sellerName,
-            invoiceNumber: parsed.vatNumber ? `VAT-${parsed.vatNumber}` : ''
-        });
-        document.getElementById('voucherBarcodeInput').value = '';
-        showToast('تم فك باركود ZATCA وتعبئة الفاتورة ✅');
-        return;
-    }
-    if (val.length > 60 && /^[A-Za-z0-9+/=]+$/.test(val)) {
-        document.getElementById('voucherBarcodeInput').value = '';
-        showToast('تم تجاهل نص Base64 الطويل من حقل المرجع ⚠️');
-        return;
-    }
-    _origApplyVoucherBarcode();
-};
-
-// Override scanVoucherAI with compression, timeout, fallback & cleanup
-scanVoucherAI = async function(inp) {
-    const f = inp.files?.[0];
-    if (!f) return;
-    const st = document.getElementById('aiDocStatus');
-    const gemKey = (localStorage.getItem('gemini_key') || '').trim();
-    const orKey = (localStorage.getItem('openrouter_key') || '').trim();
-    if (!gemKey && !orKey) { setCustodyApiKey(); inp.value = ''; return; }
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 25000);
-    st.textContent = '⚡ جاري قراءة المستند...';
-    try {
-        const compressed = await compressImageFile(f);
-        const promptText = 'استخرج JSON فقط: {"dir":"OUT","ref":"","client":"","items":[{"size":"","brand":"","year":2026,"qty":1}]}';
-        const raw = await callVisionWithFallback(compressed, promptText, controller.signal);
-        const sIdx = raw.indexOf('{'), eIdx = raw.lastIndexOf('}');
-        if (sIdx !== -1 && eIdx !== -1) {
-            const parsed = JSON.parse(raw.slice(sIdx, eIdx + 1));
-            if (parsed.dir === 'IN') setDir('IN'); else setDir('OUT');
-            applyInvoiceDataToForm({
-                sellerName: parsed.client || '',
-                invoiceNumber: parsed.ref || '',
-                items: Array.isArray(parsed.items) ? parsed.items : []
-            });
-            st.textContent = '✅ تمت قراءة وإدراج البيانات بنجاح!';
+        if (error) {
+            err.textContent = 'خطأ: ' + error.message;
         } else {
-            st.textContent = '⚠️ لم يتم التعرف على حقول واضحة في المستند';
+            err.textContent = '';
+            await checkAuth();
         }
-    } catch (e) {
-        st.textContent = e?.name === 'AbortError'
-            ? '⏱️ انتهت مهلة القراءة، أعد المحاولة أو استخدم الباركود'
-            : '⚠️ خطأ في القراءة: ' + (e?.message || e);
-    } finally {
-        clearTimeout(timer);
-        stopCameraStream();
-        inp.value = '';
-    }
-};
-
-checkAuth(); }
     } catch (e) {
         err.textContent = 'تعذر الاتصال بالسيرفر: ' + (e?.message || e);
     } finally {
@@ -1421,6 +1350,7 @@ checkAuth(); }
 async function doLogout() {
     if (!sb) return;
     await sb.auth.signOut();
+    closePopover();
     checkAuth();
 }
 
@@ -1448,6 +1378,9 @@ async function syncAllNow() {
     }
 }
 
+/* ==================================================================
+   الوضع الليلي
+   ================================================================== */
 function toggleDarkMode() {
     document.body.classList.toggle('dark-mode');
     localStorage.setItem('unified_dark_mode', document.body.classList.contains('dark-mode') ? '1' : '0');
@@ -1458,6 +1391,9 @@ if (localStorage.getItem('unified_dark_mode') === '1') {
     document.body.classList.add('dark-mode');
 }
 
+/* ==================================================================
+   تبديل العرض
+   ================================================================== */
 function switchApp(target) {
     currentApp = target;
     document.getElementById('view-custody').classList.toggle('hidden', target !== 'custody');
@@ -1495,7 +1431,9 @@ function toggleHideZero(btn) {
     renderInventory();
 }
 
-// توحيد المقاسات والماركات
+/* ==================================================================
+   توحيد المقاسات والماركات
+   ================================================================== */
 function normSize(s) {
     let x = (s || '').trim().toUpperCase().replace(/[CZ\s]/g, '').replace(/-+/g, '/');
     if (/^\d{3,4}(?:\.\d+)?R\d{2}(?:\.\d+)?$/.test(x)) return x;
@@ -1549,7 +1487,9 @@ function normYear(y) {
     return d || 'غير محدد';
 }
 
-// ===================== وظائف القوائم المنبثقة الموحدة =====================
+/* ==================================================================
+   القوائم المنبثقة
+   ================================================================== */
 const POPOVER_MENUS = {
     switcher: () => [
         { title: `📒 دفتر السندات ${currentApp === 'custody' ? '✓' : ''}`, sub: 'تسجيل الوارد والصادر والبحث', action: () => switchApp('custody') },
@@ -1601,12 +1541,17 @@ const POPOVER_MENUS = {
 function openPopover(anchorEl, key) {
     const items = POPOVER_MENUS[key] ? POPOVER_MENUS[key]() : [];
     const menu = document.getElementById('popoverMenu');
-    menu.innerHTML = items.map((it, idx) => `
-        <button type="button" class="popover-item ripple-host" onclick="runPopoverAction('${key}', ${idx})">
-            <span class="popover-item-title">${it.title}</span>
-            <span class="popover-item-sub">${it.sub}</span>
-        </button>
-    `).join('');
+    const logoUrl = window.__logoBlue || LOGO_FILE;
+
+    menu.innerHTML =
+        `<div class="popover-logo-head"><img src="${logoUrl}" alt="شعار الشركة"></div>` +
+        items.map((it, idx) => `
+            <button type="button" class="popover-item ripple-host" onclick="runPopoverAction('${key}', ${idx})">
+                <span class="popover-item-title">${it.title}</span>
+                <span class="popover-item-sub">${it.sub}</span>
+            </button>
+        `).join('');
+
     document.getElementById('popoverBackdrop').classList.add('open');
     const rect = anchorEl.getBoundingClientRect();
     const menuWidth = Math.min(265, window.innerWidth - 24);
@@ -1614,7 +1559,7 @@ function openPopover(anchorEl, key) {
     let left = rect.left + (rect.width / 2) - (menuWidth / 2);
     left = Math.max(12, Math.min(left, window.innerWidth - menuWidth - 12));
     let top = rect.bottom + 8;
-    if (top + 220 > window.innerHeight) top = Math.max(12, rect.top - 180);
+    if (top + 260 > window.innerHeight) top = Math.max(12, rect.top - 220);
     menu.style.left = left + 'px';
     menu.style.top = top + 'px';
 }
@@ -1638,7 +1583,9 @@ function jumpToTab(id) {
     if (mapBtn[id]) document.getElementById(mapBtn[id]).classList.add('active');
 }
 
-// ===================== ماسح الباركود الفعلي بالكاميرا =====================
+/* ==================================================================
+   ماسح الباركود
+   ================================================================== */
 async function openScannerModal(mode) {
     scannerMode = mode;
     document.getElementById('scannerTitle').textContent = mode === 'voucher' ? '📷 مسح باركود الفاتورة' : '📷 مسح باركود المقاس';
@@ -1659,9 +1606,7 @@ async function openScannerModal(mode) {
             scannerTimer = setInterval(async () => {
                 try {
                     const codes = await detector.detect(video);
-                    if (codes.length && codes[0].rawValue) {
-                        handleScannedCode(codes[0].rawValue);
-                    }
+                    if (codes.length && codes[0].rawValue) handleScannedCode(codes[0].rawValue);
                 } catch (e) {}
             }, 350);
         } else {
@@ -1696,15 +1641,89 @@ function applyManualBarcode() {
     handleScannedCode(val);
 }
 
+/* ===================== فك باركود ZATCA ===================== */
+function decodeZatcaQR(rawText) {
+    const clean = (rawText || '').trim();
+    const b64Match = clean.match(/[A-Za-z0-9+/=]{20,}/);
+    const b64 = b64Match ? b64Match[0] : clean;
+    try {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const decoder = new TextDecoder('utf-8');
+        const tags = {};
+        let offset = 0;
+        while (offset + 2 <= bytes.length) {
+            const tag = bytes[offset];
+            const len = bytes[offset + 1];
+            offset += 2;
+            if (offset + len > bytes.length) break;
+            tags[tag] = decoder.decode(bytes.slice(offset, offset + len));
+            offset += len;
+        }
+        if (tags[1] || tags[2] || tags[3] || tags[4]) {
+            return {
+                sellerName: tags[1] || '',
+                vatNumber: tags[2] || '',
+                timestamp: tags[3] || '',
+                totalWithVat: tags[4] || '',
+                vatAmount: tags[5] || '',
+                raw: clean
+            };
+        }
+    } catch (_) {}
+    return { raw: clean };
+}
+
+function applyInvoiceDataToForm(data = {}) {
+    const clientInput = document.getElementById('vClient');
+    const refInput = document.getElementById('vRef');
+    if (clientInput && data.sellerName && !clientInput.value.trim()) {
+        clientInput.value = data.sellerName.trim();
+    }
+    if (refInput) {
+        const candidate = (data.invoiceNumber || data.vatNumber || '').trim();
+        if (candidate && candidate.length <= 40) refInput.value = candidate;
+    }
+    if (Array.isArray(data.items) && data.items.length) {
+        voucherItems = data.items.map(it => ({
+            size: normSize(it.size),
+            brand: normBrand(it.brand, it.size),
+            year: Number(it.year) || 2026,
+            qty: Number(it.qty) || 1
+        })).filter(it => it.size);
+        renderVoucherItems();
+    }
+}
+
 function applyVoucherBarcode() {
-    const val = document.getElementById('voucherBarcodeInput').value.trim();
+    const input = document.getElementById('voucherBarcodeInput');
+    const val = (input?.value || '').trim();
     if (!val) return showToast('أدخل رقم الفاتورة أو امسح الباركود أولاً');
+
+    const parsed = decodeZatcaQR(val);
+    if (parsed.vatNumber || parsed.sellerName) {
+        applyInvoiceDataToForm({
+            sellerName: parsed.sellerName,
+            invoiceNumber: parsed.vatNumber ? `VAT-${parsed.vatNumber}` : ''
+        });
+        input.value = '';
+        showToast('تم فك باركود ZATCA وتعبئة الفاتورة ✅');
+        return;
+    }
+    if (val.length > 60 && /^[A-Za-z0-9+/=]+$/.test(val)) {
+        input.value = '';
+        showToast('تم تجاهل نص Base64 الطويل من حقل المرجع ⚠️');
+        return;
+    }
     document.getElementById('vRef').value = val;
-    document.getElementById('voucherBarcodeInput').value = '';
+    input.value = '';
     showToast('تم إدراج رقم المرجع في السند: ' + val + ' ✅');
 }
 
-// ===================== وظائف دفتر السندات =====================
+/* ==================================================================
+   دفتر السندات
+   ================================================================== */
 function setDir(dir) {
     currentDir = dir;
     document.getElementById('outSection').style.display = dir === 'OUT' ? 'block' : 'none';
@@ -1931,7 +1950,7 @@ function renderGrouped() {
             const rowsHtml = g.items.map(it => {
                 const dt = new Date(it.created_at).toLocaleString('ar-SA', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
                 const imgBtn = (it.notes && it.notes.includes('data:image')) ? ` <button type="button" onclick="viewDocImg('${it.id}')" style="border:none;background:#e0f2fe;color:#0369a1;border-radius:4px;padding:2px 6px;font-size:10.5px;cursor:pointer;">🖼️</button>` : '';
-                return `<tr><td>${dt}</td><td><b>${it.ref_number}</b><button type="button" style="border:none;background:transparent;cursor:pointer;" onclick="editRef(${it.id}, '${(it.ref_number||'').replace(/'/g,"\\'")}')">✏️</button>${imgBtn}</td><td><b>${it.size}</b><button type="button" style="border:none;background:transparent;cursor:pointer;" onclick="editSize('${it.id}','${(it.size||'').replace(/'/g,"\\'")}')">✏️</button><button type="button" style="border:none;background:transparent;cursor:pointer;" onclick="deleteLogRow(${it.id})">🗑️</button></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
+                return `<tr><td>${dt}</td><td><b>${it.ref_number}</b><button type="button" style="border:none;background:transparent;cursor:pointer;" onclick="editRef(${it.id}, '${(it.ref_number || '').replace(/'/g, "\\'")}')">✏️</button>${imgBtn}</td><td><b>${it.size}</b><button type="button" style="border:none;background:transparent;cursor:pointer;" onclick="editSize('${it.id}','${(it.size || '').replace(/'/g, "\\'")}')">✏️</button><button type="button" style="border:none;background:transparent;cursor:pointer;" onclick="deleteLogRow(${it.id})">🗑️</button></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
             }).join('');
             return `<details style="background:var(--surface-soft);border:1px solid var(--border);border-right:5px solid ${borderCol};border-radius:10px;padding:10px;margin-bottom:8px;"><summary style="cursor:pointer;font-weight:bold;display:flex;justify-content:space-between;align-items:center;list-style:none;"><span>${dir === 'IN' ? '📄 بوليصة:' : '👤 العميل:'} <b>${g.title}</b></span><span class="${badgeCls}">${g.items.length} حركة | ${totalQty} كفر</span></summary><div class="table-wrap" style="margin-top:8px;"><table><thead><tr><th>التاريخ</th><th>المرجع</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>الموظف</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></details>`;
         }).join('');
@@ -1958,9 +1977,9 @@ function renderSummary() {
     document.getElementById('summaryContainer').innerHTML = list.length ? html : '<div style="padding:18px;text-align:center;color:var(--muted);">لا توجد بيانات ملخصة</div>';
 }
 
-// ===================== بحث تاريخ الحركة =====================
-let dsMode = 'OUT';
-let dsLastRows = [];
+/* ==================================================================
+   بحث تاريخ الحركة
+   ================================================================== */
 function activateDaySearchMode(mode) {
     dsMode = mode;
     switchApp('custody');
@@ -2008,7 +2027,9 @@ function exportDaySearchPDF() {
     openPrintPDF('تقرير بحث تاريخ الحركة', `<table><thead><tr><th>#</th><th>التاريخ</th><th>النوع</th><th>المرجع</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>الموظف</th></tr></thead><tbody>${trs}</tbody></table>`);
 }
 
-// ===================== وظائف المخزون =====================
+/* ==================================================================
+   المخزون
+   ================================================================== */
 function saveStartDate() { localStorage.setItem('inv_start_date', document.getElementById('countStartDate').value); renderInventory(); }
 function clearStartDate() { document.getElementById('countStartDate').value = ''; localStorage.removeItem('inv_start_date'); renderInventory(); }
 
@@ -2026,12 +2047,7 @@ function populateBrandFilter() {
     document.getElementById('brandFilter').innerHTML = '<option value="">كل الماركات</option>' + [...brands].sort().map(b => `<option value="${b}">${b}</option>`).join('');
 }
 
-let cachedLowItems = [];
-let cachedInvSummary = { open: 0, inQ: 0, outQ: 0, net: 0 };
-
-function renderInventory() {
-    const q = (document.getElementById('invSearchBox')?.value || '').trim().toLowerCase();
-    const bFilter = document.getElementById('brandFilter')?.value || '';
+function buildInventoryMap() {
     const startDate = document.getElementById('countStartDate')?.value || '';
     const map = {};
     const getKey = (sz, br, yr) => `${normSize(sz)}|${normBrand(br, sz)}|${yr}`;
@@ -2057,6 +2073,14 @@ function renderInventory() {
         if (logDate > map[k].date) map[k].date = logDate;
     });
 
+    return map;
+}
+
+function renderInventory() {
+    const q = (document.getElementById('invSearchBox')?.value || '').trim().toLowerCase();
+    const bFilter = document.getElementById('brandFilter')?.value || '';
+
+    const map = buildInventoryMap();
     const allRows = Object.values(map);
     cachedLowItems = allRows.filter(r => (r.open + r.inQty - r.outQty) <= 2);
     const lowCount = cachedLowItems.length;
@@ -2130,13 +2154,110 @@ async function delOpening(id) {
     await syncAllNow();
 }
 
-// ===================== PDF والتصدير =====================
+/* ===================== شاشة الجرد السريع ===================== */
+function renderQuickList() {
+    const box = document.getElementById('quickListBox');
+    if (!box) return;
+    const q = (document.getElementById('quickSearch')?.value || '').trim().toLowerCase();
+
+    const map = buildInventoryMap();
+    const rows = Object.values(map)
+        .map(r => ({ ...r, net: r.open + r.inQty - r.outQty }))
+        .filter(r => !q || r.size.toLowerCase().includes(q) || r.brand.toLowerCase().includes(q))
+        .sort((a, b) => a.size.localeCompare(b.size));
+
+    __quickRows = rows;
+    const el1 = document.getElementById('quickSummaryCount');
+    const el2 = document.getElementById('quickCountBadge');
+    if (el1) el1.textContent = rows.length + ' صنف';
+    if (el2) el2.textContent = 'إجمالي الأصناف: ' + rows.length;
+
+    if (!rows.length) {
+        box.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted);">لا توجد أصناف</div>';
+        return;
+    }
+
+    box.innerHTML = rows.map((r, i) => `
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--border);">
+            <span style="min-width:24px;color:var(--muted);font-weight:800;">${i + 1}</span>
+            <span style="flex:1;font-weight:800;direction:ltr;text-align:left;">${r.size}</span>
+            <span style="flex:1;color:var(--muted);font-size:11.5px;">${r.brand}</span>
+            <span class="badge-yr">${r.year}</span>
+            <input type="number" value="${r.net}" min="0"
+                   onchange="quickAdjustByIndex(${i}, this.value)"
+                   style="width:66px;padding:4px 6px;border-radius:8px;border:1px solid var(--border-strong);text-align:center;font-weight:800;font-family:inherit;">
+        </div>
+    `).join('');
+}
+
+async function quickAdjustByIndex(idx, newVal) {
+    const r = __quickRows[idx];
+    if (!r) return;
+    const v = Number(newVal);
+    if (isNaN(v) || v < 0) { showToast('أدخل رقماً صحيحاً'); renderQuickList(); return; }
+    const delta = v - r.net;
+    if (delta === 0) return;
+    showSync(true);
+    const { error } = await sb.from('inventory_stock').insert([{
+        size: r.size,
+        brand: r.brand,
+        prod_year: String(r.year),
+        qty: delta,
+        stock_date: new Date().toISOString().slice(0, 10),
+        note: 'تسوية جرد سريع (الرصيد الجديد: ' + v + ')'
+    }]);
+    showSync(false);
+    if (error) { alert('خطأ: ' + error.message); return; }
+    await syncAllNow();
+    showToast('تم تحديث الرصيد إلى ' + v + ' ✅');
+}
+
+/* ===================== استيراد قائمة 2025 ===================== */
+async function import2025Data(btn) {
+    let raw = (APPROVED_2025_LIST_TEXT || '').trim();
+    if (!raw) {
+        raw = prompt('ألصق قائمة جرد 2025 (كل سطر: المقاس, الماركة, الكمية, السنة)\nمثال:\n265/65R17, هان مكس, 12, 2025') || '';
+        if (!raw.trim()) return;
+    }
+
+    const rows = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
+        const parts = line.split(/[,،|]/).map(p => p.trim());
+        const size = normSize(parts[0] || '');
+        if (!size) return null;
+        return {
+            size,
+            brand: normBrand(parts[1] || '', size),
+            qty: Number(parts[2]) || 0,
+            prod_year: String(parts[3] || 2025)
+        };
+    }).filter(Boolean);
+
+    if (!rows.length) { showToast('لم يتم التعرف على أي سطر صالح'); return; }
+    if (!confirm(`سيتم إدخال ${rows.length} صنف كجرد افتتاحي. متابعة؟`)) return;
+
+    showSync(true);
+    const payload = rows.map(r => ({
+        ...r,
+        stock_date: new Date().toISOString().slice(0, 10),
+        note: 'قائمة جرد 2025 المعتمدة'
+    }));
+    const { error } = await sb.from('inventory_stock').insert(payload);
+    showSync(false);
+    if (error) return alert('خطأ: ' + error.message);
+    await syncAllNow();
+    showToast('تم استيراد ' + rows.length + ' صنف ✅');
+}
+
+/* ==================================================================
+   PDF والتصدير
+   ================================================================== */
 function exportLogsCSV() { document.getElementById('exportModal').classList.add('open'); }
 function closeExport() { document.getElementById('exportModal').classList.remove('open'); }
 
 function openPrintPDF(title, bodyHtml) {
     closeExport();
     const w = window.open('', '_blank');
+    if (!w) return alert('المتصفح منع فتح نافذة الطباعة. اسمح بالنوافذ المنبثقة.');
     w.document.write(`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>${title}</title>
     <style>body{font-family:Tahoma,Arial,sans-serif;padding:20px;color:#0f172a;direction:rtl;} table{width:100%;border-collapse:collapse;font-size:12px;} th{background:#0f2342;color:#fff;padding:7px;border:1px solid #0f2342;} td{padding:6px;border:1px solid #cbd5e1;text-align:center;} .top{text-align:center;border-bottom:2px solid #0f2342;padding-bottom:10px;margin-bottom:16px;} @media print{.no-print{display:none;}}</style></head><body>
     <div class="no-print" style="text-align:center;margin-bottom:12px;"><button onclick="window.print()" style="background:#0e7c59;color:#fff;border:none;padding:10px 22px;border-radius:8px;font-weight:bold;cursor:pointer;">🖨️ حفظ كـ PDF / طباعة</button></div>
@@ -2180,159 +2301,385 @@ async function resetInventoryPeriod() {
     showToast('تم تصفير الدفتر بنجاح ✅');
 }
 
-// ===================== الذكاء الاصطناعي للمستندات =====================
+/* ==================================================================
+   الذكاء الاصطناعي (AI)
+   ================================================================== */
 function setAiProviderMode(mode) { localStorage.setItem('ai_provider_mode', mode); }
+
 function setCustodyApiKey() {
-    const gem = prompt('🔑 مفتاح Gemini API:', localStorage.getItem('gemini_key') || '');
-    if (gem !== null) { if (gem.trim()) localStorage.setItem('gemini_key', gem.trim()); else localStorage.removeItem('gemini_key'); }
-    const orKey = prompt('🔑 مفتاح OpenRouter API:', localStorage.getItem('openrouter_key') || '');
-    if (orKey !== null) { if (orKey.trim()) localStorage.setItem('openrouter_key', orKey.trim()); else localStorage.removeItem('openrouter_key'); }
+    const curGem = localStorage.getItem('gemini_key') || '';
+    const gem = prompt('🔑 مفتاح Gemini API (اتركه فارغاً للإبقاء على الحالي):', curGem);
+    if (gem !== null) {
+        if (gem.trim()) localStorage.setItem('gemini_key', gem.trim());
+        else if (curGem) localStorage.removeItem('gemini_key');
+    }
+    const curOr = localStorage.getItem('openrouter_key') || '';
+    const orKey = prompt('🔑 مفتاح OpenRouter API (اختياري - اتركه فارغاً للإبقاء على الحالي):', curOr);
+    if (orKey !== null) {
+        if (orKey.trim()) localStorage.setItem('openrouter_key', orKey.trim());
+        else if (curOr) localStorage.removeItem('openrouter_key');
+    }
+    showToast('تم حفظ مفاتيح AI ✅');
 }
 
-async function scanVoucherAI(inp) {
-    const f = inp.files?.[0]; if (!f) return;
-    const st = document.getElementById('aiDocStatus');
-    const gemKey = (localStorage.getItem('gemini_key') || '').trim();
-    if (!gemKey) { setCustodyApiKey(); return; }
-    st.textContent = '⚡ جاري قراءة المستند...';
+function getAiStorageKeys() {
+    return {
+        gemini: (localStorage.getItem('gemini_key') || localStorage.getItem('gemini_inv_key') || '').trim(),
+        openrouter: (localStorage.getItem('openrouter_key') || '').trim()
+    };
+}
+
+function stopCameraStream() {
+    if (scannerTimer) { clearInterval(scannerTimer); scannerTimer = null; }
+    if (scannerStream) { scannerStream.getTracks().forEach(t => t.stop()); scannerStream = null; }
+}
+
+async function compressImageFile(file, maxWidth = 1100, quality = 0.72) {
     try {
-        const b64 = await new Promise((res, rej) => {
-            const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(f);
-        });
-        const host = ['generativelanguage', 'googleapis', 'com'].join('.');
-        const resp = await fetch(`https://${host}/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(gemKey)}`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: 'استخرج JSON فقط: {"dir":"OUT","ref":"","client":"","items":[{"size":"","brand":"","year":2026,"qty":1}]}' }, { inline_data: { mime_type: f.type || 'image/jpeg', data: b64 } }] }] })
-        });
-        const data = await resp.json();
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const sIdx = raw.indexOf('{'), eIdx = raw.lastIndexOf('}');
-        if (sIdx !== -1 && eIdx !== -1) {
-            const parsed = JSON.parse(raw.slice(sIdx, eIdx + 1));
-            if (parsed.dir === 'IN') setDir('IN'); else setDir('OUT');
-            if (parsed.ref) document.getElementById('vRef').value = parsed.ref;
-            if (parsed.client) document.getElementById('vClient').value = parsed.client;
-            if (Array.isArray(parsed.items)) {
-                voucherItems = parsed.items.map(it => ({ size: normSize(it.size), brand: normBrand(it.brand, it.size), year: Number(it.year) || 2026, qty: Number(it.qty) || 1 }));
-                renderVoucherItems();
-            }
-            st.textContent = '✅ تمت قراءة وإدراج البيانات بنجاح!';
+        let bmp;
+        if ('createImageBitmap' in window) {
+            bmp = await createImageBitmap(file);
+        } else {
+            bmp = await new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = URL.createObjectURL(file);
+            });
         }
-    } catch (e) {
-        st.textContent = '⚠️ خطأ في القراءة: ' + e.message;
-    } finally { inp.value = ''; }
-}
-
-async function scanPolicyOCR(inp) {
-    const file = inp.files[0]; if (!file) return;
-    const apiKey = localStorage.getItem('gemini_inv_key') || localStorage.getItem('gemini_key') || prompt('🔑 الصق مفتاح Gemini API:');
-    if (!apiKey) return;
-    localStorage.setItem('gemini_inv_key', apiKey.trim());
-    const box = document.getElementById('ocrResultBox');
-    box.innerHTML = '<div style="padding:10px;font-weight:bold;">🤖 جاري قراءة ورقة الجرد...</div>';
-    try {
-        const base64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
-        const host = ['generativelanguage', 'googleapis', 'com'].join('.');
-        const resp = await fetch(`https://${host}/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey.trim())}`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: 'استخرج جدول الإطارات كـ JSON فقط: [{"size":"175/65/14","brand":"هان مكس","qty":10}]' }, { inline_data: { mime_type: file.type || 'image/jpeg', data: base64 } }] }] })
+        const w = bmp.width || bmp.naturalWidth;
+        const h = bmp.height || bmp.naturalHeight;
+        const scale = Math.min(1, maxWidth / w);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(w * scale));
+        canvas.height = Math.max(1, Math.round(h * scale));
+        canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+        if (bmp.close) bmp.close();
+        return await new Promise(resolve => {
+            canvas.toBlob(b => resolve(b || file), 'image/jpeg', quality);
         });
-        const data = await resp.json();
-        const match = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').match(/\[[\s\S]*\]/);
-        if (!match) throw new Error('لم يتم العثور على جدول واضح');
-        const found = JSON.parse(match[0]);
-        box.innerHTML = found.map(f => `<div class="ocr-row" style="display:flex;gap:4px;margin-top:6px;"><input class="ocr-sz" value="${normSize(f.size)}" style="flex:2;"><input class="ocr-br" value="${normBrand(f.brand, f.size)}" style="flex:1.5;"><select class="ocr-yr" style="flex:1;"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select><input class="ocr-qt" type="number" value="${f.qty || 0}" style="flex:0.8;"></div>`).join('') +
-            `<button type="button" class="btn btn-in" style="margin-top:8px;width:100%;" onclick="confirmOCRItems()">✅ اعتماد وإضافة الكل للمخزون</button>`;
-    } catch (e) {
-        box.innerHTML = `<div style="color:var(--crimson);font-weight:bold;">⚠️ ${e.message}</div>`;
+    } catch (_) {
+        return file;
     }
 }
 
-async function confirmOCRItems() {
-    const dt = document.getElementById('inDate').value;
-    const rows = [];
-    document.querySelectorAll('.ocr-row').forEach(r => {
-        const qty = Number(r.querySelector('.ocr-qt').value) || 0;
-        if (qty > 0) rows.push({ size: normSize(r.querySelector('.ocr-sz').value), brand: normBrand(r.querySelector('.ocr-br').value, r.querySelector('.ocr-sz').value), prod_year: r.querySelector('.ocr-yr').value, qty, stock_date: dt, note: 'OCR' });
+function fileToBase64(blob) {
+    return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+        r.onerror = () => reject(new Error('تعذر قراءة الصورة'));
+        r.readAsDataURL(blob);
     });
-    if (!rows.length) return alert('لا توجد كميات صالحة');
-    showSync(true);
-    await sb.from('inventory_stock').insert(rows);
-    document.getElementById('ocrResultBox').innerHTML = '';
-    await syncAllNow();
 }
 
-// ===================== كتالوج الجرد السريع =====================
-const PRESET_CATALOG = [
-    ["175R13","واندا طبقات"],["175R13","بلاك فاير"],["175/70/13","اركرون"],["185/70/13","هان مكس كلاسك"],
-    ["175/65/14","اركرون"],["175/65/14","هان مكس ايكو"],["175/70/14","اركرون"],["175/70/14","هان مكس كلاسك"],
-    ["185R14","واندا طبقات"],["185R14","سيف ريتش"],["185/70/14","هان مكس ايكو"],["195R14","واندا طبقات"],
-    ["195/65/15","هان مكس كلاسك"],["195/65/15","واندا"],["205/65/15","واندا"],["205/55/16","هان مكس ايكو"],
-    ["205/65/16","واندا"],["215/60/16","واندا"],["215/70/16","سيف ريتش"],["225/70/16","واندا"],
-    ["235/65/16","واندا طبقات"],["245/70/16","واندا"],["265/70/16","واندا"],["215/55/17","واندا"],
-    ["225/65/17","واندا"],["245/65/17","واندا"],["265/65/17","واندا"],["265/70/17","واندا دعسة"],
-    ["265/70/17","واندا ناعم"],["275/65/17","سيف ريتش"],["225/55/18","واندا"],["235/60/18","سيف ريتش"],
-    ["245/50/18","ريدانز"],["245/60/18","ريدانز"],["265/60/18","واندا"],["245/55/19","هان مكس كلاسك"],
-    ["245/55/19","واندا"],["245/55/19","سيف ريتش"],["285/50/20","واندا"],["285/45/22","ريدانز"]
-];
+async function callVisionWithFallback(blob, promptText, signal) {
+    const keys = getAiStorageKeys();
+    const mode = localStorage.getItem('ai_provider_mode') || 'auto';
+    const base64 = await fileToBase64(blob);
+    const mime = blob.type || 'image/jpeg';
 
-function renderQuickList() {
-    const box = document.getElementById('quickListBox'); if (!box) return;
-    const q = (document.getElementById('quickSearch')?.value || '').trim().toLowerCase();
-    const counts = {};
-    openingList.forEach(x => {
-        const yr = String(x.prod_year || '');
-        if (yr === '2026' || yr === '2025' || yr === '2024') {
-            const k = `${normSize(x.size)}|${normBrand(x.brand, x.size)}|${yr}`;
-            counts[k] = (counts[k] || 0) + Number(x.qty || 0);
+    const callGemini = async () => {
+        if (!keys.gemini) throw new Error('مفتاح Gemini غير مضبوط');
+        const models = ['gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+        let lastErr = null;
+
+        for (const model of models) {
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(keys.gemini)}`;
+                const resp = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    signal,
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [
+                                { text: promptText },
+                                { inline_data: { mime_type: mime, data: base64 } }
+                            ]
+                        }],
+                        generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+                    })
+                });
+
+                let data = null;
+                try { data = await resp.json(); } catch (_) {}
+
+                if (!resp.ok) {
+                    const msg = data?.error?.message || `HTTP ${resp.status}`;
+                    if (resp.status === 404) { lastErr = new Error(msg); continue; }
+                    throw new Error(msg);
+                }
+                if (data?.error) throw new Error(data.error.message || 'خطأ من Gemini');
+
+                const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+                if (!text.trim()) throw new Error('لم يُرجع Gemini أي نص');
+                return text;
+            } catch (e) {
+                if (e?.name === 'AbortError') throw e;
+                lastErr = e;
+                if (/404|not found/i.test(String(e?.message))) continue;
+                throw e;
+            }
         }
-    });
-    const filtered = PRESET_CATALOG.filter(([sz, br]) => !q || normSize(sz).toLowerCase().includes(q) || normBrand(br, sz).toLowerCase().includes(q));
-    document.getElementById('quickCountBadge').textContent = `الأصناف: ${filtered.length}`;
-    document.getElementById('quickSummaryCount').textContent = `${filtered.length} صنف`;
-    box.innerHTML = filtered.map(([rawSz, rawBr], idx) => {
-        const sz = normSize(rawSz), br = normBrand(rawBr, sz);
-        const d26 = counts[`${sz}|${br}|2026`] || 0, d25 = counts[`${sz}|${br}|2025`] || 0, d24 = counts[`${sz}|${br}|2024`] || 0;
-        return `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;padding:7px;margin-bottom:5px;border-radius:8px;border:1px solid var(--border);background:var(--surface);"><div><b dir="ltr">${sz}</b> - <span>${br}</span></div><div style="display:flex;gap:4px;"><input id="q26_${idx}" type="number" placeholder="26 (${d26})" style="width:58px;padding:4px;"><input id="q25_${idx}" type="number" placeholder="25 (${d25})" style="width:58px;padding:4px;"><input id="q24_${idx}" type="number" placeholder="24 (${d24})" style="width:58px;padding:4px;"><button type="button" class="btn btn-in" style="padding:4px 8px;" onclick="saveQuickItem('${sz}','${br}',${idx},this)">💾</button></div></div>`;
-    }).join('');
+        throw lastErr || new Error('فشل الاتصال بموديلات Gemini');
+    };
+
+    const callOpenRouter = async () => {
+        if (!keys.openrouter) throw new Error('مفتاح OpenRouter غير مضبوط');
+        const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST',
+            signal,
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${keys.openrouter}`,
+                'HTTP-Referer': window.location.origin,
+                'X-Title': '1st Tire Inventory'
+            },
+            body: JSON.stringify({
+                model: 'google/gemini-2.0-flash-001',
+                temperature: 0.1,
+                messages: [{
+                    role: 'user',
+                    content: [
+                        { type: 'text', text: promptText },
+                        { type: 'image_url', image_url: { url: `data:${mime};base64,${base64}` } }
+                    ]
+                }]
+            })
+        });
+
+        let data = null;
+        try { data = await resp.json(); } catch (_) {}
+
+        if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+        if (data?.error) throw new Error(data.error.message || 'خطأ من OpenRouter');
+
+        const text = data?.choices?.[0]?.message?.content || '';
+        if (!text.trim()) throw new Error('لم يُرجع OpenRouter أي نص');
+        return text;
+    };
+
+    if (mode === 'gemini') return await callGemini();
+    if (mode === 'openrouter') return await callOpenRouter();
+
+    try {
+        return await callGemini();
+    } catch (e) {
+        if (e?.name === 'AbortError') throw e;
+        if (keys.openrouter) {
+            try {
+                return await callOpenRouter();
+            } catch (e2) {
+                throw new Error(`Gemini: ${e.message} | OpenRouter: ${e2.message}`);
+            }
+        }
+        throw e;
+    }
 }
 
-async function saveQuickItem(size, brand, idx, btn) {
-    const dt = document.getElementById('inDate')?.value || new Date().toISOString().slice(0, 10);
-    const rows = [];
-    [['2026', `q26_${idx}`], ['2025', `q25_${idx}`], ['2024', `q24_${idx}`]].forEach(([yr, id]) => {
-        const v = Number(document.getElementById(id)?.value || 0);
-        if (v > 0) rows.push({ size, brand, prod_year: yr, qty: v, stock_date: dt, note: 'جرد سريع' });
+function extractJsonFromAiText(raw) {
+    let text = String(raw || '').trim();
+    text = text.replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+    const s = text.indexOf('{');
+    const e = text.lastIndexOf('}');
+    if (s === -1 || e === -1 || e <= s) throw new Error('لم يتم العثور على JSON في رد النموذج');
+    const jsonStr = text.slice(s, e + 1).replace(/,\s*([}\]])/g, '$1');
+    return JSON.parse(jsonStr);
+}
+
+function setAiDocStatus(msg, isError = false) {
+    const st = document.getElementById('aiDocStatus');
+    if (!st) return;
+    st.textContent = msg || '';
+    st.style.color = isError ? 'var(--crimson)' : 'var(--emerald-dark)';
+}
+
+function resetAiFileInputs() {
+    ['aiCamInput', 'aiDocInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
     });
-    if (!rows.length) return alert('اكتب الكمية أولاً');
-    btn.textContent = '⏳';
-    await sb.from('inventory_stock').insert(rows);
+}
+
+async function scanVoucherAI(inp) {
+    const file = inp?.files?.[0];
+    if (!file) return;
+
+    if (__aiBusy) {
+        setAiDocStatus('⏳ جاري قراءة مستند آخر...', false);
+        resetAiFileInputs();
+        return;
+    }
+
+    const keys = getAiStorageKeys();
+    if (!keys.gemini && !keys.openrouter) {
+        setAiDocStatus('🔑 لم يتم ضبط مفتاح AI. اضغط "مفاتيح AI" ثم أعد التصوير.', true);
+        resetAiFileInputs();
+        setCustodyApiKey();
+        return;
+    }
+
+    if (__aiAbort) { try { __aiAbort.abort(); } catch (_) {} }
+    __aiAbort = new AbortController();
+    __aiBusy = true;
+    const timeoutId = setTimeout(() => {
+        try { __aiAbort.abort(); } catch (_) {}
+    }, 25000);
+
+    setAiDocStatus('⚡ جاري ضغط الصورة وقراءة المستند...', false);
+
+    try {
+        const compressed = await compressImageFile(file, 1100, 0.72);
+
+        const promptText = `أنت مساعد لإدخال بيانات شركة إطارات. اقرأ صورة المستند بدقة واستخرج البيانات بصيغة JSON فقط بدون أي شرح أو علامات markdown:
+{
+  "dir": "OUT أو IN",
+  "ref": "رقم الفاتورة أو أمر الشراء أو البوليصة",
+  "client": "اسم العميل أو الفرع أو المورد",
+  "category": "عميل نقدي (تجزئة) أو زبون جملة (أمر شراء) أو طلب فرع (تحويل) أو تعويضات / استبدال ضمان أو سحب مكتب بدون مستند (عهدة)",
+  "staff": "اسم الموظف إن وجد",
+  "items": [
+    {"size": "المقاس مثل 265/65R17", "brand": "الماركة مثل هانمكس", "year": 2026, "qty": 1}
+  ]
+}
+ملاحظات: إذا كانت بوليصة استلام وارد اجعل dir = "IN"، وإذا كانت فاتورة صرف اجعل dir = "OUT". إذا لم تجد حقلًا اتركه فارغًا أو مصفوفة فارغة.`;
+
+        const raw = await callVisionWithFallback(compressed, promptText, __aiAbort.signal);
+        const parsed = extractJsonFromAiText(raw);
+
+        if (parsed.dir === 'IN' || parsed.dir === 'OUT') setDir(parsed.dir);
+
+        const refEl = document.getElementById('vRef');
+        const clientEl = document.getElementById('vClient');
+        const staffEl = document.getElementById('vStaff');
+        const catEl = document.getElementById('vCat');
+
+        if (parsed.ref && refEl) refEl.value = String(parsed.ref).trim();
+        if (parsed.client && clientEl) clientEl.value = String(parsed.client).trim();
+        if (parsed.staff && staffEl) staffEl.value = String(parsed.staff).trim();
+
+        if (parsed.category && catEl && [...catEl.options].some(o => o.value === parsed.category)) {
+            catEl.value = parsed.category;
+            updatePlaceholders();
+        }
+
+        let added = 0;
+        if (Array.isArray(parsed.items)) {
+            const cleaned = parsed.items.map(it => {
+                const s = normSize(it?.size || '');
+                const b = normBrand(it?.brand || '', s);
+                const y = Number(it?.year) || 2026;
+                const q = Math.max(1, Number(it?.qty) || 1);
+                return { size: s, brand: b, year: y, qty: q };
+            }).filter(it => it.size && it.brand);
+
+            if (cleaned.length) {
+                voucherItems = cleaned;
+                renderVoucherItems();
+                added = cleaned.length;
+            }
+        }
+
+        if (added) {
+            setAiDocStatus(`✅ تمت قراءة المستند وإدراج ${added} مقاس بنجاح!`, false);
+            showToast(`تم إدراج ${added} مقاس من المستند ✅`);
+        } else {
+            setAiDocStatus('✅ تمت قراءة بيانات المستند، لكن لم أجد مقاسات واضحة — أضف المقاسات يدوياً.', false);
+            showToast('تمت قراءة المستند لكن لم توجد مقاسات ⚠️');
+        }
+    } catch (e) {
+        if (e?.name === 'AbortError') {
+            setAiDocStatus('⏱️ انتهت مهلة القراءة (25 ثانية). تحقق من الإنترنت أو المفتاح ثم أعد المحاولة.', true);
+        } else {
+            setAiDocStatus('⚠️ تعذر قراءة المستند: ' + (e?.message || e), true);
+        }
+        showToast('فشلت قراءة المستند ⚠️');
+    } finally {
+        clearTimeout(timeoutId);
+        __aiBusy = false;
+        __aiAbort = null;
+        resetAiFileInputs();
+        stopCameraStream();
+    }
+}
+
+/* ===================== OCR ورقة الجرد ===================== */
+async function scanPolicyOCR(inp) {
+    const file = inp?.files?.[0];
+    if (!file) return;
+    const box = document.getElementById('ocrResultBox');
+    box.innerHTML = '<div style="padding:10px;font-weight:800;">🤖 جاري قراءة ورقة الجرد...</div>';
+
+    const keys = getAiStorageKeys();
+    if (!keys.gemini && !keys.openrouter) {
+        box.innerHTML = '<div style="color:var(--crimson);font-weight:800;padding:8px;">🔑 اضبط مفتاح AI أولاً من زر "مفاتيح AI"</div>';
+        inp.value = '';
+        return;
+    }
+
+    const ac = new AbortController();
+    const tid = setTimeout(() => { try { ac.abort(); } catch (_) {} }, 30000);
+
+    try {
+        const compressed = await compressImageFile(file, 1200, 0.75);
+        const prompt = `اقرأ ورقة الجرد واستخرج جميع الأصناف بصيغة JSON فقط:
+{"items":[{"size":"265/65R17","brand":"هانمكس","year":2025,"qty":10}]}
+بدون أي شرح.`;
+        const raw = await callVisionWithFallback(compressed, prompt, ac.signal);
+        const parsed = extractJsonFromAiText(raw);
+        const items = Array.isArray(parsed.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []);
+        if (!items.length) throw new Error('لم يتم العثور على أصناف');
+
+        const rows = items.map(it => ({
+            size: normSize(it.size),
+            brand: normBrand(it.brand, it.size),
+            prod_year: String(it.year || 2025),
+            qty: Number(it.qty) || 0
+        })).filter(r => r.size && r.brand);
+
+        if (!rows.length) throw new Error('لم يتم التعرف على مقاسات صالحة');
+        __ocrRows = rows;
+
+        box.innerHTML = `
+            <div style="font-weight:800;margin-bottom:6px;">✅ تم قراءة ${rows.length} صنف:</div>
+            <div class="table-wrap"><table><thead><tr><th>المقاس</th><th>الماركة</th><th>السنة</th><th>الكمية</th></tr></thead><tbody>
+            ${rows.map(r => `<tr><td dir="ltr">${r.size}</td><td>${r.brand}</td><td>${r.prod_year}</td><td>${r.qty}</td></tr>`).join('')}
+            </tbody></table></div>
+            <button type="button" class="btn btn-in ripple-host" style="width:100%;margin-top:8px;" onclick="saveOcrRows()">💾 حفظ كل الأصناف في المخزون</button>
+        `;
+    } catch (e) {
+        const msg = e?.name === 'AbortError' ? '⏱️ انتهت مهلة القراءة' : (e?.message || e);
+        box.innerHTML = `<div style="color:var(--crimson);font-weight:800;padding:8px;">⚠️ ${msg}</div>`;
+    } finally {
+        clearTimeout(tid);
+        inp.value = '';
+    }
+}
+
+async function saveOcrRows() {
+    if (!__ocrRows.length) return showToast('لا توجد أصناف');
+    showSync(true);
+    const payload = __ocrRows.map(r => ({
+        size: r.size,
+        brand: r.brand,
+        prod_year: r.prod_year,
+        qty: r.qty,
+        stock_date: new Date().toISOString().slice(0, 10),
+        note: 'OCR جرد'
+    }));
+    const { error } = await sb.from('inventory_stock').insert(payload);
+    showSync(false);
+    if (error) return alert('خطأ: ' + error.message);
+    __ocrRows = [];
+    document.getElementById('ocrResultBox').innerHTML = '<div style="color:var(--emerald);font-weight:800;">✅ تم حفظ الأصناف</div>';
     await syncAllNow();
 }
 
-async function import2025Data(btn) {
-    if (!confirm('هل تريد استيراد الـ 39 صنفاً المعتمدة لموديل 2025 الآن؟')) return;
-    btn.textContent = '⏳ جاري الاستيراد...';
-    const items25 = [
-        ['205/65/16','واندا',1],['215/60/16','واندا',1],['215/60/16','هان مكس ايكو',1],['205/60/16','واندا',2],
-        ['235/70/16','سيف',1],['215/50/17','واندا',1],['225/45/17','اركرون',1],['225/60/17','هان مكس',1],
-        ['225/65/17','واندا',1],['225/65/17','هان مكس',1],['245/65/17','هان مكس',1],['265/70/17','هان مكس',1],
-        ['265/70/17','واندا دعسة',1],['275/65/17','سيف',2],['900R17','واندا',1],['215/55/18','واندا',1],
-        ['215/55/18','سيف',1],['225/55/18','واندا',5],['225/45/18','واندا',1],['245/45/18','واندا',2],
-        ['245/50/18','ريدانز',2],['245/60/18','ريدانز',3],['245/60/18','سيف',4],['245/60/18','واندا',2],
-        ['255/70/18','واندا',1],['275/65/18','واندا',1],['225/45/19','واندا',2],['225/45/19','سيف',5],
-        ['245/45/19','سيف',1],['235/55/19','هان مكس',1],['235/55/19','واندا',1],['245/55/19','هان مكس كلاسك',12],
-        ['245/55/19','واندا',14],['245/55/19','سيف',12],['285/50/20','واندا',2],['285/45/22','ريدانز',4],
-        ['235/65/16','واندا طبقات',3],['205/50/17','اركرون',16],['225/50/17','اركرون',2]
-    ];
-    const rows = items25.map(([size, brand, qty]) => ({ stock_date: '2026-12-29', size: normSize(size), brand: normBrand(brand, size), prod_year: '2025', qty, note: 'جرد 2025 المعتمد' }));
-    const { error } = await sb.from('inventory_stock').insert(rows);
-    if (error) { btn.textContent = '📥 استيراد قائمة جرد 2025 المعتمدة (39 صنف)'; return alert('خطأ: ' + error.message); }
-    await syncAllNow();
-    btn.remove();
-    showToast('✅ تم استيراد الـ 39 صنفاً بنجاح!');
-}
-
+/* ==================================================================
+   الإقلاع
+   ================================================================== */
+initCleanLogo();
+initClient();
 checkAuth();
 </script>
 </body>
