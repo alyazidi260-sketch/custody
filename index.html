@@ -2230,7 +2230,7 @@ function exportOutCSV() {
             clientName.includes('تحويل') ||
             items.some(x => (x.ref_number || '').toUpperCase().startsWith('TR'));
 
-        if (isCashGroup) {
+        if (isCashGroup || items.some(x => (x.ref_number || '').toUpperCase().startsWith('INV'))) {
             docColTitle = 'رقم الفاتورة';
         } else if (isInternalBranch) {
             docColTitle = 'رقم التحويل';
@@ -2244,12 +2244,13 @@ function exportOutCSV() {
                     .replace(/\/?\s*عميل\s*نقدي/g, '')
                     .replace(/نقدي/g, '')
                     .trim();
-                    const displayCash = extra ? `عميل نقدي / ${extra}` : 'عميل نقدي';
+                const displayCash = extra ? `عميل نقدي / ${extra}` : 'عميل نقدي';
                 cashClientCell = `<td><b>${displayCash}</b></td>`;
             }
 
             return `
                 <tr>
+                    <td>${i + 1}</td>
                     ${cashClientCell}
                     <td>${it.size}</td>
                     <td>${it.brand}</td>
@@ -2258,7 +2259,6 @@ function exportOutCSV() {
                     <td><b>${it.ref_number || '-'}</b></td>
                     <td>${it.staff || '-'}${getRecorderTag(it)}</td>
                     <td>${(it.created_at || '').slice(0, 10)}</td>
-                    <td>${i + 1}</td>
                 </tr>
             `;
         }).join('');
@@ -2272,6 +2272,7 @@ function exportOutCSV() {
                 <table>
                     <thead>
                         <tr>
+                            <th>#</th>
                             ${isCashGroup ? '<th>اسم العميل</th>' : ''}
                             <th>المقاس</th>
                             <th>العلامة</th>
@@ -2280,12 +2281,11 @@ function exportOutCSV() {
                             <th>${docColTitle}</th>
                             <th>الموظف / المسجّل</th>
                             <th>التاريخ</th>
-                            <th>#</th>
                         </tr>
                     </thead>
                     <tbody>
                         ${rows}
-                        <tr class="sum-row"><td colspan="${isCashGroup ? 3 : 2}">إجمالي كمية العميل</td><td colspan="6">${totalQty} كفر</td></tr>
+                        <tr class="sum-row"><td colspan="${isCashGroup ? 4 : 3}">إجمالي كمية العميل</td><td colspan="5">${totalQty} كفر</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -2301,6 +2301,7 @@ function exportInCSV() {
     const totalQty = list.reduce((s, x) => s + Number(x.qty || 0), 0);
     const rows = list.map((it, i) => `
         <tr>
+            <td>${i + 1}</td>
             <td>${it.size}</td>
             <td>${it.brand}</td>
             <td><b>${it.qty}</b></td>
@@ -2308,13 +2309,13 @@ function exportInCSV() {
             <td><b>${it.ref_number || '-'}</b></td>
             <td>${it.staff || '-'}${getRecorderTag(it)}</td>
             <td>${(it.created_at || '').slice(0, 10)}</td>
-            <td>${i + 1}</td>
         </tr>
     `).join('');
     openPrintPDF('كشف الوارد', `
         <table>
             <thead>
                 <tr>
+                    <th>#</th>
                     <th>المقاس</th>
                     <th>العلامة</th>
                     <th>الكمية</th>
@@ -2322,18 +2323,15 @@ function exportInCSV() {
                     <th>البوليصة / الفاتورة</th>
                     <th>الموظف / المسجّل</th>
                     <th>التاريخ</th>
-                    <th>#</th>
                 </tr>
             </thead>
             <tbody>
                 ${rows}
-                <tr class="sum-row"><td colspan="2">إجمالي كمية الوارد</td><td colspan="6">${totalQty} كفر</td></tr>
+                <tr class="sum-row"><td colspan="3">إجمالي كمية الوارد</td><td colspan="5">${totalQty} كفر</td></tr>
             </tbody>
         </table>
     `);
 }
-
-
 
 
 async function resetInventoryPeriod() {
