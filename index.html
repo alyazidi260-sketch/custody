@@ -376,8 +376,19 @@ details.card[open] > summary::after { transform: rotate(180deg); }
                 <button type="button" class="hdr-btn hdr-excel ripple-host" onclick="openPopover(this, 'excel')">📥 Excel ▾</button>
                 <button type="button" class="hdr-btn hdr-stock ripple-host" onclick="openPopover(this, 'stock')">🔄 الجرد ▾</button>
                 <button type="button" class="hdr-btn hdr-exit ripple-host" onclick="openPopover(this, 'exit')">خروج ▾</button>
+                                <button type="button" id="branchSwitcherBtn" class="hdr-btn" onclick="openBranchModal()" style="background:rgba(245,158,11,0.18);border-color:#f59e0b;color:#fde68a;font-weight:900;">🏢 <span id="activeBranchLabel">فرع الثغر</span></button>
+                
             </div>
         </header>
+        <div id="branchModal" style="display:none;position:fixed;inset:0;background:rgba(6,14,30,0.82);backdrop-filter:blur(6px);z-index:9999;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display='none'">
+            <div style="background:linear-gradient(145deg,#0f2342,#162f56);border:1.5px solid rgba(245,158,11,0.45);border-radius:20px;width:100%;max-width:420px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.6);color:#fff;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
+                    <div style="font-size:17px;font-weight:900;color:#fbbf24;">🏢 اختيار الفرع / المخزن</div>
+                    <button type="button" onclick="document.getElementById('branchModal').style.display='none'" style="background:rgba(255,255,255,0.1);border:none;color:#fff;width:30px;height:30px;border-radius:8px;font-weight:900;cursor:pointer;">✕</button>
+                </div>
+                <div id="branchListContainer" style="display:grid;grid-template-columns:1fr 1fr;gap:9px;"></div>
+            </div>
+        </div>
 
         <!-- ======================= العرض 1: دفتر السندات ======================= -->
         <div id="view-custody">
@@ -950,12 +961,69 @@ async function checkAuth() {
     if (!window.supabase) return setTimeout(checkAuth, 200);
     initClient();
     const { data: { session } } = await sb.auth.getSession();
+        const ALL_BRANCHES = [
+            'الثغر', 'جي تي', 'اليزيدي المطلق', 'اليزيدي جدة',
+            'البطاريات', 'مركز مكة', 'الشارع العام', 'المعرض الجديد', 'السلام'
+        ];
+
+        const USERS_CONFIG = {
+            'أحمد': { role: 'super_admin', branch: 'الثغر', pass: 'ALYAZIDI260a' },
+            'احمد': { role: 'super_admin', branch: 'الثغر', pass: 'ALYAZIDI260a' },
+            'ناصر': { role: 'staff',       branch: 'الثغر', pass: '123123123' }
+        };
+
+        function getActiveBranch() {
+            return window.CURRENT_BRANCH || localStorage.getItem('app_active_branch') || 'الثغر';
+        }
+
+        function updateBranchUI() {
+            const br = getActiveBranch();
+            const lbl = document.getElementById('activeBranchLabel');
+            if (lbl) lbl.textContent = 'فرع ' + br;
+            const titleEl = document.getElementById('appTitleText');
+            if (titleEl && !titleEl.dataset.base) titleEl.dataset.base = titleEl.textContent;
+            if (titleEl && titleEl.dataset.base) titleEl.textContent = titleEl.dataset.base + ' - فرع ' + br;
+        }
+
+        function openBranchModal() {
+            const box = document.getElementById('branchListContainer');
+            const modal = document.getElementById('branchModal');
+            if (!box || !modal) return;
+            const cur = getActiveBranch();
+            const isSuper = (window.USER_ROLE === 'super_admin');
+            box.innerHTML = ALL_BRANCHES.map(b => {
+                const active = (b === cur);
+                const locked = (!isSuper && b !== cur);
+                return `<button type="button" onclick="selectBranch('${b}')" ${locked ? 'disabled' : ''} style="padding:12px 10px;border-radius:12px;border:1.5px solid ${active ? '#f59e0b' : 'rgba(255,255,255,0.14)'};background:${active ? 'rgba(245,158,11,0.25)' : 'rgba(255,255,255,0.06)'};color:${locked ? '#64748b' : '#fff'};font-family:inherit;font-size:13.5px;font-weight:900;cursor:${locked ? 'not-allowed' : 'pointer'};text-align:center;">
+                    ${active ? '✅ ' : (locked ? '🔒 ' : '🏢 ')}فرع ${b}
+                </button>`;
+            }).join('');
+            modal.style.display = 'flex';
+        }
+
+        async function selectBranch(b) {
+            if (window.USER_ROLE !== 'super_admin') {
+                return showToast('⛔ صلاحيتك مخصصة لفرع ' + getActiveBranch() + ' فقط');
+            }
+            window.CURRENT_BRANCH = b;
+            localStorage.setItem('app_active_branch', b);
+            document.getElementById('branchModal').style.display = 'none';
+            updateBranchUI();
+            showToast('🏢 تم الانتقال إلى مخزن فرع ' + b);
+            await syncAllNow();
+        }
+
         if (session) {
             const curUser = localStorage.getItem('app_active_user') || 'أحمد';
+            const role = localStorage.getItem('app_user_role') || (curUser === 'أحمد' ? 'super_admin' : 'staff');
+            const br = localStorage.getItem('app_active_branch') || 'الثغر';
             window.CURRENT_APP_USER = curUser;
-            window.IS_ADMIN_USER = (curUser === 'أحمد');
+            window.USER_ROLE = role;
+            window.CURRENT_BRANCH = br;
+            window.IS_ADMIN_USER = (role === 'super_admin' || role === 'branch_admin');
             document.getElementById('loginScreen').style.display = 'none';
             document.getElementById('mainApp').style.display = 'block';
+            updateBranchUI();
             const selEl = document.getElementById('vStaff');
             if (selEl) selEl.value = localStorage.getItem('last_staff') || '';
             const inDate = document.getElementById('inDate');
@@ -973,7 +1041,7 @@ async function checkAuth() {
         const err = document.getElementById('loginErr');
         const btn = document.getElementById('loginSubmitBtn');
         initClient();
-        const userInput = (document.getElementById('loginEmail').value || '').trim();
+        const userInput = (document.getElementById('loginEmail').value || '').trim().replace(/^فرع\s+/, '');
         const passInput = document.getElementById('loginPass').value || '';
         if (!userInput || !passInput) {
             err.textContent = 'أدخل اسم المستخدم وكلمة المرور';
@@ -981,36 +1049,42 @@ async function checkAuth() {
         }
         const MASTER_EMAIL = 'alyazidi260@gmail.com';
         const MASTER_PASS  = 'ALYAZIDI260a';
-        let authEmail = '';
-        let authPass = '';
         let activeName = '';
+        let userRole = 'staff';
+        let userBranch = 'الثغر';
 
-        if (userInput === 'أحمد' || userInput === 'احمد') {
-            authEmail = MASTER_EMAIL;
-            authPass = passInput;
-            activeName = 'أحمد';
-        } else if (userInput === 'ناصر') {
-            if (passInput !== '123123123') {
-                err.textContent = 'خطأ: كلمة مرور ناصر غير صحيحة';
+        if (USERS_CONFIG[userInput]) {
+            const u = USERS_CONFIG[userInput];
+            if (passInput !== u.pass) {
+                err.textContent = 'خطأ: كلمة المرور غير صحيحة';
                 return;
             }
-            authEmail = MASTER_EMAIL;
-            authPass = MASTER_PASS;
-            activeName = 'ناصر';
+            activeName = (userInput === 'احمد') ? 'أحمد' : userInput;
+            userRole = u.role;
+            userBranch = u.branch;
+        } else if (ALL_BRANCHES.includes(userInput)) {
+            if (passInput !== '5555') {
+                err.textContent = 'خطأ: كلمة المرور المؤقتة غير صحيحة';
+                return;
+            }
+            activeName = 'موظف ' + userInput;
+            userRole = 'staff';
+            userBranch = userInput;
         } else {
-                err.textContent = 'خطأ: اسم المستخدم أو كلمة المرور غير صحيحة';
-            
+            err.textContent = 'خطأ: اسم المستخدم أو كلمة المرور غير صحيحة';
             return;
         }
 
         err.textContent = '⏳ جاري التحقق...';
         if (btn) btn.disabled = true;
         try {
-            const { error } = await sb.auth.signInWithPassword({ email: authEmail, password: authPass });
+            const { error } = await sb.auth.signInWithPassword({ email: MASTER_EMAIL, password: MASTER_PASS });
             if (error) {
-                err.textContent = 'خطأ: كلمة المرور غير صحيحة';
+                err.textContent = 'تعذر التحقق من السيرفر';
             } else {
                 localStorage.setItem('app_active_user', activeName);
+                localStorage.setItem('app_user_role', userRole);
+                localStorage.setItem('app_active_branch', userBranch);
                 err.textContent = '';
                 await checkAuth();
             }
@@ -1021,23 +1095,32 @@ async function checkAuth() {
         }
     }
 
+    async function doLogout() {
+        if (!sb) return;
+        await sb.auth.signOut();
+        closePopover();
+        checkAuth();
+    }
 
-async function doLogout() {
-    if (!sb) return;
-    await sb.auth.signOut();
-    closePopover();
-    checkAuth();
-}
+    async function syncAllNow() {
+        showSync(true);
+        try {
+            const br = getActiveBranch();
+            const [resLogs, resInv] = await Promise.all([
+                sb.from('custody_logs').select('*').order('created_at', { ascending: false }).limit(2000),
+                sb.from('inventory_stock').select('*').order('created_at', { ascending: false })
+            ]);
+            logs = (resLogs.data || []).filter(r => {
+                const m = (r.notes || '').match(/\[BR:([^\]]+)\]/);
+                const rowBr = m ? m[1] : 'الثغر';
+                return rowBr === br;
+            });
+            openingList = (resInv.data || []).filter(r => {
+                const m = (r.note || '').match(/\[BR:([^\]]+)\]/);
+                const rowBr = m ? m[1] : 'الثغر';
+                return rowBr === br;
+            });
 
-async function syncAllNow() {
-    showSync(true);
-    try {
-        const [resLogs, resInv] = await Promise.all([
-            sb.from('custody_logs').select('*').order('id', { ascending: false }).limit(1500),
-            sb.from('inventory_stock').select('*').order('stock_date', { ascending: false })
-        ]);
-        logs = resLogs.data || [];
-        openingList = resInv.data || [];
         updateAutoLists();
         applyDateFilter();
         populateBrandFilter();
@@ -1572,12 +1655,14 @@ async function saveVoucher() {
     }
     if (!listToSave.length) return alert('أضف مقاساً واحداً على الأقل للسند!');
             const byUser = window.CURRENT_APP_USER || localStorage.getItem('app_active_user') || 'أحمد';
+            const brTag = getActiveBranch();
             const rows = listToSave.map(it => ({
                 direction: currentDir, category: cat,
                 size: it.size, brand: it.brand, year: it.year, qty: it.qty,
                 balance_after: 0, ref_number: ref || 'بدون رقم', staff: staff || 'غير محدد',
-                notes: (client || 'عميل نقدي') + ` | [بواسطة: ${byUser}]` + (currentDocImg ? ' | IMG:' + currentDocImg : '')
+                notes: (client || 'عميل نقدي') + ` | [BR:${brTag}] | [بواسطة: ${byUser}]` + (currentDocImg ? ' | IMG:' + currentDocImg : '')
             }));
+
 
     showSync(true);
     const { error } = await sb.from('custody_logs').insert(rows);
@@ -1829,7 +1914,8 @@ async function addStockManual() {
     const prod_year = document.getElementById('inYear').value;
     const qty = Number(document.getElementById('inQty').value);
     const stock_date = document.getElementById('inDate').value;
-    const note = document.getElementById('inNote').value.trim() || 'جرد يدوي';
+            const note = ((document.getElementById('inNote').value || '').trim() + ` [BR:${getActiveBranch()}]`).trim();
+    
     if (!size || !qty) return alert('يرجى إدخال المقاس والكمية');
     showSync(true);
     const { error } = await sb.from('inventory_stock').insert([{ size, brand, prod_year, qty, stock_date, note }]);
