@@ -1059,63 +1059,78 @@ document.addEventListener('pointerdown', function (e) {
         }
     }
 
-    async function doLogin() {
-        const err = document.getElementById('loginErr');
-        const btn = document.getElementById('loginSubmitBtn');
-        initClient();
-        const userInput = (document.getElementById('loginEmail').value || '').trim().replace(/^فرع\s+/, '');
-        const passInput = document.getElementById('loginPass').value || '';
-        if (!userInput || !passInput) {
-            err.textContent = 'أدخل اسم المستخدم وكلمة المرور';
-            return;
-        }
-        const MASTER_EMAIL = 'alyazidi260@gmail.com';
-        const MASTER_PASS  = 'ALYAZIDI260a';
-        let activeName = '';
-        let userRole = 'staff';
-        let userBranch = 'الثغر';
-
-        if (USERS_CONFIG[userInput]) {
-            const u = USERS_CONFIG[userInput];
-            if (passInput !== u.pass) {
-                err.textContent = 'خطأ: كلمة المرور غير صحيحة';
+            async function doLogin() {
+            const err = document.getElementById('loginErr');
+            const btn = document.getElementById('loginSubmitBtn');
+            initClient();
+            const chosenBr = localStorage.getItem('saved_device_branch') || '';
+            if (!chosenBr) {
+                err.textContent = '⚠️ يرجى الضغط على الشعار بالأعلى لاختيار الفرع أولاً';
+                openLoginBranchModal();
                 return;
             }
-            activeName = (userInput === 'احمد') ? 'أحمد' : userInput;
-            userRole = u.role;
-            userBranch = u.branch;
-        } else if (ALL_BRANCHES.includes(userInput)) {
-            if (passInput !== '5555') {
-                err.textContent = 'خطأ: كلمة المرور المؤقتة غير صحيحة';
+            const userInput = (document.getElementById('loginEmail').value || '').trim().replace(/^فرع\s+/, '');
+            const passInput = document.getElementById('loginPass').value || '';
+            if (!userInput || !passInput) {
+                err.textContent = 'أدخل اسم المستخدم وكلمة المرور';
                 return;
             }
-            activeName = 'موظف ' + userInput;
-            userRole = 'staff';
-            userBranch = userInput;
-        } else {
-            err.textContent = 'خطأ: اسم المستخدم أو كلمة المرور غير صحيحة';
-            return;
-        }
+            const MASTER_EMAIL = 'alyazidi260@gmail.com';
+            const MASTER_PASS  = 'ALYAZIDI260a';
+            let activeName = '';
+            let userRole = 'staff';
+            let userBranch = chosenBr;
 
-        err.textContent = '⏳ جاري التحقق...';
-        if (btn) btn.disabled = true;
-        try {
-            const { error } = await sb.auth.signInWithPassword({ email: MASTER_EMAIL, password: MASTER_PASS });
-            if (error) {
-                err.textContent = 'تعذر التحقق من السيرفر';
+            if (USERS_CONFIG[userInput]) {
+                const u = USERS_CONFIG[userInput];
+                if (passInput !== u.pass) {
+                    err.textContent = 'خطأ: كلمة المرور غير صحيحة';
+                    return;
+                }
+                if (u.role !== 'super_admin' && u.branch !== chosenBr) {
+                    err.textContent = 'خطأ: هذا الحساب مخصص لفرع ' + u.branch + ' فقط';
+                    return;
+                }
+                activeName = (userInput === 'احمد') ? 'أحمد' : userInput;
+                userRole = u.role;
+                userBranch = (u.role === 'super_admin') ? chosenBr : u.branch;
+            } else if (ALL_BRANCHES.includes(userInput)) {
+                if (userInput !== chosenBr) {
+                    err.textContent = 'خطأ: اسم المستخدم لا يتبع فرع ' + chosenBr;
+                    return;
+                }
+                if (passInput !== '5555') {
+                    err.textContent = 'خطأ: كلمة المرور المؤقتة غير صحيحة';
+                    return;
+                }
+                activeName = 'موظف ' + userInput;
+                userRole = 'staff';
+                userBranch = userInput;
             } else {
-                localStorage.setItem('app_active_user', activeName);
-                localStorage.setItem('app_user_role', userRole);
-                localStorage.setItem('app_active_branch', userBranch);
-                err.textContent = '';
-                await checkAuth();
+                err.textContent = 'خطأ: اسم المستخدم أو كلمة المرور غير صحيحة';
+                return;
             }
-        } catch (e) {
-            err.textContent = 'تعذر الاتصال بالسيرفر: ' + (e?.message || '');
-        } finally {
-            if (btn) btn.disabled = false;
+
+            err.textContent = '⏳ جاري التحقق...';
+            if (btn) btn.disabled = true;
+            try {
+                const { error } = await sb.auth.signInWithPassword({ email: MASTER_EMAIL, password: MASTER_PASS });
+                if (error) {
+                    err.textContent = 'تعذر التحقق من السيرفر';
+                } else {
+                    window.SESSION_UNLOCKED = true;
+                    localStorage.setItem('app_active_user', activeName);
+                    localStorage.setItem('app_user_role', userRole);
+                    localStorage.setItem('app_active_branch', userBranch);
+                    err.textContent = '';
+                    await checkAuth();
+                }
+            } catch (e) {
+                err.textContent = 'تعذر الاتصال بالسيرفر: ' + (e?.message || '');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         }
-    }
 
     async function doLogout() {
         if (!sb) return;
