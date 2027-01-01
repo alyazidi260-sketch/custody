@@ -2221,31 +2221,44 @@ function exportOutCSV() {
 
     const blocks = Object.entries(groups).map(([clientName, items]) => {
         const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
+        const isCashGroup = (clientName === 'عميل نقدي');
 
         let docColTitle = 'رقم أمر الشراء';
         const isInternalBranch = INTERNAL_BRANCHES.some(b => clientName.includes(b)) ||
-            (clientName.startsWith('فرع ') || clientName.startsWith('معرض ') || clientName.includes('تحويل'));
+            clientName.startsWith('فرع ') ||
+            clientName.startsWith('معرض ') ||
+            clientName.includes('تحويل') ||
+            items.some(x => (x.ref_number || '').toUpperCase().startsWith('TR'));
 
-        if (clientName === 'عميل نقدي') {
+        if (isCashGroup) {
             docColTitle = 'رقم الفاتورة';
         } else if (isInternalBranch) {
             docColTitle = 'رقم التحويل';
         }
 
         const rows = items.map((it, i) => {
-            const subCashName = (it._isCash && it._rawClient !== 'عميل نقدي')
-                ? `<div style="font-size:10px;color:#475569;">(${it._rawClient.replace(/عميل نقدي\s*\/?\s*/g, '').replace(/\/?\s*عميل نقدي/g, '').trim()})</div>`
-                : '';
+            let cashClientCell = '';
+            if (isCashGroup) {
+                const extra = it._rawClient
+                    .replace(/عميل\s*نقدي\s*\/?\s*/g, '')
+                    .replace(/\/?\s*عميل\s*نقدي/g, '')
+                    .replace(/نقدي/g, '')
+                    .trim();
+                const displayCash = extra ? `عميل نقدي / ${extra}` : 'عميل نقدي';
+                cashClientCell = `<td><b>${displayCash}</b></td>`;
+            }
+
             return `
                 <tr>
                     <td>${i + 1}</td>
                     <td>${(it.created_at || '').slice(0, 10)}</td>
+                    <td>${it.staff || '-'}${getRecorderTag(it)}</td>
                     <td><b>${it.ref_number || '-'}</b></td>
-                    <td>${it.size}</td>
-                    <td>${it.brand}</td>
                     <td>${it.year || '-'}</td>
                     <td><b>${it.qty}</b></td>
-                    <td>${it.staff || '-'}${subCashName}${getRecorderTag(it)}</td>
+                    <td>${it.brand}</td>
+                    <td>${it.size}</td>
+                    ${cashClientCell}
                 </tr>
             `;
         }).join('');
@@ -2261,17 +2274,18 @@ function exportOutCSV() {
                         <tr>
                             <th>#</th>
                             <th>التاريخ</th>
+                            <th>الموظف / المسجّل</th>
                             <th>${docColTitle}</th>
-                            <th>المقاس</th>
-                            <th>العلامة</th>
                             <th>السنة</th>
                             <th>الكمية</th>
-                            <th>الموظف / المسجّل</th>
+                            <th>العلامة</th>
+                            <th>المقاس</th>
+                            ${isCashGroup ? '<th>اسم العميل</th>' : ''}
                         </tr>
                     </thead>
                     <tbody>
                         ${rows}
-                        <tr class="sum-row"><td colspan="6">إجمالي كمية العميل</td><td colspan="2">${totalQty} كفر</td></tr>
+                        <tr class="sum-row"><td colspan="5">إجمالي كمية العميل</td><td colspan="${isCashGroup ? 4 : 3}">${totalQty} كفر</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -2280,15 +2294,45 @@ function exportOutCSV() {
 
     openPrintPDF('مرجع أمين المستودع – كشف الصادر', blocks);
 }
-    
-
 
 function exportInCSV() {
     const list = filteredLogs.filter(l => l.direction === 'IN');
     if (!list.length) return alert('لا توجد حركات وارد');
-    const rows = list.map((it, i) => `<tr><td>${i + 1}</td><td>${(it.created_at || '').slice(0, 10)}</td><td>${it.ref_number || '-'}</td><td>${it.size}</td><td>${it.brand}</td><td>${it.year || '-'}</td><td>${it.qty}</td><td>${it.staff || '-'}${getRecorderTag(it)}</td></tr>`).join('');
-    openPrintPDF('كشف الوارد', `<table><thead><tr><th>#</th><th>التاريخ</th><th>البوليصة / الفاتورة</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>الموظف / المسجّل</th></tr></thead><tbody>${rows}</tbody></table>`);
+    const totalQty = list.reduce((s, x) => s + Number(x.qty || 0), 0);
+    const rows = list.map((it, i) => `
+        <tr>
+            <td>${i + 1}</td>
+            <td>${(it.created_at || '').slice(0, 10)}</td>
+            <td>${it.staff || '-'}${getRecorderTag(it)}</td>
+            <td><b>${it.ref_number || '-'}</b></td>
+            <td>${it.year || '-'}</td>
+            <td><b>${it.qty}</b></td>
+            <td>${it.brand}</td>
+            <td>${it.size}</td>
+        </tr>
+    `).join('');
+    openPrintPDF('كشف الوارد', `
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>التاريخ</th>
+                    <th>الموظف / المسجّل</th>
+                    <th>البوليصة / الفاتورة</th>
+                    <th>السنة</th>
+                    <th>الكمية</th>
+                    <th>العلامة</th>
+                    <th>المقاس</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rows}
+                <tr class="sum-row"><td colspan="5">إجمالي كمية الوارد</td><td colspan="3">${totalQty} كفر</td></tr>
+            </tbody>
+        </table>
+    `);
 }
+
 
 
 async function resetInventoryPeriod() {
