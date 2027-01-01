@@ -2141,34 +2141,44 @@ function openPrintPDF(title, bodyHtml) {
         body { font-family: Tahoma, Arial, sans-serif; color: #1e293b; margin: 0; padding: 0; background: #fff; }
         .no-print { text-align: center; padding: 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; margin-bottom: 12px; }
         .print-btn { background: #1e3a8a; color: #fff; border: none; padding: 9px 24px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; font-family: inherit; }
-        .watermark-fixed { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 340px; opacity: 0.24; z-index: 0; pointer-events: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        
-        .top-header { text-align: center; border-bottom: 2.5px solid #166534; padding-bottom: 10px; margin-bottom: 14px; position: relative; z-index: 1; }
-        .top-header img { width: 52px; height: 52px; object-fit: contain; margin-bottom: 4px; }
-        .company-name { font-size: 15px; font-weight: 900; color: #166534; margin: 2px 0; }
-        .report-title { font-size: 18px; font-weight: 900; color: #0f172a; margin: 4px 0; }
-        .report-meta { font-size: 11px; color: #475569; }
-        .content-wrap { position: relative; z-index: 1; }
+        .blue-banner { background: linear-gradient(135deg, #0b192c, #1e3a8a); color: #fff; padding: 14px 18px; border-radius: 10px; border-bottom: 3px solid #38bdf8; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .banner-right { display: flex; align-items: center; gap: 12px; }
+        .banner-right img { width: 54px; height: 54px; object-fit: contain; background: #0f2342; border: 1.5px solid #38bdf8; border-radius: 12px; padding: 4px; }
+        .company-ar { font-size: 17px; font-weight: 900; color: #fff; margin: 0 0 3px 0; }
+        .company-en { font-size: 11px; color: #bae6fd; font-weight: bold; letter-spacing: 0.5px; }
+        .banner-left { text-align: left; }
+        .report-title { font-size: 15px; font-weight: 900; color: #fde68a; margin-bottom: 4px; }
+        .report-meta { font-size: 11px; color: #e2e8f0; }
+        .branch-strip { background: #eff6ff; border: 1px solid #bfdbfe; border-right: 4px solid #1e3a8a; color: #1e3a8a; padding: 6px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 900; margin-bottom: 14px; display: flex; justify-content: space-between; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .grp-box, .client-block { page-break-inside: avoid; break-inside: avoid; margin-bottom: 14px; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; }
         .grp-head, .client-head { background: #e2e8f0 !important; color: #0f172a !important; padding: 7px 12px; font-size: 13px; font-weight: 900; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #94a3b8; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 12px; background: transparent; }
+        table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 12px; background: #fff; }
         .grp-box table, .client-block table { margin-bottom: 0; }
         th { background: #1e3a8a !important; color: #fff !important; padding: 7px 5px; border: 1px solid #1e3a8a; font-weight: bold; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        td { padding: 6px 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: 600; background: rgba(255,255,255,0.75); }
-        tr:nth-child(even) td { background: rgba(241,245,249,0.75) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        td { padding: 6px 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: 600; background: #fff; }
+        tr:nth-child(even) td { background: #f8fafc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .sum-row td { background: #e2e8f0 !important; font-weight: 900; color: #0f172a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         @media print { .no-print { display: none !important; } }
     </style></head><body>
     <div class="no-print"><button class="print-btn" onclick="window.print()">🖨️ حفظ كـ PDF / طباعة</button></div>
-    ${logoSrc ? `<img class="watermark-fixed" src="${logoSrc}" alt="">` : ''}
-    <div class="top-header">
-        ${logoSrc ? `<img src="${logoSrc}" alt="Logo">` : ''}
-        <div class="company-name">شركة الإطار الأول المحدودة - First Tire Co. Ltd</div>
-        <div class="report-title">🛡️ ${title}</div>
-        <div class="report-meta">الفرع: <b>${brName}</b> | تاريخ الطباعة: ${nowStr}</div>
-        
+    <div class="blue-banner">
+        <div class="banner-right">
+            ${logoSrc ? `<img src="${logoSrc}" alt="Logo">` : ''}
+            <div>
+                <div class="company-ar">شركة الإطار الأول المحدودة</div>
+                <div class="company-en">FIRST TIRE CO. LTD</div>
+            </div>
+        </div>
+        <div class="banner-left">
+            <div class="report-title">${title}</div>
+            <div class="report-meta">تاريخ الطباعة: ${nowStr}</div>
+        </div>
     </div>
-    <div class="content-wrap">${bodyHtml}</div>
+    <div class="branch-strip">
+        <span>🏢 المستودع / الفرع: ${brName}</span>
+        <span>إدارة المخزون والعهدة</span>
+    </div>
+    <div>${bodyHtml}</div>
     </body></html>`);
     w.document.close();
 }
@@ -2178,55 +2188,67 @@ function getRecorderTag(it) {
     return m ? ` <span style="color:#166534;font-size:10px;">(سجله: ${m[1]})</span>` : '';
 }
 
-
-
 function exportSummaryCSV() {
-    if (!filteredLogs.length) return alert('لا توجد بيانات!');
+    if (!filteredLogs.length) return alert('لا توجد بيانات للتصدير');
     const map = {};
     filteredLogs.forEach(l => {
-        const key = `${l.size}|${l.brand}|${l.year}`;
-        if (!map[key]) map[key] = { size: l.size, brand: l.brand, year: l.year, inQ: 0, outQ: 0 };
-        if (l.direction === 'IN') map[key].inQ += Number(l.qty); else map[key].outQ += Number(l.qty);
+        const key = `${l.size}|${l.brand}|${l.year || ''}`;
+        if (!map[key]) map[key] = { size: l.size, brand: l.brand, year: l.year || '-', in: 0, out: 0 };
+        if (l.direction === 'IN') map[key].in += Number(l.qty || 0);
+        else map[key].out += Number(l.qty || 0);
     });
-    const rows = Object.values(map).map((x, i) => `<tr><td>${i + 1}</td><td><b>${x.size}</b></td><td>${x.brand}</td><td>${x.year}</td><td>+${x.inQ}</td><td>-${x.outQ}</td><td><b>${x.inQ - x.outQ}</b></td></tr>`).join('');
-    openPrintPDF('ملخص حسبة المقاسات', `<table><thead><tr><th>#</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الوارد</th><th>الصادر</th><th>المتبقي</th></tr></thead><tbody>${rows}</tbody></table>`);
+    const rows = Object.values(map).map((x, i) => `<tr><td>${i + 1}</td><td>${x.size}</td><td>${x.brand}</td><td>${x.year}</td><td>${x.in}</td><td>${x.out}</td><td><b>${x.in - x.out}</b></td></tr>`).join('');
+    openPrintPDF('ملخص حسبة المقاسات', `<table><thead><tr><th>#</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الوارد</th><th>الصادر</th><th>الصافي</th></tr></thead><tbody>${rows}</tbody></table>`);
 }
 
 function exportOutCSV() {
     const list = filteredLogs.filter(l => l.direction === 'OUT');
     if (!list.length) return alert('لا توجد حركات صادر');
 
+    const INTERNAL_BRANCHES = [
+        'الثغر', 'جي تي', 'اليزيدي المطلق', 'اليزيدي جدة',
+        'البطاريات', 'مركز مكة', 'الشارع العام', 'المعرض الجديد', 'السلام', 'مراكز الخدمة'
+    ];
+
     const groups = {};
     list.forEach(it => {
-        const cleanClient = (it.notes || 'عميل نقدي').split('|')[0].trim() || 'عميل نقدي';
-        if (!groups[cleanClient]) groups[cleanClient] = [];
-        groups[cleanClient].push(it);
+        const rawClient = (it.notes || 'عميل نقدي').split('|')[0].trim() || 'عميل نقدي';
+        const isCash = rawClient.includes('نقدي') || rawClient.includes('كاش');
+        const groupKey = isCash ? 'عميل نقدي' : rawClient;
+        if (!groups[groupKey]) groups[groupKey] = [];
+        groups[groupKey].push({ ...it, _rawClient: rawClient, _isCash: isCash });
     });
 
     const blocks = Object.entries(groups).map(([clientName, items]) => {
         const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
 
-        // التعرف التلقائي على نوع العميل لتحديد اسم عمود رقم المستند في بطاقته
-        let docColTitle = 'رقم الفاتورة';
-        const sampleNotes = items.map(x => (x.notes || '')).join(' ');
-        if (clientName.includes('تحويل') || clientName.includes('فرع') || sampleNotes.includes('تحويل')) {
+        let docColTitle = 'رقم أمر الشراء';
+        const isInternalBranch = INTERNAL_BRANCHES.some(b => clientName.includes(b)) ||
+            (clientName.startsWith('فرع ') || clientName.startsWith('معرض ') || clientName.includes('تحويل'));
+
+        if (clientName === 'عميل نقدي') {
+            docColTitle = 'رقم الفاتورة';
+        } else if (isInternalBranch) {
             docColTitle = 'رقم التحويل';
-        } else if (!clientName.includes('نقدي') && !clientName.includes('كاش')) {
-            docColTitle = 'رقم أمر الشراء';
         }
 
-        const rows = items.map((it, i) => `
-            <tr>
-                <td>${i + 1}</td>
-                <td>${(it.created_at || '').slice(0, 10)}</td>
-                <td><b>${it.ref_number || '-'}</b></td>
-                <td>${it.size}</td>
-                <td>${it.brand}</td>
-                <td>${it.year || '-'}</td>
-                <td><b>${it.qty}</b></td>
-                <td>${it.staff || '-'}${getRecorderTag(it)}</td>
-            </tr>
-        `).join('');
+        const rows = items.map((it, i) => {
+            const subCashName = (it._isCash && it._rawClient !== 'عميل نقدي')
+                ? `<div style="font-size:10px;color:#475569;">(${it._rawClient.replace(/عميل نقدي\s*\/?\s*/g, '').replace(/\/?\s*عميل نقدي/g, '').trim()})</div>`
+                : '';
+            return `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${(it.created_at || '').slice(0, 10)}</td>
+                    <td><b>${it.ref_number || '-'}</b></td>
+                    <td>${it.size}</td>
+                    <td>${it.brand}</td>
+                    <td>${it.year || '-'}</td>
+                    <td><b>${it.qty}</b></td>
+                    <td>${it.staff || '-'}${subCashName}${getRecorderTag(it)}</td>
+                </tr>
+            `;
+        }).join('');
 
         return `
             <div class="client-block">
@@ -2256,8 +2278,9 @@ function exportOutCSV() {
         `;
     }).join('');
 
-    openPrintPDF('مرجع أمين المستودع – كشف الصادر (مرتب بالعملاء والسحبيات)', blocks);
+    openPrintPDF('مرجع أمين المستودع – كشف الصادر', blocks);
 }
+    
 
 
 function exportInCSV() {
