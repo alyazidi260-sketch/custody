@@ -1165,26 +1165,29 @@ document.addEventListener('pointerdown', function (e) {
                 return;
             }
 
-            err.textContent = '⏳ جاري التحقق...';
+            err.textContent = '⏳ جاري الدخول...';
             if (btn) btn.disabled = true;
             try {
-                const { error } = await sb.auth.signInWithPassword({ email: MASTER_EMAIL, password: MASTER_PASS });
-                if (error) {
-                    err.textContent = 'تعذر التحقق من السيرفر';
-                } else {
-                    window.SESSION_UNLOCKED = true;
-                    localStorage.setItem('app_active_user', activeName);
-                    localStorage.setItem('app_user_role', userRole);
-                    localStorage.setItem('app_active_branch', userBranch);
-                    err.textContent = '';
-                    await checkAuth();
+                const { data: { session } } = await sb.auth.getSession();
+                if (!session) {
+                    const { error } = await sb.auth.signInWithPassword({ email: MASTER_EMAIL, password: MASTER_PASS });
+                    if (error) {
+                        err.textContent = 'تعذر التحقق من السيرفر';
+                        return;
+                    }
                 }
+                window.SESSION_UNLOCKED = true;
+                localStorage.setItem('app_active_user', activeName);
+                localStorage.setItem('app_user_role', userRole);
+                localStorage.setItem('app_active_branch', userBranch);
+                err.textContent = '';
+                await checkAuth();
             } catch (e) {
                 err.textContent = 'تعذر الاتصال بالسيرفر: ' + (e?.message || '');
             } finally {
                 if (btn) btn.disabled = false;
             }
-        }
+
 
     async function doLogout() {
         if (!sb) return;
