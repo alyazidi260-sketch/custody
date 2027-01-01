@@ -2752,6 +2752,8 @@ async function saveOcrRows() {
 initCleanLogo();
 initClient();
 checkAuth();
+    document.addEventListener('contextmenu', e => { if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) e.preventDefault(); });
+    
 </script>
 </body>
 </html>
