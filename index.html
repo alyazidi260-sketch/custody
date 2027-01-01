@@ -324,6 +324,15 @@ details.card[open] > summary::after { transform: rotate(180deg); }
 <body>
 
 <div id="syncBar" class="sync-bar">⏳ جاري المزامنة مع السحابة...</div>
+    <div id="branchModal" style="display:none;position:fixed;inset:0;background:rgba(6,14,30,0.82);backdrop-filter:blur(6px);z-index:9999;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display='none'">
+        <div style="background:linear-gradient(145deg,#0f2342,#162f56);border:1.5px solid rgba(245,158,11,0.45);border-radius:20px;width:100%;max-width:420px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.6);color:#fff;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
+                <div style="font-size:17px;font-weight:900;color:#fbbf24;">🏢 اختيار الفرع / المخزن</div>
+                <button type="button" onclick="document.getElementById('branchModal').style.display='none'" style="background:rgba(255,255,255,0.1);border:none;color:#fff;width:30px;height:30px;border-radius:8px;font-weight:900;cursor:pointer;">✕</button>
+            </div>
+            <div id="branchListContainer" style="display:grid;grid-template-columns:1fr 1fr;gap:9px;"></div>
+        </div>
+    </div>
 
 <!-- شاشة تسجيل الدخول -->
 <div id="loginScreen" class="login-wrap">
@@ -381,15 +390,7 @@ details.card[open] > summary::after { transform: rotate(180deg); }
                 
             </div>
         </header>
-        <div id="branchModal" style="display:none;position:fixed;inset:0;background:rgba(6,14,30,0.82);backdrop-filter:blur(6px);z-index:9999;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display='none'">
-            <div style="background:linear-gradient(145deg,#0f2342,#162f56);border:1.5px solid rgba(245,158,11,0.45);border-radius:20px;width:100%;max-width:420px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.6);color:#fff;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;">
-                    <div style="font-size:17px;font-weight:900;color:#fbbf24;">🏢 اختيار الفرع / المخزن</div>
-                    <button type="button" onclick="document.getElementById('branchModal').style.display='none'" style="background:rgba(255,255,255,0.1);border:none;color:#fff;width:30px;height:30px;border-radius:8px;font-weight:900;cursor:pointer;">✕</button>
-                </div>
-                <div id="branchListContainer" style="display:grid;grid-template-columns:1fr 1fr;gap:9px;"></div>
-            </div>
-        </div>
+        
 
         <!-- ======================= العرض 1: دفتر السندات ======================= -->
         <div id="view-custody">
