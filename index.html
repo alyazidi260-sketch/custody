@@ -350,6 +350,17 @@ details.card[open] > summary::after { transform: rotate(180deg); }
     animation: watermarkMajestic 6.5s ease-in-out infinite !important;
 }
 html, body { overscroll-behavior-y: contain !important; }
+/* تحويل السلوك لتطبيق أصلي ومنع تحديد النصوص العشوائي */
+* {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+}
+/* السماح بالتحديد والكتابة داخل مربعات الإدخال والبحث فقط */
+input, textarea, select {
+    -webkit-user-select: auto !important;
+    user-select: auto !important;
+                 }
     
 
 </style>
