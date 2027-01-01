@@ -335,7 +335,8 @@ details.card[open] > summary::after { transform: rotate(180deg); }
         <h2 style="font-size:19px;font-weight:800;margin-bottom:6px;">🔐 النظام المدموج (السندات والمخزون)</h2>
         <p style="font-size:12px;color:#cbd5e1;margin-bottom:16px;">منصة سحابية موحدة لتوثيق السندات، الفواتير، الجرد، والمخزون الفعلي.</p>
         <form onsubmit="event.preventDefault(); doLogin();">
-            <input type="email" id="loginEmail" class="login-field" placeholder="name@company.com" autocomplete="username" required>
+                <input type="text" id="loginEmail" class="login-field" placeholder="اسم المستخدم (أحمد أو ناصر)" autocomplete="username" required>
+            
             <input type="password" id="loginPass" class="login-field" placeholder="••••••••" autocomplete="current-password" required>
             <button type="submit" id="loginSubmitBtn" class="hdr-btn hdr-stock ripple-host" style="width:100%;padding:12px;font-size:15px;">دخول للنظام ✓</button>
             <p id="loginErr" style="min-height:20px;color:#fca5a5;font-size:12.5px;font-weight:800;margin-top:10px;"></p>
@@ -948,48 +949,76 @@ async function checkAuth() {
     if (!window.supabase) return setTimeout(checkAuth, 200);
     initClient();
     const { data: { session } } = await sb.auth.getSession();
-    if (session) {
-        document.getElementById('loginScreen').style.display = 'none';
-        document.getElementById('mainApp').style.display = 'block';
-        const selEl = document.getElementById('aiModeSelect');
-        if (selEl) selEl.value = localStorage.getItem('ai_provider_mode') || 'auto';
-        const inDate = document.getElementById('inDate');
-        if (inDate) inDate.valueAsDate = new Date();
-        const startEl = document.getElementById('countStartDate');
-        if (startEl) startEl.value = localStorage.getItem('inv_start_date') || '';
-        await syncAllNow();
-    } else {
-        document.getElementById('loginScreen').style.display = 'flex';
-        document.getElementById('mainApp').style.display = 'none';
-    }
-}
-
-async function doLogin() {
-    const err = document.getElementById('loginErr');
-    const btn = document.getElementById('loginSubmitBtn');
-    initClient();
-    const email = (document.getElementById('loginEmail')?.value || '').trim();
-    const password = document.getElementById('loginPass')?.value || '';
-    if (!email || !password) {
-        err.textContent = 'يرجى إدخال البريد الإلكتروني وكلمة المرور.';
-        return;
-    }
-    err.textContent = '⏳ جاري التحقق...';
-    if (btn) btn.disabled = true;
-    try {
-        const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-            err.textContent = 'خطأ: ' + error.message;
+        if (session) {
+            const curUser = localStorage.getItem('app_active_user') || 'أحمد';
+            window.CURRENT_APP_USER = curUser;
+            window.IS_ADMIN_USER = (curUser === 'أحمد');
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            const selEl = document.getElementById('vStaff');
+            if (selEl) selEl.value = localStorage.getItem('last_staff') || '';
+            const inDate = document.getElementById('inDate');
+            if (inDate) inDate.valueAsDate = new Date();
+            const startEl = document.getElementById('startDate');
+            if (startEl) startEl.value = localStorage.getItem('inv_start_date') || '2026-01-01';
+            await syncAllNow();
         } else {
-            err.textContent = '';
-            await checkAuth();
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('mainApp').style.display = 'none';
         }
-    } catch (e) {
-        err.textContent = 'تعذر الاتصال بالسيرفر: ' + (e?.message || e);
-    } finally {
-        if (btn) btn.disabled = false;
     }
-}
+
+    async function doLogin() {
+        const err = document.getElementById('loginErr');
+        const btn = document.getElementById('loginSubmitBtn');
+        initClient();
+        const userInput = (document.getElementById('loginEmail').value || '').trim();
+        const passInput = document.getElementById('loginPass').value || '';
+        if (!userInput || !passInput) {
+            err.textContent = 'أدخل اسم المستخدم وكلمة المرور';
+            return;
+        }
+        const MASTER_EMAIL = 'alyazidi260@gmail.com';
+        const MASTER_PASS  = 'ALYAZIDI260a';
+        let authEmail = '';
+        let authPass = '';
+        let activeName = '';
+
+        if (userInput === 'أحمد' || userInput === 'احمد') {
+            authEmail = MASTER_EMAIL;
+            authPass = passInput;
+            activeName = 'أحمد';
+        } else if (userInput === 'ناصر') {
+            if (passInput !== '123123123') {
+                err.textContent = 'خطأ: كلمة مرور ناصر غير صحيحة';
+                return;
+            }
+            authEmail = MASTER_EMAIL;
+            authPass = MASTER_PASS;
+            activeName = 'ناصر';
+        } else {
+            err.textContent = 'غير مصرح لك بالدخول (المستخدمون المعتمدون: أحمد أو ناصر فقط)';
+            return;
+        }
+
+        err.textContent = '⏳ جاري التحقق...';
+        if (btn) btn.disabled = true;
+        try {
+            const { error } = await sb.auth.signInWithPassword({ email: authEmail, password: authPass });
+            if (error) {
+                err.textContent = 'خطأ: كلمة المرور غير صحيحة';
+            } else {
+                localStorage.setItem('app_active_user', activeName);
+                err.textContent = '';
+                await checkAuth();
+            }
+        } catch (e) {
+            err.textContent = 'تعذر الاتصال بالسيرفر: ' + (e?.message || '');
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+
 
 async function doLogout() {
     if (!sb) return;
@@ -1540,12 +1569,14 @@ async function saveVoucher() {
         listToSave.push({ size: sNorm, brand: normBrand(curBrand, sNorm), year: curYear, qty: curQty });
     }
     if (!listToSave.length) return alert('أضف مقاساً واحداً على الأقل للسند!');
-    const rows = listToSave.map(it => ({
-        direction: currentDir, category: cat, item_id: null,
-        size: it.size, brand: it.brand, year: it.year, qty: it.qty,
-        balance_after: 0, ref_number: ref || 'بدون رقم', staff_name: staff,
-        notes: (client || 'عميل نقدي') + (currentDocImg ? ' | ' + currentDocImg : '')
-    }));
+            const byUser = window.CURRENT_APP_USER || localStorage.getItem('app_active_user') || 'أحمد';
+            const rows = listToSave.map(it => ({
+                direction: currentDir, category: cat,
+                size: it.size, brand: it.brand, year: it.year, qty: it.qty,
+                balance_after: 0, ref_number: ref || 'بدون رقم', staff: staff || 'غير محدد',
+                notes: (client || 'عميل نقدي') + ` | [بواسطة: ${byUser}]` + (currentDocImg ? ' | IMG:' + currentDocImg : '')
+            }));
+
     showSync(true);
     const { error } = await sb.from('custody_logs').insert(rows);
     if (error) { showSync(false); return alert('خطأ: ' + error.message); }
@@ -1559,6 +1590,8 @@ async function saveVoucher() {
 }
 
 async function editRef(id, oldRef) {
+                if (!window.IS_ADMIN_USER) return alert('⛔ عذراً، هذه الصلاحية متاحة لأمين المستودع الرئيسي (أحمد) فقط');
+
     const pin = prompt('🔒 أدخل رمز الحماية للتعديل:');
     if (pin !== EDIT_PIN) return pin !== null ? alert('❌ رمز الحماية غير صحيح!') : null;
     const newRef = prompt('أدخل رقم الفاتورة / المرجع الجديد للسند:', oldRef);
@@ -1568,6 +1601,8 @@ async function editRef(id, oldRef) {
     await syncAllNow();
 }
 async function editSize(id, oldSize) {
+            if (!window.IS_ADMIN_USER) return alert('⛔ عذراً، هذه الصلاحية متاحة لأمين المستودع الرئيسي (أحمد) فقط');
+    
     const pin = prompt('🔒 أدخل رمز الحماية للتعديل:');
     if (pin !== EDIT_PIN) return pin !== null ? alert('❌ رمز الحماية غير صحيح!') : null;
     const newSize = prompt('أدخل المقاس الصحيح:', oldSize);
@@ -1577,6 +1612,8 @@ async function editSize(id, oldSize) {
     await syncAllNow();
 }
 async function deleteLogRow(id) {
+            if (!window.IS_ADMIN_USER) return alert('⛔ عذراً، هذه الصلاحية متاحة لأمين المستودع الرئيسي (أحمد) فقط');
+    
     const pin = prompt('🔒 أدخل رمز الحماية لحذف السند نهائياً:');
     if (pin !== EDIT_PIN) return pin !== null ? alert('❌ رمز الحماية غير صحيح!') : null;
     if (!confirm('⚠️ هل أنت متأكد من حذف هذا السند نهائياً؟')) return;
@@ -1783,6 +1820,8 @@ function sendWhatsAppSummary() {
 }
 
 async function addStockManual() {
+            if (!window.IS_ADMIN_USER) return alert('⛔ عذراً، هذه الصلاحية متاحة لأمين المستودع الرئيسي (أحمد) فقط');
+    
     const size = normSize(document.getElementById('inSize').value);
     const brand = normBrand(document.getElementById('inBrand').value, size);
     const prod_year = document.getElementById('inYear').value;
@@ -1805,6 +1844,8 @@ function renderManualLogs() {
 }
 
 async function delOpening(id) {
+                if (!window.IS_ADMIN_USER) return alert('⛔ عذراً، هذه الصلاحية متاحة لأمين المستودع الرئيسي (أحمد) فقط');
+    
     if (!confirm('حذف هذا القيد من الجرد؟')) return;
     showSync(true);
     await sb.from('inventory_stock').delete().eq('id', id);
