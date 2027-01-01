@@ -319,39 +319,36 @@ details.card[open] > summary::after { transform: rotate(180deg); }
     body { background: #fff; padding: 0; }
     .container { box-shadow: none; border: none; padding: 0; }
     }
-/* إعادة الشكل المفرّغ الفخم للشعار العلوي والشعار المتحرك في الخلفية */
+    /* إبراز الشعار المائي المتحرك والمربع العلوي بهيبة ملكية وحركة انسيابية */
 @keyframes watermarkMajestic {
-    0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 0.34; }
-    50% { transform: translate(-50%, -52%) scale(1.06) rotate(1.5deg); opacity: 0.46; }
+    0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 0.30; filter: drop-shadow(0 0 14px rgba(245,158,11,0.25)); }
+    50% { transform: translate(-50%, -52%) scale(1.07) rotate(1.5deg); opacity: 0.44; filter: drop-shadow(0 0 24px rgba(245,158,11,0.5)); }
+}
+@keyframes badgePulse {
+    0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 0 14px rgba(245,158,11,0.28); }
+    50% { box-shadow: 0 12px 30px rgba(0,0,0,0.6), 0 0 24px rgba(245,158,11,0.55); }
 }
 .login-logo-badge {
-    width: 100px !important;
-    height: 100px !important;
-    background: #0a192f !important;
+    width: 96px !important;
+    height: 96px !important;
+    background: radial-gradient(circle at center, #16325c 0%, #09172e 100%) !important;
     border: 2px solid rgba(245,158,11,0.75) !important;
-    border-radius: 26px !important;
-    box-shadow: 0 10px 26px rgba(0,0,0,0.45), 0 0 18px rgba(245,158,11,0.3) !important;
+    border-radius: 24px !important;
+    animation: badgePulse 3.8s ease-in-out infinite !important;
 }
 .login-logo-badge img {
-    width: 84% !important;
-    height: 84% !important;
-    object-fit: contain !important;
-    mix-blend-mode: screen !important;
-    filter: contrast(1.25) saturate(1.2) !important;
+    filter: drop-shadow(0 3px 8px rgba(0,0,0,0.6)) contrast(1.1) !important;
 }
 .login-card::before {
-    opacity: 0.36 !important;
+    opacity: 0.34 !important;
     background-size: 270px !important;
-    mix-blend-mode: screen !important;
     animation: watermarkMajestic 5.5s ease-in-out infinite !important;
 }
 .header-watermark {
     opacity: 0.30 !important;
-    background-size: 230px !important;
-    mix-blend-mode: screen !important;
+    background-size: 240px !important;
     animation: watermarkMajestic 6.5s ease-in-out infinite !important;
 }
-
 html, body { overscroll-behavior-y: contain !important; }
 /* تحويل السلوك لتطبيق أصلي ومنع تحديد النصوص العشوائي */
 * {
@@ -1091,8 +1088,7 @@ document.addEventListener('pointerdown', function (e) {
             initClient();
             const { data: { session } } = await sb.auth.getSession();
             
-            if (session && window.SESSION_UNLOCKED === true) {
-                
+        if (session) {
             const curUser = localStorage.getItem('app_active_user') || 'أحمد';
             const role = localStorage.getItem('app_user_role') || (curUser === 'أحمد' ? 'super_admin' : 'staff');
             const br = localStorage.getItem('app_active_branch') || 'الثغر';
@@ -1168,31 +1164,26 @@ document.addEventListener('pointerdown', function (e) {
                 return;
             }
 
-            err.textContent = '⏳ جاري الدخول...';
+            err.textContent = '⏳ جاري التحقق...';
             if (btn) btn.disabled = true;
             try {
-                const { data: { session } } = await sb.auth.getSession();
-                if (!session) {
-                    const { error } = await sb.auth.signInWithPassword({ email: MASTER_EMAIL, password: MASTER_PASS });
-                    if (error) {
-                        err.textContent = 'تعذر التحقق من السيرفر';
-                        return;
-                    }
+                const { error } = await sb.auth.signInWithPassword({ email: MASTER_EMAIL, password: MASTER_PASS });
+                if (error) {
+                    err.textContent = 'تعذر التحقق من السيرفر';
+                } else {
+                    window.SESSION_UNLOCKED = true;
+                    localStorage.setItem('app_active_user', activeName);
+                    localStorage.setItem('app_user_role', userRole);
+                    localStorage.setItem('app_active_branch', userBranch);
+                    err.textContent = '';
+                    await checkAuth();
                 }
-                window.SESSION_UNLOCKED = true;
-                localStorage.setItem('app_active_user', activeName);
-                localStorage.setItem('app_user_role', userRole);
-                localStorage.setItem('app_active_branch', userBranch);
-                err.textContent = '';
-                await checkAuth();
             } catch (e) {
                 err.textContent = 'تعذر الاتصال بالسيرفر: ' + (e?.message || '');
             } finally {
                 if (btn) btn.disabled = false;
             }
-    
-    }
-                        
+        }
 
     async function doLogout() {
         if (!sb) return;
@@ -1201,71 +1192,39 @@ document.addEventListener('pointerdown', function (e) {
         checkAuth();
     }
 
-        async function syncAllNow() {
-            showSync(true);
-            try {
-                const br = getActiveBranch();
-                const cachedLogs = localStorage.getItem('cache_logs_' + br);
-                const cachedInv = localStorage.getItem('cache_inv_' + br);
-                if (cachedLogs && !logs.length) {
-                    logs = JSON.parse(cachedLogs);
-                    openingList = JSON.parse(cachedInv || '[]');
-                    updateAutoLists(); applyDateFilter(); populateBrandFilter();
-                    renderInventory(); renderManualLogs(); renderQuickList();
-                }
+    async function syncAllNow() {
+        showSync(true);
+        try {
+            const br = getActiveBranch();
+            const [resLogs, resInv] = await Promise.all([
+                sb.from('custody_logs').select('*').order('created_at', { ascending: false }).limit(2000),
+                sb.from('inventory_stock').select('*').order('created_at', { ascending: false })
+            ]);
+            logs = (resLogs.data || []).filter(r => {
+                const m = (r.notes || '').match(/\[BR:([^\]]+)\]/);
+                const rowBr = m ? m[1] : 'الثغر';
+                return rowBr === br;
+            });
+            openingList = (resInv.data || []).filter(r => {
+                const m = (r.note || '').match(/\[BR:([^\]]+)\]/);
+                const rowBr = m ? m[1] : 'الثغر';
+                return rowBr === br;
+            });
 
-                const [resLogs, resInv] = await Promise.all([
-                    sb.from('custody_logs')
-                                          .select('id,created_at,direction,category,size,brand,year,qty,ref_number,staff_name,clean_notes:notes')
-                    
-                      .order('created_at', { ascending: false })
-                      .limit(1200),
-                    sb.from('inventory_stock')
-                      .select('id,created_at,size,brand,prod_year,qty,stock_date,note')
-                      .limit(1000)
-                ]);
-
-                if (resLogs.error) throw resLogs.error;
-                if (resInv.error) throw resInv.error;
-
-                const filterByBr = (txt) => {
-                    const t = String(txt || '');
-                    const m = t.match(/\[(?:فرع|BR):\s*([^\]]+)\]/);
-                    if (!m) return br === 'الثغر';
-                    return m[1].trim() === br;
-                };
-
-                logs = (resLogs.data || []).map(r => {
-                    const fullNotes = String(r.clean_notes || '');
-                    const hasImg = fullNotes.includes('data:image');
-                    const textOnly = fullNotes.split(' | IMG:')[0];
-                            return { ...r, staff: r.staff_name, notes: hasImg ? (textOnly + ' | HAS_IMG') : textOnly };
-                    
-                }).filter(r => filterByBr(r.notes));
-
-                openingList = (resInv.data || []).filter(r => filterByBr(r.note));
-
-                try {
-                    localStorage.setItem('cache_logs_' + br, JSON.stringify(logs.slice(0, 400)));
-                    localStorage.setItem('cache_inv_' + br, JSON.stringify(openingList));
-                } catch (_) {}
-
-                updateAutoLists();
-                applyDateFilter();
-                populateBrandFilter();
-                renderInventory();
-                renderManualLogs();
-                renderQuickList();
-                updateLastSyncLabel();
-                showToast('✅ تمت المزامنة الفورية');
-            } catch (e) {
-                showToast('⚠️ تعثرت المزامنة: ' + (e?.message || 'تحقق من الشبكة'));
-            } finally {
-                showSync(false);
-            }
-        }
-
-
+        updateAutoLists();
+        applyDateFilter();
+        populateBrandFilter();
+        renderInventory();
+        renderManualLogs();
+        renderQuickList();
+        updateLastSyncLabel();
+        showToast('تمت المزامنة بنجاح ✅');
+    } catch (e) {
+        showToast('خطأ في المزامنة: ' + (e?.message || e));
+    } finally {
+        showSync(false);
+    }
+}
 
 /* ==================================================================
    الوضع الليلي
@@ -1758,19 +1717,15 @@ function clearDocImg() {
     document.getElementById('vDocImg').value = '';
     document.getElementById('vDocPreview').innerHTML = '';
 }
-        async function viewDocImg(id) {
-            showSync(true);
-            const { data, error } = await sb.from('custody_logs').select('notes').eq('id', id).single();
-            showSync(false);
-            const fullNotes = data?.notes || '';
-            if (error || !fullNotes.includes('data:image')) return alert('لا توجد صورة مرفقة');
-            const src = 'data:image' + fullNotes.split('data:image')[1];
-            const box = document.createElement('div');
-            box.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.92);z-index:99999;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:15px;';
-            box.innerHTML = `<img src="${src}" style="max-width:100%;max-height:80vh;border-radius:10px;border:2px solid #fff;"><div style="margin-top:14px;display:flex;gap:10px;"><a href="${src}" download="document_${id}.jpg" class="btn btn-in" style="text-decoration:none;">⬇️ حفظ الصورة</a><button type="button" onclick="this.closest('div').parentElement.remove()" class="btn btn-out">✖ إغلاق</button></div>`;
-            document.body.appendChild(box);
-        }
-
+function viewDocImg(id) {
+    const row = logs.find(x => String(x.id) === String(id));
+    if (!row || !row.notes || !row.notes.includes('data:image')) return alert('لا توجد صورة مرفقة');
+    const src = 'data:image' + row.notes.split('data:image')[1];
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.92);z-index:99999;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:15px;';
+    box.innerHTML = `<img src="${src}" style="max-width:100%;max-height:80vh;border-radius:10px;border:2px solid #fff;"><div style="margin-top:14px;display:flex;gap:10px;"><a href="${src}" download="document_${id}.jpg" class="btn btn-in" style="text-decoration:none;">⬇️ حفظ الصورة</a><button type="button" onclick="this.closest('div').parentElement.remove()" class="btn btn-out">✖️ إغلاق</button></div>`;
+    document.body.appendChild(box);
+}
 
 async function saveVoucher() {
     const cat = currentDir === 'IN' ? 'سند استلام وارد' : document.getElementById('vCat').value;
@@ -1865,8 +1820,7 @@ function renderGrouped() {
             const badgeCls = dir === 'IN' ? 'badge-in' : 'badge-out';
             const rowsHtml = g.items.map(it => {
                 const dt = new Date(it.created_at).toLocaleString('ar-SA', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
-                        const imgBtn = (it.notes && (it.notes.includes('HAS_IMG') || it.notes.includes('data:image'))) ? `<button type="button" onclick="viewDocImg('${it.id}')" style="border:none;background:#e0f2fe;color:#0369a1;border-radius:4px;padding:2px 6px;font-size:10.5px;cursor:pointer;">🖼️</button>` : '';
-                
+                const imgBtn = (it.notes && it.notes.includes('data:image')) ? ` <button type="button" onclick="viewDocImg('${it.id}')" style="border:none;background:#e0f2fe;color:#0369a1;border-radius:4px;padding:2px 6px;font-size:10.5px;cursor:pointer;">🖼️</button>` : '';
                 return `<tr><td>${dt}</td><td><b>${it.ref_number}</b><button type="button" style="border:none;background:transparent;cursor:pointer;" onclick="editRef(${it.id}, '${(it.ref_number || '').replace(/'/g, "\\'")}')">✏️</button>${imgBtn}</td><td><b>${it.size}</b><button type="button" style="border:none;background:transparent;cursor:pointer;" onclick="editSize('${it.id}','${(it.size || '').replace(/'/g, "\\'")}')">✏️</button><button type="button" style="border:none;background:transparent;cursor:pointer;" onclick="deleteLogRow(${it.id})">🗑️</button></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
             }).join('');
             return `<details style="background:var(--surface-soft);border:1px solid var(--border);border-right:5px solid ${borderCol};border-radius:10px;padding:10px;margin-bottom:8px;"><summary style="cursor:pointer;font-weight:bold;display:flex;justify-content:space-between;align-items:center;list-style:none;"><span>${dir === 'IN' ? '📄 بوليصة:' : '👤 العميل:'} <b>${g.title}</b></span><span class="${badgeCls}">${g.items.length} حركة | ${totalQty} كفر</span></summary><div class="table-wrap" style="margin-top:8px;"><table><thead><tr><th>التاريخ</th><th>المرجع</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>الموظف</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></details>`;
