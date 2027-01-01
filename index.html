@@ -319,6 +319,57 @@ details.card[open] > summary::after { transform: rotate(180deg); }
     body { background: #fff; padding: 0; }
     .container { box-shadow: none; border: none; padding: 0; }
 }
+/* إبراز الشعار بهيبة ووضوح وحركة انسيابية ملكية */
+@keyframes logoMajesticFloat {
+    0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 6px 16px rgba(245,158,11,0.35)); }
+    50% { transform: translateY(-4px) scale(1.04); filter: drop-shadow(0 12px 24px rgba(245,158,11,0.65)); }
+}
+@keyframes watermarkDrift {
+    0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 0.24; }
+    50% { transform: translate(-50%, -52%) scale(1.06) rotate(1.5deg); opacity: 0.34; }
+}
+.login-logo-badge {
+    width: 112px !important;
+    height: 112px !important;
+    padding: 10px !important;
+    border-radius: 26px !important;
+    background: linear-gradient(145deg, #ffffff, #f1f5f9) !important;
+    border: 2.5px solid #f59e0b !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45), 0 0 22px rgba(245,158,11,0.4) !important;
+    animation: logoMajesticFloat 3.6s ease-in-out infinite !important;
+    transition: transform 0.25s ease !important;
+}
+.login-logo-badge:active { transform: scale(0.95) !important; }
+.login-logo-badge img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    filter: contrast(1.12) saturate(1.15) !important;
+}
+.login-card::before {
+    opacity: 0.26 !important;
+    background-size: 230px !important;
+    animation: watermarkDrift 6s ease-in-out infinite !important;
+}
+.header-watermark {
+    opacity: 0.24 !important;
+    background-size: 210px !important;
+    animation: watermarkDrift 7s ease-in-out infinite !important;
+}
+.logo-switcher-btn {
+    width: 68px !important;
+    height: 68px !important;
+    background: #ffffff !important;
+    border: 2px solid #f59e0b !important;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35), 0 0 14px rgba(245,158,11,0.35) !important;
+}
+.logo-switcher-btn img {
+    width: 52px !important;
+    height: 52px !important;
+    object-fit: contain !important;
+    filter: contrast(1.12) saturate(1.15) !important;
+}
+
 </style>
 </head>
 <body>
