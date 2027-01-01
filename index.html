@@ -1088,7 +1088,8 @@ document.addEventListener('pointerdown', function (e) {
             initClient();
             const { data: { session } } = await sb.auth.getSession();
             
-        if (session) {
+            if (session && window.SESSION_UNLOCKED === true) {
+                
             const curUser = localStorage.getItem('app_active_user') || 'أحمد';
             const role = localStorage.getItem('app_user_role') || (curUser === 'أحمد' ? 'super_admin' : 'staff');
             const br = localStorage.getItem('app_active_branch') || 'الثغر';
