@@ -957,10 +957,7 @@ document.addEventListener('pointerdown', function (e) {
 /* ==================================================================
    المصادقة
    ================================================================== */
-async function checkAuth() {
-    if (!window.supabase) return setTimeout(checkAuth, 200);
-    initClient();
-    const { data: { session } } = await sb.auth.getSession();
+
         const ALL_BRANCHES = [
             'الثغر', 'جي تي', 'اليزيدي المطلق', 'اليزيدي جدة',
             'البطاريات', 'مركز مكة', 'الشارع العام', 'المعرض الجديد', 'السلام'
@@ -1012,7 +1009,11 @@ async function checkAuth() {
             showToast('🏢 تم الانتقال إلى مخزن فرع ' + b);
             await syncAllNow();
         }
-
+        async function checkAuth() {
+            if (!window.supabase) return setTimeout(checkAuth, 200);
+            initClient();
+            const { data: { session } } = await sb.auth.getSession();
+            
         if (session) {
             const curUser = localStorage.getItem('app_active_user') || 'أحمد';
             const role = localStorage.getItem('app_user_role') || (curUser === 'أحمد' ? 'super_admin' : 'staff');
