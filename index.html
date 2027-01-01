@@ -1193,39 +1193,43 @@ document.addEventListener('pointerdown', function (e) {
         checkAuth();
     }
 
-    async function syncAllNow() {
-        showSync(true);
-        try {
-            const br = getActiveBranch();
-            const [resLogs, resInv] = await Promise.all([
-                sb.from('custody_logs').select('*').order('created_at', { ascending: false }).limit(2000),
-                sb.from('inventory_stock').select('*').order('created_at', { ascending: false })
-            ]);
-            logs = (resLogs.data || []).filter(r => {
-                const m = (r.notes || '').match(/\[BR:([^\]]+)\]/);
-                const rowBr = m ? m[1] : 'الثغر';
-                return rowBr === br;
-            });
-            openingList = (resInv.data || []).filter(r => {
-                const m = (r.note || '').match(/\[BR:([^\]]+)\]/);
-                const rowBr = m ? m[1] : 'الثغر';
-                return rowBr === br;
-            });
+        async function syncAllNow() {
+            showSync(true);
+            try {
+                const br = getActiveBranch();
+                const brFilter = (br === 'الثغر')
+                    ? 'notes.is.null,notes.not.ilike.%[فرع:%'
+                    : `notes.ilike.%[فرع: ${br}]%`;
+                const invFilter = (br === 'الثغر')
+                    ? 'note.is.null,note.not.ilike.%[فرع:%'
+                    : `note.ilike.%[فرع: ${br}]%`;
 
-        updateAutoLists();
-        applyDateFilter();
-        populateBrandFilter();
-        renderInventory();
-        renderManualLogs();
-        renderQuickList();
-        updateLastSyncLabel();
-        showToast('تمت المزامنة بنجاح ✅');
-    } catch (e) {
-        showToast('خطأ في المزامنة: ' + (e?.message || e));
-    } finally {
-        showSync(false);
-    }
-}
+                const [resLogs, resInv] = await Promise.all([
+                    sb.from('custody_logs').select('*').or(brFilter).order('created_at', { ascending: false }).limit(2500),
+                    sb.from('inventory_stock').select('*').or(invFilter).limit(1500)
+                ]);
+
+                if (resLogs.error) throw resLogs.error;
+                if (resInv.error) throw resInv.error;
+
+                logs = resLogs.data || [];
+                openingList = resInv.data || [];
+
+                updateAutoLists();
+                applyDateFilter();
+                populateBrandFilter();
+                renderInventory();
+                renderManualLogs();
+                renderQuickList();
+                updateLastSyncLabel();
+                showToast('✅ تمت المزامنة الفورية بنجاح');
+            } catch (e) {
+                showToast('⚠️ تعثرت المزامنة: ' + (e?.message || 'تحقق من الشبكة'));
+            } finally {
+                showSync(false);
+            }
+        }
+
 
 /* ==================================================================
    الوضع الليلي
