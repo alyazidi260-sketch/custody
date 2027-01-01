@@ -1205,23 +1205,48 @@ document.addEventListener('pointerdown', function (e) {
             showSync(true);
             try {
                 const br = getActiveBranch();
-                const brFilter = (br === 'الثغر')
-                    ? 'notes.is.null,notes.not.ilike.%[فرع:%'
-                    : `notes.ilike.%[فرع: ${br}]%`;
-                const invFilter = (br === 'الثغر')
-                    ? 'note.is.null,note.not.ilike.%[فرع:%'
-                    : `note.ilike.%[فرع: ${br}]%`;
+                const cachedLogs = localStorage.getItem('cache_logs_' + br);
+                const cachedInv = localStorage.getItem('cache_inv_' + br);
+                if (cachedLogs && !logs.length) {
+                    logs = JSON.parse(cachedLogs);
+                    openingList = JSON.parse(cachedInv || '[]');
+                    updateAutoLists(); applyDateFilter(); populateBrandFilter();
+                    renderInventory(); renderManualLogs(); renderQuickList();
+                }
 
                 const [resLogs, resInv] = await Promise.all([
-                    sb.from('custody_logs').select('*').or(brFilter).order('created_at', { ascending: false }).limit(2500),
-                    sb.from('inventory_stock').select('*').or(invFilter).limit(1500)
+                    sb.from('custody_logs')
+                      .select('id,created_at,direction,category,size,brand,year,qty,ref_number,staff,clean_notes:notes')
+                      .order('created_at', { ascending: false })
+                      .limit(1200),
+                    sb.from('inventory_stock')
+                      .select('id,created_at,size,brand,prod_year,qty,stock_date,note')
+                      .limit(1000)
                 ]);
 
                 if (resLogs.error) throw resLogs.error;
                 if (resInv.error) throw resInv.error;
 
-                logs = resLogs.data || [];
-                openingList = resInv.data || [];
+                const filterByBr = (txt) => {
+                    const t = String(txt || '');
+                    const m = t.match(/\[(?:فرع|BR):\s*([^\]]+)\]/);
+                    if (!m) return br === 'الثغر';
+                    return m[1].trim() === br;
+                };
+
+                logs = (resLogs.data || []).map(r => {
+                    const fullNotes = String(r.clean_notes || '');
+                    const hasImg = fullNotes.includes('data:image');
+                    const textOnly = fullNotes.split(' | IMG:')[0];
+                    return { ...r, notes: hasImg ? (textOnly + ' | HAS_IMG') : textOnly };
+                }).filter(r => filterByBr(r.notes));
+
+                openingList = (resInv.data || []).filter(r => filterByBr(r.note));
+
+                try {
+                    localStorage.setItem('cache_logs_' + br, JSON.stringify(logs.slice(0, 400)));
+                    localStorage.setItem('cache_inv_' + br, JSON.stringify(openingList));
+                } catch (_) {}
 
                 updateAutoLists();
                 applyDateFilter();
@@ -1230,13 +1255,14 @@ document.addEventListener('pointerdown', function (e) {
                 renderManualLogs();
                 renderQuickList();
                 updateLastSyncLabel();
-                showToast('✅ تمت المزامنة الفورية بنجاح');
+                showToast('✅ تمت المزامنة الفورية');
             } catch (e) {
                 showToast('⚠️ تعثرت المزامنة: ' + (e?.message || 'تحقق من الشبكة'));
             } finally {
                 showSync(false);
             }
         }
+
 
 
 /* ==================================================================
@@ -1730,15 +1756,19 @@ function clearDocImg() {
     document.getElementById('vDocImg').value = '';
     document.getElementById('vDocPreview').innerHTML = '';
 }
-function viewDocImg(id) {
-    const row = logs.find(x => String(x.id) === String(id));
-    if (!row || !row.notes || !row.notes.includes('data:image')) return alert('لا توجد صورة مرفقة');
-    const src = 'data:image' + row.notes.split('data:image')[1];
-    const box = document.createElement('div');
-    box.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.92);z-index:99999;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:15px;';
-    box.innerHTML = `<img src="${src}" style="max-width:100%;max-height:80vh;border-radius:10px;border:2px solid #fff;"><div style="margin-top:14px;display:flex;gap:10px;"><a href="${src}" download="document_${id}.jpg" class="btn btn-in" style="text-decoration:none;">⬇️ حفظ الصورة</a><button type="button" onclick="this.closest('div').parentElement.remove()" class="btn btn-out">✖️ إغلاق</button></div>`;
-    document.body.appendChild(box);
-}
+        async function viewDocImg(id) {
+            showSync(true);
+            const { data, error } = await sb.from('custody_logs').select('notes').eq('id', id).single();
+            showSync(false);
+            const fullNotes = data?.notes || '';
+            if (error || !fullNotes.includes('data:image')) return alert('لا توجد صورة مرفقة');
+            const src = 'data:image' + fullNotes.split('data:image')[1];
+            const box = document.createElement('div');
+            box.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.92);z-index:99999;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:15px;';
+            box.innerHTML = `<img src="${src}" style="max-width:100%;max-height:80vh;border-radius:10px;border:2px solid #fff;"><div style="margin-top:14px;display:flex;gap:10px;"><a href="${src}" download="document_${id}.jpg" class="btn btn-in" style="text-decoration:none;">⬇️ حفظ الصورة</a><button type="button" onclick="this.closest('div').parentElement.remove()" class="btn btn-out">✖ إغلاق</button></div>`;
+            document.body.appendChild(box);
+        }
+
 
 async function saveVoucher() {
     const cat = currentDir === 'IN' ? 'سند استلام وارد' : document.getElementById('vCat').value;
@@ -1833,7 +1863,8 @@ function renderGrouped() {
             const badgeCls = dir === 'IN' ? 'badge-in' : 'badge-out';
             const rowsHtml = g.items.map(it => {
                 const dt = new Date(it.created_at).toLocaleString('ar-SA', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
-                const imgBtn = (it.notes && it.notes.includes('data:image')) ? ` <button type="button" onclick="viewDocImg('${it.id}')" style="border:none;background:#e0f2fe;color:#0369a1;border-radius:4px;padding:2px 6px;font-size:10.5px;cursor:pointer;">🖼️</button>` : '';
+                        const imgBtn = (it.notes && (it.notes.includes('HAS_IMG') || it.notes.includes('data:image'))) ? `<button type="button" onclick="viewDocImg('${it.id}')" style="border:none;background:#e0f2fe;color:#0369a1;border-radius:4px;padding:2px 6px;font-size:10.5px;cursor:pointer;">🖼️</button>` : '';
+                
                 return `<tr><td>${dt}</td><td><b>${it.ref_number}</b><button type="button" style="border:none;background:transparent;cursor:pointer;" onclick="editRef(${it.id}, '${(it.ref_number || '').replace(/'/g, "\\'")}')">✏️</button>${imgBtn}</td><td><b>${it.size}</b><button type="button" style="border:none;background:transparent;cursor:pointer;" onclick="editSize('${it.id}','${(it.size || '').replace(/'/g, "\\'")}')">✏️</button><button type="button" style="border:none;background:transparent;cursor:pointer;" onclick="deleteLogRow(${it.id})">🗑️</button></td><td>${it.brand}</td><td>${it.year}</td><td><b>${it.qty}</b></td><td>${it.staff_name}</td></tr>`;
             }).join('');
             return `<details style="background:var(--surface-soft);border:1px solid var(--border);border-right:5px solid ${borderCol};border-radius:10px;padding:10px;margin-bottom:8px;"><summary style="cursor:pointer;font-weight:bold;display:flex;justify-content:space-between;align-items:center;list-style:none;"><span>${dir === 'IN' ? '📄 بوليصة:' : '👤 العميل:'} <b>${g.title}</b></span><span class="${badgeCls}">${g.items.length} حركة | ${totalQty} كفر</span></summary><div class="table-wrap" style="margin-top:8px;"><table><thead><tr><th>التاريخ</th><th>المرجع</th><th>المقاس</th><th>العلامة</th><th>السنة</th><th>الكمية</th><th>الموظف</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></details>`;
