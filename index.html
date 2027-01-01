@@ -319,36 +319,39 @@ details.card[open] > summary::after { transform: rotate(180deg); }
     body { background: #fff; padding: 0; }
     .container { box-shadow: none; border: none; padding: 0; }
     }
-    /* إبراز الشعار المائي المتحرك والمربع العلوي بهيبة ملكية وحركة انسيابية */
+/* إعادة الشكل المفرّغ الفخم للشعار العلوي والشعار المتحرك في الخلفية */
 @keyframes watermarkMajestic {
-    0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 0.30; filter: drop-shadow(0 0 14px rgba(245,158,11,0.25)); }
-    50% { transform: translate(-50%, -52%) scale(1.07) rotate(1.5deg); opacity: 0.44; filter: drop-shadow(0 0 24px rgba(245,158,11,0.5)); }
-}
-@keyframes badgePulse {
-    0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 0 14px rgba(245,158,11,0.28); }
-    50% { box-shadow: 0 12px 30px rgba(0,0,0,0.6), 0 0 24px rgba(245,158,11,0.55); }
+    0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 0.34; }
+    50% { transform: translate(-50%, -52%) scale(1.06) rotate(1.5deg); opacity: 0.46; }
 }
 .login-logo-badge {
-    width: 96px !important;
-    height: 96px !important;
-    background: radial-gradient(circle at center, #16325c 0%, #09172e 100%) !important;
+    width: 100px !important;
+    height: 100px !important;
+    background: #0a192f !important;
     border: 2px solid rgba(245,158,11,0.75) !important;
-    border-radius: 24px !important;
-    animation: badgePulse 3.8s ease-in-out infinite !important;
+    border-radius: 26px !important;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.45), 0 0 18px rgba(245,158,11,0.3) !important;
 }
 .login-logo-badge img {
-    filter: drop-shadow(0 3px 8px rgba(0,0,0,0.6)) contrast(1.1) !important;
+    width: 84% !important;
+    height: 84% !important;
+    object-fit: contain !important;
+    mix-blend-mode: screen !important;
+    filter: contrast(1.25) saturate(1.2) !important;
 }
 .login-card::before {
-    opacity: 0.34 !important;
+    opacity: 0.36 !important;
     background-size: 270px !important;
+    mix-blend-mode: screen !important;
     animation: watermarkMajestic 5.5s ease-in-out infinite !important;
 }
 .header-watermark {
     opacity: 0.30 !important;
-    background-size: 240px !important;
+    background-size: 230px !important;
+    mix-blend-mode: screen !important;
     animation: watermarkMajestic 6.5s ease-in-out infinite !important;
 }
+
 html, body { overscroll-behavior-y: contain !important; }
 /* تحويل السلوك لتطبيق أصلي ومنع تحديد النصوص العشوائي */
 * {
@@ -1187,7 +1190,9 @@ document.addEventListener('pointerdown', function (e) {
             } finally {
                 if (btn) btn.disabled = false;
             }
-
+    
+    }
+                        
 
     async function doLogout() {
         if (!sb) return;
