@@ -335,7 +335,8 @@ details.card[open] > summary::after { transform: rotate(180deg); }
         <h2 style="font-size:19px;font-weight:800;margin-bottom:6px;">🔐 النظام المدموج (السندات والمخزون)</h2>
         <p style="font-size:12px;color:#cbd5e1;margin-bottom:16px;">منصة سحابية موحدة لتوثيق السندات، الفواتير، الجرد، والمخزون الفعلي.</p>
         <form onsubmit="event.preventDefault(); doLogin();">
-                <input type="text" id="loginEmail" class="login-field" placeholder="اسم المستخدم (أحمد أو ناصر)" autocomplete="username" required>
+            <input type="text" id="loginEmail" class="login-field" placeholder="اسم المستخدم" autocomplete="username" required>
+            
             
             <input type="password" id="loginPass" class="login-field" placeholder="••••••••" autocomplete="current-password" required>
             <button type="submit" id="loginSubmitBtn" class="hdr-btn hdr-stock ripple-host" style="width:100%;padding:12px;font-size:15px;">دخول للنظام ✓</button>
@@ -997,7 +998,8 @@ async function checkAuth() {
             authPass = MASTER_PASS;
             activeName = 'ناصر';
         } else {
-            err.textContent = 'غير مصرح لك بالدخول (المستخدمون المعتمدون: أحمد أو ناصر فقط)';
+                err.textContent = 'خطأ: اسم المستخدم أو كلمة المرور غير صحيحة';
+            
             return;
         }
 
