@@ -1216,7 +1216,8 @@ document.addEventListener('pointerdown', function (e) {
 
                 const [resLogs, resInv] = await Promise.all([
                     sb.from('custody_logs')
-                      .select('id,created_at,direction,category,size,brand,year,qty,ref_number,staff,clean_notes:notes')
+                                          .select('id,created_at,direction,category,size,brand,year,qty,ref_number,staff_name,clean_notes:notes')
+                    
                       .order('created_at', { ascending: false })
                       .limit(1200),
                     sb.from('inventory_stock')
@@ -1238,7 +1239,8 @@ document.addEventListener('pointerdown', function (e) {
                     const fullNotes = String(r.clean_notes || '');
                     const hasImg = fullNotes.includes('data:image');
                     const textOnly = fullNotes.split(' | IMG:')[0];
-                    return { ...r, notes: hasImg ? (textOnly + ' | HAS_IMG') : textOnly };
+                            return { ...r, staff: r.staff_name, notes: hasImg ? (textOnly + ' | HAS_IMG') : textOnly };
+                    
                 }).filter(r => filterByBr(r.notes));
 
                 openingList = (resInv.data || []).filter(r => filterByBr(r.note));
