@@ -2319,12 +2319,23 @@ function exportInCSV() {
     const list = filteredLogs.filter(l => l.direction === 'IN');
     if (!list.length) return alert('لا توجد حركات وارد');
 
-    const normalizeInSource = (raw) => {
+        const normalizeInSource = (raw) => {
         const clean = String(raw || '').split('|')[0].replace(/\[[^\]]+\]/g, '').trim();
         if (!clean) return 'وارد عام / غير محدد';
         if (clean.includes('الصيني')) return 'مستودع الصيني (الرئيسي)';
-        return clean.replace(/^من\s+/, '').replace(/\s*[_-]?\s*الى\s+الثغر.*$/, '').trim() || clean;
+        const stripped = clean
+            .replace(/^(?:تحويل\s+)?من\s+/, '')
+            .replace(/\s*[_-]?\s*(?:إلى|الى)\s+.*$/, '')
+            .trim();
+        const ALL_IN_BRANCHES = [
+            'الثغر', 'جي تي', 'اليزيدي المطلق', 'اليزيدي جدة',
+            'البطاريات', 'مركز مكة', 'الشارع العام', 'المعرض الجديد', 'السلام', 'مراكز الخدمة'
+        ];
+        const matchedBr = ALL_IN_BRANCHES.find(b => stripped.includes(b));
+        if (matchedBr) return matchedBr === 'السلام' ? 'فرع السلام' : matchedBr;
+        return stripped || clean;
     };
+
 
     const groups = {};
     list.forEach(it => {
