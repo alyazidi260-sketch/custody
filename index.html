@@ -2543,7 +2543,8 @@ const orModels = [
             try {
                 const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
                     method: 'POST',
-                    signal,
+                                signal: AbortSignal.timeout(45000),
+                    
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${keys.openrouter}`,
