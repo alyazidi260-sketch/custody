@@ -2315,43 +2315,65 @@ function exportOutCSV() {
     openPrintPDF('مرجع أمين المستودع – كشف الصادر', blocks);
 }
 
-function exportInCSV() {
+    function exportInCSV() {
     const list = filteredLogs.filter(l => l.direction === 'IN');
     if (!list.length) return alert('لا توجد حركات وارد');
-    const totalQty = list.reduce((s, x) => s + Number(x.qty || 0), 0);
-    const rows = list.map((it, i) => `
-        <tr>
-            <td>${i + 1}</td>
-            <td>${it.size}</td>
-            <td>${it.brand}</td>
-            <td><b>${it.qty}</b></td>
-            <td>${it.year || '-'}</td>
-            <td><b>${it.ref_number || '-'}</b></td>
-            <td>${it.staff || '-'}${getRecorderTag(it)}</td>
-            <td>${(it.created_at || '').slice(0, 10)}</td>
-        </tr>
-    `).join('');
-    openPrintPDF('كشف الوارد', `
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>المقاس</th>
-                    <th>العلامة</th>
-                    <th>الكمية</th>
-                    <th>السنة</th>
-                    <th>البوليصة / الفاتورة</th>
-                    <th>الموظف / المسجّل</th>
-                    <th>التاريخ</th>
-                </tr>
-            </thead>
-            <tbody>
-                ${rows}
-                <tr class="sum-row"><td colspan="3">إجمالي كمية الوارد</td><td colspan="5">${totalQty} كفر</td></tr>
-            </tbody>
-        </table>
-    `);
+
+    const groups = {};
+    list.forEach(it => {
+        const cleanNote = String(it.notes || '').split('|')[0].replace(/\[[^\]]+\]/g, '').trim();
+        const sourceName = cleanNote || 'وارد عام / غير محدد';
+        if (!groups[sourceName]) groups[sourceName] = [];
+        groups[sourceName].push(it);
+    });
+
+    const blocks = Object.entries(groups).map(([sourceName, items]) => {
+        const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
+
+        const rows = items.map((it, i) => `
+            <tr>
+                <td>${i + 1}</td>
+                <td>${it.size}</td>
+                <td>${it.brand}</td>
+                <td><b>${it.qty}</b></td>
+                <td>${it.year || '-'}</td>
+                <td><b>${it.ref_number || '-'}</b></td>
+                <td>${it.staff_name || it.staff || '-'}${getRecorderTag(it)}</td>
+                <td>${(it.created_at || '').slice(0, 10)}</td>
+            </tr>
+        `).join('');
+
+        return `
+            <div class="client-block">
+                <div class="client-head">
+                    <span>🏢 الوارد من: ${sourceName}</span>
+                    <span style="color:#1e3a8a;">إجمالي الوارد: ${totalQty} كفر</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>المقاس</th>
+                            <th>العلامة</th>
+                            <th>الكمية</th>
+                            <th>السنة</th>
+                            <th>البوليصة / التحويل</th>
+                            <th>الموظف / المسجّل</th>
+                            <th>التاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows}
+                        <tr class="sum-row"><td colspan="3">إجمالي كمية الجهة</td><td colspan="5">${totalQty} كفر</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }).join('');
+
+    openPrintPDF('كشف الوارد (مقسم حسب الفروع والمستودعات)', blocks);
 }
+
 
 
 async function resetInventoryPeriod() {
