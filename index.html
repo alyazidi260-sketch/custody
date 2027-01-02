@@ -2315,17 +2315,24 @@ function exportOutCSV() {
     openPrintPDF('مرجع أمين المستودع – كشف الصادر', blocks);
 }
 
-    function exportInCSV() {
+function exportInCSV() {
     const list = filteredLogs.filter(l => l.direction === 'IN');
     if (!list.length) return alert('لا توجد حركات وارد');
 
+    const normalizeInSource = (raw) => {
+        const clean = String(raw || '').split('|')[0].replace(/\[[^\]]+\]/g, '').trim();
+        if (!clean) return 'وارد عام / غير محدد';
+        if (clean.includes('الصيني')) return 'مستودع الصيني (الرئيسي)';
+        return clean.replace(/^من\s+/, '').replace(/\s*[_-]?\s*الى\s+الثغر.*$/, '').trim() || clean;
+    };
+
     const groups = {};
     list.forEach(it => {
-        const cleanNote = String(it.notes || '').split('|')[0].replace(/\[[^\]]+\]/g, '').trim();
-        const sourceName = cleanNote || 'وارد عام / غير محدد';
+        const sourceName = normalizeInSource(it.notes);
         if (!groups[sourceName]) groups[sourceName] = [];
         groups[sourceName].push(it);
     });
+
 
     const blocks = Object.entries(groups).map(([sourceName, items]) => {
         const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
