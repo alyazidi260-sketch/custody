@@ -1768,7 +1768,8 @@ async function saveVoucher() {
             const rows = listToSave.map(it => ({
                 direction: currentDir, category: cat,
                 size: it.size, brand: it.brand, year: it.year, qty: it.qty,
-                balance_after: 0, ref_number: ref || 'بدون رقم', staff: staff || 'غير محدد',
+                            balance_after: 0, ref_number: ref || 'بدون رقم', staff_name: staff || 'غير محدد',
+                
                 notes: (client || 'عميل نقدي') + ` | [BR:${brTag}] | [بواسطة: ${byUser}]` + (currentDocImg ? ' | IMG:' + currentDocImg : '')
             }));
 
