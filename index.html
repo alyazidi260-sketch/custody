@@ -2444,9 +2444,11 @@ async function callVisionWithFallback(blob, promptText, signal) {
     const callGemini = async () => {
         if (!keys.gemini) throw new Error('مفتاح Gemini غير مضبوط');
     
-        const fixedModels = [
-            'gemini-3.5-flash-lite'
-        ];
+            const fixedModels = [
+                'gemini-2.5-flash',
+                'gemini-2.5-flash-lite'
+            ];
+        
         
         
 
@@ -2457,7 +2459,8 @@ async function callVisionWithFallback(blob, promptText, signal) {
             const resp = await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                signal,
+                            signal: AbortSignal.timeout(45000),
+                
                 body: JSON.stringify({
                     contents: [{
                         parts: [
